@@ -1,0 +1,9 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 300, "js": "(async () => { await window.workos.appeler('reduire'); return 'ok' })()" },
+  { "attente": 8000, "js": "(async () => { await window.workos.appeler('dock:test-visible', true); return 'ok' })()" },
+  { "attente": 1200, "fenetre": "dock", "js": "const b = document.querySelectorAll('button[aria-label]')[1]; b.parentElement.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); b.getAttribute('aria-label')" },
+  { "attente": 600, "nom": "h1-barre-x", "ecran": [560, -100, 800, 100] },
+  { "attente": 200, "js": "(async () => { await window.workos.appeler('dock:test-visible', false); return 'ok' })()" }
+]
