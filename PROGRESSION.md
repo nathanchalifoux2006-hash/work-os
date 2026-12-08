@@ -2,6 +2,30 @@
 
 Ce fichier explique en français simple où en est la construction de WorkOS, les décisions prises et les bugs connus.
 
+## Récap final (lis-moi d’abord)
+
+**Les 9 phases sont terminées** (+ ta demande d’installer les logiciels manquants d’un clic). Chaque phase a son commit Git : tu peux revenir en arrière à tout moment.
+
+### Ce qui marche
+
+Lanceur en verre liquide fidèle à la maquette, détection de tes logiciels (Unreal 5.8, UEFN, Blender, Maya, 3ds Max, Photoshop, Premiere, OBS, VS Code… trouvés sur ton PC), installation des logiciels manquants, projets et tâches, Pomodoro, mini-barre flottante, musique et 9 sons d’ambiance générés, navigateur limité aux sites autorisés, YouTube « tutos seulement » avec pénalités, assistant IA (Claude, ChatGPT, Gemini) avec capture d’écran, suivi du temps, stats, score Focus, XP, niveaux, défi du jour, séries, 23 badges, mot de passe avec code de secours, réglages, mode verrouillé (scripts prêts), installateur `.exe`.
+
+Vérifié : 23 tests automatiques (`npm test`), vérification TypeScript, captures d’écran automatiques de chaque écran (données de test séparées), test du blocage du mot de passe et du code de secours, surveillance du mode verrouillé en simulation, lancement de l’app installable.
+
+### Comment lancer l’app
+
+- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.0.0.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
+- **Version de développement** : dans ce dossier, `npm run dev` (verrouillage toujours désactivé).
+
+### Ce que tu dois faire toi-même
+
+1. **Choisir ton mot de passe** au premier lancement, et **noter le code de secours sur papier**.
+2. Mettre les **adresses de ton Omnivox / Léa et de ton Moodle** (Réglages → École).
+3. Te connecter une fois à Claude, ChatGPT et Gemini dans le panneau IA.
+4. Si tu veux le mode verrouillé : lire le README (section 5), lancer **toi-même** `installer-kiosque.ps1` en administrateur, puis **tester les 6 sorties** (README, section 6) avant de t’en servir pour de vrai.
+
+Je n’ai **jamais** activé le mode verrouillé, ni touché à ton compte Windows, à tes fichiers ou à tes logiciels, ni installé de logiciel de création.
+
 ## En attente de ta permission
 
 Rien pour l’instant. Si une action est bloquée (droits administrateur, contrôle de sécurité), elle sera notée ici avec la commande exacte, et le travail continue sur autre chose en attendant.
@@ -19,7 +43,7 @@ Rien pour l’instant. Si une action est bloquée (droits administrateur, contr�
 | 5 | Suivi : temps par logiciel/projet/site, tableau de bord, score Focus, XP, défis, séries, badges | Terminée |
 | 6 | Mot de passe : création, hash, code de secours, réglages protégés, anti-impulsion | Terminée |
 | 7 | Verrouillage : scripts du mode kiosque (prêts mais jamais exécutés par Claude), blocage des touches, surveillance | Terminée |
-| 8 | Finitions : installateur .exe, README, performances | À faire |
+| 8 | Finitions : installateur .exe, README, performances | Terminée |
 
 ## Phase 0 — Préparation
 
@@ -194,6 +218,17 @@ Logiciels sans l’explorateur Windows : les fenêtres Ouvrir/Enregistrer font p
 
 Les scripts ont été vérifiés par analyse de syntaxe PowerShell, **sans être exécutés**.
 
-## Bugs connus
+## Phase 8 — Finitions
 
-- Aucun bloquant pour l’instant.
+- **Installateur** `dist\WorkOS-Installation-1.0.0.exe` (electron-builder, NSIS) : installation pour tous les utilisateurs dans `C:\Program Files\WorkOS` (nécessaire pour le compte Creation), raccourcis bureau et menu Démarrer, en français. Icône générée à partir du logo (`build/icon.png`). Les fichiers de config, sons et scripts sont copiés dans `resources\`, et la config modifiable dans `%APPDATA%\WorkOS\config` au premier lancement.
+- **README** en français : installation, utilisation, raccourcis, barre des tâches, modifier les listes, mode verrouillé pas à pas, **chaque modification du registre** dans un tableau, tests des sorties, « Je suis bloqué, que faire ? » (mode sans échec compris).
+- **Performances** : React, Framer Motion et la police sont regroupés dans l’interface (l’installateur n’embarque que SQLite et bcrypt), écriture en base groupée toutes les 15 s, un seul script PowerShell permanent pour les fenêtres (pas un nouveau processus par seconde), effets de verre allégés automatiquement si l’affichage descend sous 40 images/s (ex. Unreal qui compile), fond animé et animations désactivables.
+
+## Bugs connus et limites
+
+- **Non testé sur le compte Creation** : je ne peux pas me connecter à un autre compte Windows. Les tests des sorties (README, section 6) sont à faire par toi.
+- **Connexion Google** dans les fenêtres intégrées : peut être refusée par Google malgré l’identifiant de navigateur nettoyé (voir phase 4).
+- **Musique web protégée (Widevine)** : Spotify, Apple Music, Deezer, Tidal et Amazon Music web ne lisent pas dans WorkOS ; utilise les apps de bureau (voir phase 3).
+- **App non signée** : avertissement SmartScreen au premier lancement de l’installateur (normal sans certificat payant).
+- Le mot de passe de la connexion automatique (option `-ConnexionAuto`) est stocké en clair par Windows : préfère l’outil Autologon de Sysinternals.
+- Les projets récents Photoshop détectés via les fichiers récents de Windows peuvent inclure de simples images .psd : réponds « Non » et ils ne reviendront plus.

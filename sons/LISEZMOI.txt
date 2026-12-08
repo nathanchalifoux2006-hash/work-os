@@ -1,0 +1,20 @@
+Sons de WorkOS
+==============
+
+Par défaut, tous les sons sont générés par l'app (aucun fichier nécessaire).
+
+Pour utiliser tes propres sons (MP3, WAV, OGG, FLAC ou M4A) :
+
+- sons/ui/ : sons de l'interface. Nomme le fichier comme le son à remplacer :
+  tick, pop, whoosh, onglet, erreur, coche, succes, niveau, cloche, demarrage
+  (ex. sons/ui/pop.mp3).
+
+- sons/ambiance/ : sons d'ambiance en boucle. Nomme le fichier comme l'ambiance :
+  pluie, cafe, foret, feu, vagues, lofi, blanc, rose, brun
+  (ex. sons/ambiance/pluie.mp3).
+
+Une fois WorkOS installé, ce dossier se trouve dans %APPDATA%\WorkOS\sons
+(tape cette adresse dans la barre de l'explorateur Windows).
+Relance WorkOS après avoir ajouté un son.
+
+Prends des sons libres de droits (CC0) et note leur origine dans CREDITS.md.
