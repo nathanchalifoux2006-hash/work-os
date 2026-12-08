@@ -1,4 +1,4 @@
-import { forwardRef } from 'react'
+import { forwardRef, useState } from 'react'
 import { reflet } from '../lib/api'
 
 type Props = React.HTMLAttributes<HTMLDivElement> & { rayon?: number; as?: 'div' | 'section' | 'article' | 'aside' | 'header' }
@@ -19,6 +19,27 @@ export const Verre = forwardRef<HTMLDivElement, Props>(function Verre({ rayon = 
     />
   )
 })
+
+/** Curseur (0 à 100) dont la partie remplie prend la couleur donnée. */
+export function Curseur({ valeur, couleur, onChange, label, className = '' }: { valeur: number; couleur: string; onChange: (v: number) => void; label: string; className?: string }) {
+  const [v, setV] = useState(valeur)
+  return (
+    <input
+      type="range"
+      min={0}
+      max={100}
+      value={v}
+      aria-label={label}
+      className={className}
+      style={{ ['--c' as any]: couleur, ['--v' as any]: `${v}%` }}
+      onChange={(e) => {
+        const x = Number(e.target.value)
+        setV(x)
+        onChange(x)
+      }}
+    />
+  )
+}
 
 export function Anneau({ valeur, couleur, taille = 40, epaisseur = 4, fond = 'var(--piste)', children }: { valeur: number; couleur: string; taille?: number; epaisseur?: number; fond?: string; children?: React.ReactNode }) {
   const r = (taille - epaisseur) / 2 - 1

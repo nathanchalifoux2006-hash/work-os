@@ -14,7 +14,7 @@ Rien pour l’instant. Si une action est bloquée (droits administrateur, contr�
 | 1 | Lanceur : animation, écran principal, catalogue, détection, logos, sons, recherche, favoris, ajout manuel | Terminée |
 | 2 | Projets : espace Projets, lancement des fichiers, sections, tâches, % de complétion, projets récents | Terminée |
 | 2b | Installer un logiciel manquant d’un clic (ta demande du 7 décembre) | Terminée |
-| 3 | Focus : objectif de session, Pomodoro, mini-barre, raccourci global, musique, sons d’ambiance | À faire |
+| 3 | Focus : objectif de session, Pomodoro, mini-barre, raccourci global, musique, sons d’ambiance | Terminée |
 | 4 | Navigateur et IA : navigateur intégré, sites autorisés, école, YouTube « tutos seulement », assistant IA | À faire |
 | 5 | Suivi : temps par logiciel/projet/site, tableau de bord, score Focus, XP, défis, séries, badges | À faire |
 | 6 | Mot de passe : création, hash, code de secours, réglages protégés, anti-impulsion | À faire |
@@ -101,6 +101,24 @@ Fait :
 
 - winget peut ouvrir la fenêtre Windows « Contrôle de compte d’utilisateur » : accepte-la. Sur le compte « Création » (mode verrouillé), elle demandera le mot de passe d’un compte administrateur : c’est voulu, ça empêche d’installer n’importe quoi en douce.
 - Aucun logiciel n’a été installé pendant les tests : seules les fenêtres ont été vérifiées.
+
+## Phase 3 — Focus
+
+Fait :
+
+- **Objectif de session** : écran de démarrage (texte, projet et tâches du jour, durée visée, catégorie), affiché sous le message d’accueil, en bandeau sur les autres onglets et dans la mini-barre. Bouton « Respirer 1 minute d’abord ».
+- **Pomodoro** géré par le cœur de l’app (il continue même si tu changes d’onglet ou de fenêtre) : 25/5/15 min par défaut, longue pause toutes les 4 sessions, son + notification Windows à chaque fin de période, pomodoros enregistrés dans la base.
+- **Écran de pause** plein écran (option) : minuteur, un conseil qui change (eau, étirements, yeux, épaules, posture), bouton « Respirer 1 minute », bouton « Passer ».
+- **Mini-barre flottante** : apparaît au-dessus de tes logiciels quand tu quittes WorkOS (minuteur + pause/lecture, objectif, contrôles musique, bouton Accueil). Déplaçable, réductible en pastille, se cache toute seule devant un logiciel en plein écran. Raccourci global **Ctrl+Maj+Espace** pour revenir à l’accueil.
+- **Musique** : Spotify, Apple Music, YouTube Music, Deezer, SoundCloud, Tidal, Amazon Music ; logo en couleur si l’app de bureau est installée (elle est lancée), sinon version web dans le navigateur de WorkOS. Mini-lecteur : titre et artiste en cours lus dans les contrôles média de Windows, boutons précédent / lecture / suivant (touches média).
+- **Sons d’ambiance** : pluie, café, forêt, feu de cheminée, vagues, lofi, bruits blanc, rose et brun. Chaque son a son volume, on peut les mélanger, fondus en entrée et en sortie, préréglages (4 fournis + les tiens), volumes retrouvés au prochain lancement.
+- **Bien-être** : rappel 20-20-20 pour les yeux (compté seulement quand tu es actif au clavier ou à la souris), respiration guidée d’une minute (bulle de verre), conseils regroupés dans les pauses.
+- **Filtre de nuit sur tout l’écran** (option `nuit.filtreEcran`, désactivée par défaut) : voile chaud par-dessus tout, mis en pause automatiquement dans DaVinci Resolve, Photoshop, Lightroom, Substance et Nuke.
+
+Décisions :
+
+- Les sons d’ambiance sont **générés par le code** (Web Audio) au lieu d’être téléchargés : aucun problème de licence, aucun fichier, et ils tournent en boucle sans couture. Tu peux mettre tes propres sons dans `sons/ambiance/` (pluie.mp3, cafe.mp3…) : ils remplacent les sons générés.
+- **Protection anti-copie (Widevine)** : Spotify, Apple Music, Deezer, Tidal et Amazon Music web en ont besoin, et l’Electron standard ne l’a pas. La version castLabs d’Electron demande un compte et une signature spéciale (service EVS) : pas faisable proprement sans toi. Choix : WorkOS privilégie les apps de bureau (installables d’un clic grâce à la phase 2b) ; YouTube Music et SoundCloud web marchent sans Widevine. Pour essayer castLabs plus tard : remplacer `electron` par `electron` de castLabs (`github:castlabs/electron-releases`) puis signer avec `castlabs-evs`.
 
 ## Bugs connus
 

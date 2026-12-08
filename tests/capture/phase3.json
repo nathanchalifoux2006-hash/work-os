@@ -1,0 +1,20 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 900, "nom": "30-objectif" },
+  { "attente": 200, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Respirer'))?.click(); 'ok'" },
+  { "attente": 2500, "nom": "31-respiration" },
+  { "attente": 200, "js": "document.querySelector('[aria-label=\"Fermer\"]')?.click(); 'ok'" },
+  { "attente": 500, "js": "(() => { const i = document.querySelector('input[aria-label=\"Objectif de la session\"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'Animer le personnage'); i.dispatchEvent(new Event('input', { bubbles: true })); return 'ok' })()" },
+  { "attente": 300, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('parti'))?.click(); 'ok'" },
+  { "attente": 1200, "js": "(async () => { const { reglerVolume } = {}; [...document.querySelectorAll('button')].find(b => b.textContent.includes('Toutes les ambiances'))?.click(); return 'ok' })()" },
+  { "attente": 800, "js": "(() => { const r = document.querySelector('input[aria-label=\"Volume Pluie\"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(r, '60'); r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); return 'ok' })()" },
+  { "attente": 300, "js": "document.getElementById('defilement').scrollTo(0, 500); 'ok'" },
+  { "attente": 800, "nom": "32-musique-ambiance" },
+  { "attente": 200, "js": "(async () => { await window.workos.appeler('pomo:demarrer'); await window.workos.appeler('pomo:passer'); await window.workos.appeler('pomo:demarrer'); return 'ok' })()" },
+  { "attente": 1500, "nom": "33-ecran-pause" },
+  { "attente": 300, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Passer')?.click(); 'ok'" },
+  { "attente": 200, "js": "(async () => { await window.workos.appeler('pomo:passer'); return 'ok' })()" },
+  { "attente": 300, "js": "[...document.querySelectorAll('nav button')].find(b => b.textContent === 'Stats').click(); 'ok'" },
+  { "attente": 900, "nom": "34-bandeau-objectif" },
+  { "attente": 200, "js": "(async () => { await window.workos.appeler('minibarre:reduire', false); return 'ok' })()" }
+]

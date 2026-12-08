@@ -16,6 +16,7 @@ import { modules } from './modules'
 import { lancerCapture } from './capture'
 import { enregistrerIpcProjets } from './projets'
 import { enregistrerIpcInstallation } from './installation'
+import './focus'
 
 // --- Modes ---
 // MODE_DEV=1 : verrouillage toujours désactivé (développement).
@@ -33,6 +34,8 @@ if (!app.requestSingleInstanceLock()) {
 protocol.registerSchemesAsPrivileged([{ scheme: 'workos-son', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } }])
 
 app.setAppUserModelId('WorkOS')
+// Tests automatiques : profil navigateur séparé pour ne pas toucher aux vraies données.
+if (process.env.WORKOS_CAPTURE && process.env.WORKOS_DATA && !app.isPackaged) app.setPath('userData', join(process.env.WORKOS_DATA, 'profil'))
 app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling')
 
 let quitterAutorise = false

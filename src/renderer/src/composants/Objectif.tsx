@@ -1,7 +1,8 @@
 // Écran « Qu'est-ce que tu crées aujourd'hui ? » (au démarrage, ou pour changer d'objectif).
 
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Respiration } from './Respiration'
 import { Verre } from './Verre'
 import { Icone } from './Icone'
 import { api, rgba } from '../lib/api'
@@ -22,6 +23,8 @@ export function EcranObjectif({ fin, modification }: { fin: () => void; modifica
   const [projetId, setProjetId] = useState<number | undefined>(depart?.projetId)
   const [taches, setTaches] = useState<number[]>(depart?.tacheIds ?? [])
   const [projets, setProjets] = useState<Projet[]>([])
+  const [respire, setRespire] = useState(false)
+  const respirationDemarrage = useMagasin((e) => e.reglages.respiration?.auDemarrage !== false)
 
   useEffect(() => {
     api('projets:liste')
@@ -146,15 +149,23 @@ export function EcranObjectif({ fin, modification }: { fin: () => void; modifica
           </div>
 
           <div className="flex justify-between items-center gap-3">
-            <button className="border-0 bg-transparent text-[14px] p-0" style={{ color: 'var(--texte2)' }} onClick={() => (modification ? fin() : valider(true))}>
-              {modification ? 'Annuler' : 'Passer pour cette fois'}
-            </button>
+            <div className="flex items-center gap-4">
+              <button className="border-0 bg-transparent text-[14px] p-0" style={{ color: 'var(--texte2)' }} onClick={() => (modification ? fin() : valider(true))}>
+                {modification ? 'Annuler' : 'Passer pour cette fois'}
+              </button>
+              {!modification && respirationDemarrage && (
+                <button className="btn-verre souleve h-10 px-4 text-[13px] flex items-center gap-2" onClick={() => setRespire(true)}>
+                  <Icone nom="respiration" taille={15} /> Respirer 1 minute d’abord
+                </button>
+              )}
+            </div>
             <button className="btn-noir souleve h-12 px-8 text-[15px]" disabled={!texte.trim()} style={{ opacity: texte.trim() ? 1 : 0.4 }} onClick={() => valider()}>
               {modification ? 'Enregistrer' : 'C’est parti'}
             </button>
           </div>
         </Verre>
       </motion.div>
+      <AnimatePresence>{respire && <Respiration fermer={() => setRespire(false)} />}</AnimatePresence>
     </motion.div>
   )
 }

@@ -17,7 +17,9 @@ export async function lancerCapture(w: BrowserWindow) {
   w.webContents.on('console-message', (e: any) => journal.push(`[${e.level ?? ''}] ${e.message ?? ''}`))
   for (const e of etapes) {
     await new Promise((r) => setTimeout(r, e.attente))
-    const cible = e.fenetre ? BrowserWindow.getAllWindows().find((x) => x.webContents.getURL().includes(e.fenetre!)) ?? w : w
+    const toutes = BrowserWindow.getAllWindows()
+    if (e.fenetre) journal.push('fenetres> ' + toutes.map((x) => `${x.webContents.getURL().slice(-30)} visible=${x.isVisible()}`).join(' | '))
+    const cible = e.fenetre ? toutes.find((x) => x.webContents.getURL().includes(e.fenetre!)) ?? w : w
     if (e.js) {
       try {
         const r = await cible.webContents.executeJavaScript(e.js, true)

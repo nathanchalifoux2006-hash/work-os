@@ -10,6 +10,8 @@ import { Accueil } from './pages/Accueil'
 import { Pages } from './pages/Pages'
 import { Superpositions } from './composants/Superpositions'
 import { FenetreInstallation } from './composants/Installation'
+import { definirFichiersAmbiance, restaurer as restaurerAmbiance } from './lib/ambiance'
+import { Icone } from './composants/Icone'
 import { api, dansPlage, ecouter } from './lib/api'
 import { definirSonsPersos, jouer, reglerSons } from './lib/sons'
 import { demanderJeton, lire, maj, ouvrirNavigateur, useMagasin } from './lib/store'
@@ -95,6 +97,7 @@ export function App() {
   const toast = useMagasin((e) => e.toast)
   const defini = useMagasin((e) => e.mdp.defini)
   const modeDev = useMagasin((e) => e.modeDev)
+  const objectifTexte = useMagasin((e) => e.etat?.session?.objectif?.texte)
   const tick = useRef(0)
 
   useNavigationClavier()
@@ -107,7 +110,12 @@ export function App() {
       maj({ pret: true, etat: i.etat, reglages: i.reglages, theme: i.theme, mdp: i.mdp, modeDev: i.modeDev, verrouillage: i.verrouillage, scan: i.scan, dernierObjectif: i.dernierObjectif })
       setEtape(i.reglages?.demarrage?.animation === false ? 'mdp' : 'intro')
     })
-    api('sons:liste').then((s) => s && definirSonsPersos(s.ui))
+    api('sons:liste').then((s) => {
+      if (!s) return
+      definirSonsPersos(s.ui)
+      definirFichiersAmbiance(s.ambiance)
+      restaurerAmbiance()
+    })
     const off = [
       ecouter('etat', (e) => maj({ etat: e })),
       ecouter('scan', (s) => maj({ scan: s })),
@@ -200,6 +208,11 @@ export function App() {
             <div className="sticky top-3 z-40">
               <BarreHaut quitter={demanderQuitter} ouvrirReglages={ouvrirReglages} basculerNuit={() => (jouer('pop'), setForceNuit((f) => !(f ?? lire().etat?.nuitActive)))} />
             </div>
+            {onglet !== 'accueil' && objectifTexte && (
+              <button className="self-start -mt-3 border-0 bg-transparent p-0 flex items-center gap-2 text-[14px]" style={{ color: 'var(--texte2)' }} onClick={() => setObjectifOuvert(true)} title="Changer l’objectif">
+                <Icone nom="cible" taille={14} /> Objectif : <b style={{ color: 'var(--texte)' }}>{objectifTexte}</b>
+              </button>
+            )}
             <AnimatePresence mode="wait">
               <motion.div key={onglet} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }}>
                 {onglet === 'accueil' ? <Accueil changerObjectif={() => setObjectifOuvert(true)} /> : <Pages onglet={onglet} />}

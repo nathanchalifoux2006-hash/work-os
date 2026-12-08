@@ -1,0 +1,10 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 600, "js": "(() => { const i = document.querySelector('input[aria-label=\"Objectif de la session\"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'Animer le personnage stylisé'); i.dispatchEvent(new Event('input', { bubbles: true })); return 'ok' })()" },
+  { "attente": 300, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('parti'))?.click(); 'ok'" },
+  { "attente": 300, "js": "(async () => { await window.workos.appeler('pomo:demarrer'); await window.workos.appeler('reduire'); return 'ok' })()" },
+  { "attente": 3500, "nom": "40-minibarre", "fenetre": "minibarre" },
+  { "attente": 300, "fenetre": "minibarre", "js": "document.querySelector('[aria-label=\"Réduire en pastille\"]')?.click(); 'ok'" },
+  { "attente": 900, "nom": "41-pastille", "fenetre": "minibarre" },
+  { "attente": 200, "js": "(async () => (await window.workos.appeler('bienetre:prochainYeux')))()" }
+]
