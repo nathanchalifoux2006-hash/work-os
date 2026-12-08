@@ -1,10 +1,10 @@
 // Canaux de communication entre l'interface (React) et le processus principal.
 
-import { app, dialog, ipcMain, BrowserWindow } from 'electron'
+import { app, dialog, ipcMain, BrowserWindow, shell } from 'electron'
 import { basename, join } from 'path'
 import { readdirSync } from 'fs'
-import { dossierSons } from './chemins'
-import { lireConfig } from './config'
+import { dossierSons, dossierConfig } from './chemins'
+import { lireConfig, ecrireConfig } from './config'
 import { kvLire, kvEcrire } from './db'
 import { scanner, resultatScan, detecterMusique, logoLocal } from './detection'
 import { lancerLogiciel, lancerFichier, fenetresOuvertes, revenirA } from './lanceur'
@@ -128,7 +128,24 @@ export function enregistrerIpcBase(opts: { modeDev: boolean; verrouillage: boole
   gerer('reglages:modifier', (partiel: Record<string, any>, jeton?: string) => {
     const libres = Object.keys(partiel).every((k) => REGLAGES_LIBRES.has(k))
     if (!libres) exigerJeton(jeton)
-    return modifierReglages(partiel)
+    const r = modifierReglages(partiel)
+    for (const w of BrowserWindow.getAllWindows()) w.webContents.send('reglages', r)
+    return r
+  })
+
+  gerer('ecole:modifier', (outils: { id: string; nom: string; url: string }[], jeton: string) => {
+    exigerJeton(jeton)
+    const propres = outils.filter((o) => /^https:\/\/[^\s]+$/.test(o.url))
+    ecrireConfig('ecole', { ...lireConfig('ecole'), outils: propres })
+    return propres
+  })
+  gerer('config:dossier', (jeton: string) => {
+    exigerJeton(jeton)
+    return shell.openPath(dossierConfig())
+  })
+  gerer('logiciels:masques', () => {
+    const m = new Set(kvLire<string[]>('logicielsMasques', []))
+    return (resultatScan()?.logiciels ?? []).filter((l) => m.has(l.id)).map((l) => ({ id: l.id, nom: l.nom }))
   })
 
   // --- Mot de passe ---

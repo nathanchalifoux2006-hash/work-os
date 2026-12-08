@@ -1,0 +1,17 @@
+[
+  { "attente": 3500, "js": "(async () => { const a = window.workos.appeler; const r = await a('mdp:definir', 'motdepasse-test'); window.__code = r.codeSecours; return { ok: r.ok, longueurCode: r.codeSecours.length } })()" },
+  { "attente": 300, "js": "(async () => { const a = window.workos.appeler; const res = []; for (let i = 0; i < 5; i++) res.push((await a('mdp:verifier', 'faux')).bloqueJusqua > Date.now()); return res })()" },
+  { "attente": 300, "js": "(async () => { const a = window.workos.appeler; const v = await a('mdp:verifier', 'motdepasse-test'); return { okPendantBlocage: v.ok, bloque: v.bloqueJusqua > Date.now() } })()" },
+  { "attente": 300, "js": "(async () => { const a = window.workos.appeler; try { await a('masquer', 'blender', true, 'jeton-invente'); return 'PROBLEME : action protégée sans jeton' } catch (e) { return 'refusé sans jeton : ' + e.message } })()" },
+  { "attente": 31000, "js": "(async () => { const a = window.workos.appeler; const r = await a('mdp:reinitialiser', window.__code, 'nouveau-mdp-2'); return { reinit: r.ok, nouveauCode: !!r.codeSecours, ancienCodeRefuse: !(await a('mdp:reinitialiser', window.__code, 'x123456')).ok } })()" },
+  { "attente": 300, "js": "(async () => { const a = window.workos.appeler; const v = await a('mdp:verifier', 'nouveau-mdp-2'); return { connecte: v.ok, jeton: !!v.jeton } })()" },
+  { "attente": 300, "js": "location.reload(); 'ok'" },
+  { "attente": 4500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 600, "js": "document.querySelector('[aria-label=\"Réglages (mot de passe requis)\"]').click(); 'ok'" },
+  { "attente": 800, "nom": "70-demande-mdp" },
+  { "attente": 200, "js": "(() => { const i = document.querySelector('input[aria-label=\"Mot de passe\"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'nouveau-mdp-2'); i.dispatchEvent(new Event('input', { bubbles: true })); i.form.requestSubmit(); return 'ok' })()" },
+  { "attente": 2500, "nom": "71-reglages" },
+  { "attente": 200, "js": "document.querySelector('[aria-label=\"Quitter WorkOS (mot de passe requis)\"]').click(); 'ok'" },
+  { "attente": 600, "js": "(() => { const i = document.querySelector('input[aria-label=\"Mot de passe\"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'nouveau-mdp-2'); i.dispatchEvent(new Event('input', { bubbles: true })); i.form.requestSubmit(); return 'ok' })()" },
+  { "attente": 2500, "nom": "72-anti-impulsion" }
+]

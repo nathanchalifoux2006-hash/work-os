@@ -17,7 +17,7 @@ Rien pour l’instant. Si une action est bloquée (droits administrateur, contr�
 | 3 | Focus : objectif de session, Pomodoro, mini-barre, raccourci global, musique, sons d’ambiance | Terminée |
 | 4 | Navigateur et IA : navigateur intégré, sites autorisés, école, YouTube « tutos seulement », assistant IA | Terminée |
 | 5 | Suivi : temps par logiciel/projet/site, tableau de bord, score Focus, XP, défis, séries, badges | Terminée |
-| 6 | Mot de passe : création, hash, code de secours, réglages protégés, anti-impulsion | À faire |
+| 6 | Mot de passe : création, hash, code de secours, réglages protégés, anti-impulsion | Terminée |
 | 7 | Verrouillage : scripts du mode kiosque (prêts mais jamais exécutés par Claude), blocage des touches, surveillance | À faire |
 | 8 | Finitions : installateur .exe, README, performances | À faire |
 
@@ -156,6 +156,20 @@ Fait :
 - **Fin de session** : bouton « Terminer la session » → récap (durée, logiciels utilisés, pomodoros, score, XP, défi) + « Objectif atteint ? Oui / En partie / Non », enregistré dans l’historique.
 - **Fin de journée** (23 h par défaut, `finDeJournee.heure`) : bilan (temps, score, XP, défi, série) et rappel doux d’aller dormir.
 - Ton toujours bienveillant : jamais de reproche, l’app célèbre ce qui est fait.
+
+## Phase 6 — Mot de passe et réglages
+
+Fait :
+
+- **Premier lancement** : WorkOS te demande de choisir ton mot de passe (6 caractères minimum), puis affiche **une seule fois** un code de secours (format `XXXX-XXXX-XXXX-XXXX`, sans lettres ambiguës) à noter sur papier. Je n’ai créé aucun mot de passe à ta place.
+- Stockage : **hash bcrypt** (coût 12) du mot de passe et du code de secours dans la base ; jamais en clair.
+- Demandé pour : quitter, ouvrir les réglages, modifier ou masquer des logiciels, ajouter un logiciel, modifier les sites autorisés et les outils de l’école, accès temporaire à un site. Un bon mot de passe ouvre une fenêtre de 3 minutes pour ces actions.
+- **Anti-impulsion** : après le bon mot de passe, compte à rebours de 30 s (réglable) avec ton objectif du jour, et un gros bouton « Je reste ».
+- **Après 5 erreurs** : délai d’attente de 30 s, qui double à chaque nouvelle erreur (max 30 min). Le code de secours est soumis au même délai (anti-devinette).
+- **Mot de passe oublié** : lien dans la fenêtre du mot de passe → code de secours + nouveau mot de passe → un **nouveau** code de secours est affiché (l’ancien ne marche plus).
+- **Onglet Réglages** (roue dentée) : prénom, démarrage, mini-barre, Pomodoro, sons, animations, thème clair/sombre/auto, mode nuit et filtre écran, bien-être, fin de journée, suivi (inactivité, seuil de série, bonus Focus), sites autorisés, adresses de l’école, sécurité (anti-impulsion, erreurs avant délai, changer le mot de passe), logiciels masqués, bouton « Ouvrir le dossier config ».
+
+Tests automatiques réalisés (avec des données de test séparées) : création du mot de passe, blocage après 5 erreurs (même le bon mot de passe est refusé pendant le délai), action protégée refusée sans mot de passe, réinitialisation par code de secours, ancien code refusé, connexion avec le nouveau mot de passe.
 
 ## Bugs connus
 

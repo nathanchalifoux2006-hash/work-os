@@ -1,4 +1,335 @@
-// Rempli en phase 6 (réglages protégés par mot de passe).
+// Réglages (ouverts avec le mot de passe) : chaque enregistrement redemande un jeton si le précédent a expiré.
+
+import { useEffect, useState } from 'react'
+import { Curseur, Verre } from '../composants/Verre'
+import { Icone } from '../composants/Icone'
+import { api } from '../lib/api'
+import { jouer } from '../lib/sons'
+import { demanderJeton, maj, toast, useMagasin } from '../lib/store'
+
+function Section({ titre, icone, children }: { titre: string; icone: string; children: React.ReactNode }) {
+  return (
+    <Verre rayon={26} className="p-6 flex flex-col gap-4">
+      <div className="flex items-center gap-2">
+        <Icone nom={icone} taille={18} couleur="var(--accent)" />
+        <h2 className="m-0 text-[17px] font-bold">{titre}</h2>
+      </div>
+      {children}
+    </Verre>
+  )
+}
+
+function Ligne({ label, aide, children }: { label: string; aide?: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col">
+        <span className="text-[14px] font-medium">{label}</span>
+        {aide && (
+          <span className="text-[12px]" style={{ color: 'var(--texte2)' }}>
+            {aide}
+          </span>
+        )}
+      </div>
+      <div className="flex-none flex items-center gap-2">{children}</div>
+    </div>
+  )
+}
+
+function Interrupteur({ valeur, changer, label }: { valeur: boolean; changer: (v: boolean) => void; label: string }) {
+  return (
+    <button role="switch" aria-checked={valeur} aria-label={label} className="relative w-12 h-7 rounded-full border-0 p-0" style={{ background: valeur ? '#10B981' : 'rgba(91,100,120,.3)', transition: 'background .3s' }} onClick={() => (jouer('tick'), changer(!valeur))}>
+      <span className="absolute top-1 w-5 h-5 rounded-full bg-white" style={{ left: valeur ? 24 : 4, transition: 'left .3s cubic-bezier(.3,1.5,.45,1)', boxShadow: '0 2px 6px rgba(0,0,0,.2)' }} />
+    </button>
+  )
+}
+
+function Nombre({ valeur, changer, min, max, suffixe }: { valeur: number; changer: (v: number) => void; min: number; max: number; suffixe?: string }) {
+  return (
+    <span className="flex items-center gap-1">
+      <input className="champ w-20 text-center py-[6px]" type="number" min={min} max={max} defaultValue={valeur} onBlur={(e) => changer(Math.max(min, Math.min(max, Number(e.target.value) || min)))} />
+      {suffixe && <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>{suffixe}</span>}
+    </span>
+  )
+}
+
+function Heure({ valeur, changer }: { valeur: string; changer: (v: string) => void }) {
+  return <input className="champ py-[6px]" type="time" defaultValue={valeur} onBlur={(e) => e.target.value && changer(e.target.value)} />
+}
+
 export function Reglages() {
-  return null
+  const r = useMagasin((e) => e.reglages)
+  const [sites, setSites] = useState<string[]>([])
+  const [nouveauSite, setNouveauSite] = useState('')
+  const [ecole, setEcole] = useState<{ id: string; nom: string; url: string }[]>([])
+  const [masques, setMasques] = useState<{ id: string; nom: string }[]>([])
+  const [mdp, setMdp] = useState('')
+
+  useEffect(() => {
+    api('sites:liste').then((s) => s && setSites(s.autorises))
+    api('config', 'ecole').then((c) => c && setEcole(c.outils ?? []))
+    api('logiciels:masques').then((m) => m && setMasques(m))
+  }, [])
+
+  async function sauver(partiel: Record<string, any>) {
+    const j = await demanderJeton('Mot de passe requis pour modifier les réglages.')
+    if (!j) return
+    try {
+      const nv = await api('reglages:modifier', partiel, j)
+      maj({ reglages: nv })
+      toast('Réglage enregistré', 'succes')
+    } catch (e) {
+      toast((e as Error).message === 'MOT_DE_PASSE_REQUIS' ? 'Mot de passe expiré, réessaie.' : (e as Error).message, 'erreur')
+    }
+  }
+
+  async function sauverSites(liste: string[]) {
+    const j = await demanderJeton('Modifier les sites autorisés')
+    if (!j) return
+    try {
+      setSites(await api('sites:modifier', liste, j))
+      jouer('coche')
+    } catch (e) {
+      toast((e as Error).message, 'erreur')
+    }
+  }
+
+  async function sauverEcole() {
+    const j = await demanderJeton('Modifier les outils de l’école')
+    if (!j) return
+    try {
+      setEcole(await api('ecole:modifier', ecole, j))
+      toast('Outils de l’école enregistrés. Clique sur Re-scanner dans l’accueil.', 'succes')
+    } catch (e) {
+      toast((e as Error).message, 'erreur')
+    }
+  }
+
+  const p = r.pomodoro ?? {}
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex items-end justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="m-0 text-[40px] font-bold" style={{ letterSpacing: '-0.035em' }}>
+            Réglages
+          </h1>
+          <p className="m-0 mt-1 text-[15px]" style={{ color: 'var(--texte2)' }}>
+            Tout se règle ici, ou dans les fichiers JSON du dossier config.
+          </p>
+        </div>
+        <button
+          className="btn-verre souleve h-10 px-4 text-[13px] flex items-center gap-2"
+          onClick={async () => {
+            const j = await demanderJeton('Ouvrir le dossier config')
+            if (j) api('config:dossier', j)
+          }}
+        >
+          <Icone nom="dossier" taille={14} /> Ouvrir le dossier config
+        </button>
+      </div>
+
+      <div className="grid gap-5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))' }}>
+        <Section titre="Général" icone="reglages">
+          <Ligne label="Ton prénom" aide="Pour le message d’accueil">
+            <input className="champ py-[6px]" defaultValue={r.prenom} onBlur={(e) => e.target.value.trim() && e.target.value !== r.prenom && sauver({ prenom: e.target.value.trim() })} />
+          </Ligne>
+          <Ligne label="Animation de démarrage">
+            <Interrupteur label="Animation de démarrage" valeur={r.demarrage?.animation !== false} changer={(v) => sauver({ demarrage: { animation: v } })} />
+          </Ligne>
+          <Ligne label="Demander l’objectif au démarrage">
+            <Interrupteur label="Objectif au démarrage" valeur={r.demarrage?.objectif !== false} changer={(v) => sauver({ demarrage: { objectif: v } })} />
+          </Ligne>
+          <Ligne label="Mini-barre flottante" aide="Au-dessus de tes logiciels">
+            <Interrupteur label="Mini-barre" valeur={r.miniBarre?.active !== false} changer={(v) => sauver({ miniBarre: { active: v } })} />
+          </Ligne>
+          <Ligne label="Raccourcis" aide="Accueil · Assistant IA (modifiables dans reglages.json)">
+            <span className="text-[13px] font-mono">
+              {r.raccourcis?.accueil} · {r.raccourcis?.assistant}
+            </span>
+          </Ligne>
+        </Section>
+
+        <Section titre="Pomodoro" icone="horloge">
+          <Ligne label="Travail">
+            <Nombre valeur={p.travail ?? 25} min={5} max={120} suffixe="min" changer={(v) => sauver({ pomodoro: { travail: v } })} />
+          </Ligne>
+          <Ligne label="Pause">
+            <Nombre valeur={p.pause ?? 5} min={1} max={30} suffixe="min" changer={(v) => sauver({ pomodoro: { pause: v } })} />
+          </Ligne>
+          <Ligne label="Longue pause">
+            <Nombre valeur={p.longuePause ?? 15} min={5} max={60} suffixe="min" changer={(v) => sauver({ pomodoro: { longuePause: v } })} />
+          </Ligne>
+          <Ligne label="Longue pause toutes les">
+            <Nombre valeur={p.sessionsAvantLonguePause ?? 4} min={2} max={8} suffixe="sessions" changer={(v) => sauver({ pomodoro: { sessionsAvantLonguePause: v } })} />
+          </Ligne>
+          <Ligne label="Écran de pause plein écran">
+            <Interrupteur label="Écran de pause" valeur={p.ecranPausePleinEcran !== false} changer={(v) => sauver({ pomodoro: { ecranPausePleinEcran: v } })} />
+          </Ligne>
+        </Section>
+
+        <Section titre="Sons et animations" icone="volume">
+          <Ligne label="Volume des sons d’interface">
+            <Curseur valeur={Math.round((r.sons?.volumeInterface ?? 0.35) * 100)} couleur="#2F6BFF" label="Volume des sons" className="w-40" onChange={(v) => api('reglages:modifier', { sons: { volumeInterface: v / 100 } }).then((x) => maj({ reglages: x }))} />
+          </Ligne>
+          <Ligne label="Muet">
+            <Interrupteur label="Muet" valeur={!!r.sons?.muet} changer={(v) => api('reglages:modifier', { sons: { muet: v } }).then((x) => maj({ reglages: x }))} />
+          </Ligne>
+          <Ligne label="Animations réduites">
+            <Interrupteur label="Animations réduites" valeur={!!r.animationsReduites} changer={(v) => api('reglages:modifier', { animationsReduites: v }).then((x) => maj({ reglages: x }))} />
+          </Ligne>
+          <Ligne label="Fond animé (taches pastel)">
+            <Interrupteur label="Fond animé" valeur={r.fondAnime !== false} changer={(v) => api('reglages:modifier', { fondAnime: v }).then((x) => maj({ reglages: x }))} />
+          </Ligne>
+        </Section>
+
+        <Section titre="Apparence et nuit" icone="lune">
+          <Ligne label="Thème" aide="Auto : verre fumé le soir">
+            <select className="champ py-[6px]" value={r.theme?.mode ?? 'clair'} onChange={(e) => api('reglages:modifier', { theme: { mode: e.target.value } }).then((x) => maj({ reglages: x }))}>
+              <option value="clair">Clair (verre liquide)</option>
+              <option value="sombre">Sombre (verre fumé)</option>
+              <option value="auto">Auto selon l’heure</option>
+            </select>
+          </Ligne>
+          <Ligne label="Mode nuit automatique" aide="Tons chauds et luminosité réduite">
+            <Interrupteur label="Mode nuit" valeur={r.nuit?.actif !== false} changer={(v) => api('reglages:modifier', { nuit: { actif: v } }).then((x) => maj({ reglages: x }))} />
+          </Ligne>
+          <Ligne label="À partir de">
+            <Heure valeur={r.nuit?.debut ?? '21:00'} changer={(v) => api('reglages:modifier', { nuit: { debut: v } }).then((x) => maj({ reglages: x }))} />
+          </Ligne>
+          <Ligne label="Filtre chaud sur tout l’écran" aide="En pause dans Resolve, Photoshop, Lightroom, Substance, Nuke">
+            <Interrupteur label="Filtre écran" valeur={!!r.nuit?.filtreEcran} changer={(v) => api('reglages:modifier', { nuit: { filtreEcran: v } }).then((x) => maj({ reglages: x }))} />
+          </Ligne>
+          <Ligne label="Intensité">
+            <Curseur valeur={Math.round((r.nuit?.intensite ?? 0.35) * 100)} couleur="#F2701F" label="Intensité du mode nuit" className="w-40" onChange={(v) => api('reglages:modifier', { nuit: { intensite: v / 100 } }).then((x) => maj({ reglages: x }))} />
+          </Ligne>
+        </Section>
+
+        <Section titre="Bien-être" icone="respiration">
+          <Ligne label="Règle 20-20-20 pour les yeux">
+            <Interrupteur label="20-20-20" valeur={r.yeux?.actif !== false} changer={(v) => sauver({ yeux: { actif: v } })} />
+          </Ligne>
+          <Ligne label="Rappel boire de l’eau (pauses)">
+            <Interrupteur label="Eau" valeur={r.rappelsPauses?.eau !== false} changer={(v) => sauver({ rappelsPauses: { eau: v } })} />
+          </Ligne>
+          <Ligne label="Rappel étirements (pauses)">
+            <Interrupteur label="Étirements" valeur={r.rappelsPauses?.etirement !== false} changer={(v) => sauver({ rappelsPauses: { etirement: v } })} />
+          </Ligne>
+          <Ligne label="Rappel posture (pauses)">
+            <Interrupteur label="Posture" valeur={r.rappelsPauses?.posture !== false} changer={(v) => sauver({ rappelsPauses: { posture: v } })} />
+          </Ligne>
+          <Ligne label="Respiration au démarrage et en pause">
+            <Interrupteur label="Respiration" valeur={r.respiration?.auDemarrage !== false} changer={(v) => sauver({ respiration: { auDemarrage: v, pendantPauses: v } })} />
+          </Ligne>
+          <Ligne label="Heure de fin de journée">
+            <Interrupteur label="Fin de journée" valeur={r.finDeJournee?.actif !== false} changer={(v) => sauver({ finDeJournee: { actif: v } })} />
+            <Heure valeur={r.finDeJournee?.heure ?? '23:00'} changer={(v) => sauver({ finDeJournee: { heure: v } })} />
+          </Ligne>
+        </Section>
+
+        <Section titre="Suivi et motivation" icone="stats">
+          <Ligne label="Pause du compteur après" aide="Sans souris ni clavier">
+            <Nombre valeur={r.inactiviteMinutes ?? 5} min={1} max={30} suffixe="min" changer={(v) => sauver({ inactiviteMinutes: v })} />
+          </Ligne>
+          <Ligne label="Seuil d’une journée de série">
+            <Nombre valeur={r.serieSeuilMinutes ?? 60} min={10} max={480} suffixe="min" changer={(v) => sauver({ serieSeuilMinutes: v })} />
+          </Ligne>
+          <Ligne label="Bonus Focus par pomodoro">
+            <Nombre valeur={r.scoreFocus?.bonusParPomodoro ?? 2} min={0} max={10} suffixe="points" changer={(v) => sauver({ scoreFocus: { bonusParPomodoro: v } })} />
+          </Ligne>
+        </Section>
+
+        <Section titre="Sites autorisés" icone="globe">
+          <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+            Un domaine autorise aussi ses sous-domaines. Les IA, Office, Teams, l’école et YouTube (tutos) sont ajoutés automatiquement.
+          </span>
+          <div className="flex gap-2 flex-wrap">
+            {sites.map((s) => (
+              <span key={s} className="flex items-center gap-1 h-8 pl-3 pr-1 rounded-full text-[13px]" style={{ background: 'var(--piste)' }}>
+                {s}
+                <button className="border-0 bg-transparent p-1" aria-label={`Retirer ${s}`} onClick={() => sauverSites(sites.filter((x) => x !== s))}>
+                  <Icone nom="fermer" taille={11} />
+                </button>
+              </span>
+            ))}
+          </div>
+          <form
+            className="flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (nouveauSite.trim()) sauverSites([...sites, nouveauSite.trim()]).then(() => setNouveauSite(''))
+            }}
+          >
+            <input className="champ flex-1 py-2 text-[13px]" value={nouveauSite} onChange={(e) => setNouveauSite(e.target.value)} placeholder="ex. docs.unrealengine.com" aria-label="Nouveau site" />
+            <button className="btn-noir souleve h-10 px-4 text-[13px]">Ajouter</button>
+          </form>
+        </Section>
+
+        <Section titre="École" icone="chapeau">
+          <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+            Colle l’adresse exacte de l’Omnivox / Léa et du Moodle de ton école (copie-la depuis ton navigateur habituel).
+          </span>
+          {ecole.map((o, i) => (
+            <Ligne key={o.id} label={o.nom}>
+              <input className="champ py-[6px] w-[280px] text-[13px]" value={o.url} onChange={(e) => setEcole((l) => l.map((x, k) => (k === i ? { ...x, url: e.target.value } : x)))} />
+            </Ligne>
+          ))}
+          <button className="btn-noir souleve h-10 px-4 text-[13px] self-end" onClick={sauverEcole}>
+            Enregistrer
+          </button>
+        </Section>
+
+        <Section titre="Sécurité" icone="cadenas">
+          <Ligne label="Compte à rebours avant de quitter">
+            <Nombre valeur={r.antiImpulsionSecondes ?? 30} min={5} max={300} suffixe="s" changer={(v) => sauver({ antiImpulsionSecondes: v })} />
+          </Ligne>
+          <Ligne label="Erreurs avant délai d’attente">
+            <Nombre valeur={r.tentativesAvantDelai ?? 5} min={3} max={10} changer={(v) => sauver({ tentativesAvantDelai: v })} />
+          </Ligne>
+          <form
+            className="flex gap-2"
+            onSubmit={async (e) => {
+              e.preventDefault()
+              const j = await demanderJeton('Changer le mot de passe', true)
+              if (!j) return
+              const res = await api('mdp:changer', j, mdp)
+              if (res?.ok) {
+                setMdp('')
+                jouer('succes')
+                toast('Mot de passe changé (ton code de secours reste le même)', 'succes')
+              } else toast(res?.erreur ?? 'Erreur', 'erreur')
+            }}
+          >
+            <input className="champ flex-1 py-2 text-[13px]" type="password" value={mdp} onChange={(e) => setMdp(e.target.value)} placeholder="Nouveau mot de passe" aria-label="Nouveau mot de passe" />
+            <button className="btn-noir souleve h-10 px-4 text-[13px]" disabled={mdp.length < 6} style={{ opacity: mdp.length < 6 ? 0.4 : 1 }}>
+              Changer
+            </button>
+          </form>
+        </Section>
+
+        <Section titre="Logiciels masqués" icone="oeilBarre">
+          {masques.length === 0 ? (
+            <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+              Aucun. Clic droit sur un logiciel → « Masquer du catalogue ».
+            </span>
+          ) : (
+            masques.map((m) => (
+              <Ligne key={m.id} label={m.nom}>
+                <button
+                  className="btn-verre h-8 px-3 text-[12px]"
+                  onClick={async () => {
+                    const j = await demanderJeton(`Réafficher ${m.nom}`)
+                    if (!j) return
+                    await api('masquer', m.id, false, j)
+                    setMasques((x) => x.filter((y) => y.id !== m.id))
+                    maj({ scan: await api('scan') })
+                  }}
+                >
+                  Réafficher
+                </button>
+              </Ligne>
+            ))
+          )}
+        </Section>
+      </div>
+    </div>
+  )
 }
