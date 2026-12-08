@@ -1,0 +1,239 @@
+// Phase 4 : navigateur intégré limité aux sites autorisés, YouTube « tutos seulement », téléchargements, assistant IA.
+
+import { app, session, webContents, clipboard, ClipboardItem, desktopCapturer, screen, shell, Notification, WebContents } from 'electron'
+import { join } from 'path'
+import { mkdirSync } from 'fs'
+import { lireConfig, ecrireConfig } from './config'
+import { gerer } from './ipc'
+import { bd, kvLire, kvEcrire, evenement } from './db'
+import { diffuser, etatPartage, majEtat } from './etat'
+import { exigerJeton, jetonValide } from './securite'
+import { estAutorise, hoteDe, normaliserDomaine } from './logique/domaines'
+import { classerVideo, dureePenalite, estYoutube } from './logique/youtube'
+import { jourLocal } from './logique/score'
+import { fenetrePrincipale, fenetreIA } from './fenetres'
+import { modules } from './modules'
+import type { VideoYoutube } from '../shared/types'
+
+export const PARTITION_NAV = 'persist:navigateur'
+export const PARTITION_IA = 'persist:ia'
+
+/** Tous les domaines autorisés en ce moment (liste blanche + école + IA + musique + accès temporaires). */
+export function domainesAutorises(): string[] {
+  const s = lireConfig<any>('sites')
+  const ecole = (lireConfig<any>('ecole').outils ?? []).map((o: any) => hoteDe(o.url)).filter(Boolean)
+  const ia = (lireConfig<any>('ia').assistants ?? []).map((a: any) => hoteDe(a.url)).filter(Boolean)
+  const musique = (lireConfig<any>('musique').services ?? []).map((m: any) => hoteDe(m.web)).filter(Boolean)
+  const temporaires = Object.entries(etatPartage().sitesTemporaires)
+    .filter(([, t]) => t > Date.now())
+    .map(([d]) => d)
+  const youtube = Date.now() < etatPartage().youtubeBloqueJusqua ? [] : ['youtube.com', 'youtu.be']
+  return [...(s.autorises ?? []), ...(s.office ?? []), ...ecole, ...ia, ...musique, ...temporaires, ...youtube, 'music.youtube.com']
+}
+
+function domainesTechniques(): string[] {
+  return lireConfig<any>('sites').techniques?.domaines ?? []
+}
+
+export function urlAutorisee(url: string): boolean {
+  if (url.startsWith('workos:') || url.startsWith('about:') || url.startsWith('data:') || url.startsWith('blob:')) return true
+  if (!/^https?:/i.test(url)) return false
+  const h = hoteDe(url) ?? ''
+  // YouTube bloqué (pénalité) : même music.youtube.com reste permis, pas youtube.com
+  if (/(^|\.)youtube\.com$/.test(h) && !/^music\./.test(h) && Date.now() < etatPartage().youtubeBloqueJusqua) return false
+  return estAutorise(url, domainesAutorises()) || estAutorise(url, domainesTechniques().filter((d) => /accounts\.google|login|auth|microsoftonline|live\.com|office|sharepoint|epicgames|apple\.com|amazon\.com/.test(d)))
+}
+
+function versHote(wc: WebContents, canal: string, d: any) {
+  const hote = (wc as any).hostWebContents as WebContents | undefined
+  hote?.send(canal, d)
+}
+
+function nettoyerUserAgent(ua: string) {
+  // Retire « Electron/x » et « WorkOS/x » : certains sites (Google) refusent sinon la connexion.
+  return ua.replace(/\s?Electron\/[\d.]+/, '').replace(/\s?workos\/[\d.]+/i, '').replace(/\s?WorkOS\/[\d.]+/, '')
+}
+
+function configurerSession(partition: string) {
+  const s = session.fromPartition(partition)
+  s.setUserAgent(nettoyerUserAgent(s.getUserAgent()))
+  // Seules les pages (cadre principal) sont filtrées ; images, scripts et vidéos des sites autorisés passent.
+  s.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (d, cb) => {
+    if (d.resourceType === 'mainFrame' && !urlAutorisee(d.url)) {
+      if (d.webContents) versHote(d.webContents, 'site-bloque', { url: d.url, domaine: hoteDe(d.url) })
+      return cb({ cancel: true })
+    }
+    // Shorts → vidéo normale (et donc soumise à la détection tuto)
+    const m = d.resourceType === 'mainFrame' && /^https:\/\/(www\.|m\.)?youtube\.com\/shorts\/([\w-]+)/.exec(d.url)
+    if (m) return cb({ redirectURL: `https://www.youtube.com/watch?v=${m[2]}` })
+    cb({})
+  })
+  s.setPermissionRequestHandler((_wc, permission, cb) => {
+    // Micro et presse-papiers utiles aux IA ; notifications, géolocalisation… refusées.
+    cb(['clipboard-read', 'clipboard-sanitized-write', 'media', 'fullscreen', 'mediaKeySystem'].includes(permission))
+  })
+  s.on('will-download', (_e, item, wc) => {
+    const dossier = join(app.getPath('downloads'), 'WorkOS')
+    mkdirSync(dossier, { recursive: true })
+    const chemin = join(dossier, item.getFilename())
+    item.setSavePath(chemin)
+    const id = Date.now()
+    const hote = (wc as any)?.hostWebContents ?? fenetrePrincipale?.webContents
+    const envoyer = (d: any) => hote?.send('telechargement', { id, nom: item.getFilename(), chemin, ...d })
+    envoyer({ etat: 'debut', total: item.getTotalBytes() })
+    item.on('updated', () => envoyer({ etat: 'progression', recu: item.getReceivedBytes(), total: item.getTotalBytes() }))
+    item.once('done', (_ev, etat) => {
+      envoyer({ etat: etat === 'completed' ? 'fini' : 'echec' })
+      if (etat === 'completed') evenement(jourLocal(), 'telechargement', { nom: item.getFilename() })
+    })
+  })
+  return s
+}
+
+// Enregistré dès le chargement du module, avant la création de la fenêtre principale.
+enregistrerWebviews()
+
+export function enregistrerWebviews() {
+  app.on('web-contents-created', (_e, wc) => {
+    if (wc.getType() !== 'webview') return
+    wc.setWindowOpenHandler(({ url }) => {
+      if (urlAutorisee(url)) versHote(wc, 'nouvel-onglet', { url })
+      else versHote(wc, 'site-bloque', { url, domaine: hoteDe(url) })
+      return { action: 'deny' }
+    })
+    const verifier = (e: Electron.Event, url: string) => {
+      if (!urlAutorisee(url)) {
+        e.preventDefault()
+        versHote(wc, 'site-bloque', { url, domaine: hoteDe(url) })
+      }
+    }
+    wc.on('will-navigate', verifier)
+    wc.on('will-redirect', verifier)
+  })
+  // Le webview ne peut pas charger n'importe quel script de préchargement
+  app.on('web-contents-created', (_e, wc) => {
+    wc.on('will-attach-webview', (_ev, prefs, params) => {
+      delete (prefs as any).preloadURL
+      prefs.nodeIntegration = false
+      prefs.contextIsolation = true
+      prefs.sandbox = false
+      prefs.preload = join(__dirname, '../preload/webview.js')
+      if (params.partition !== PARTITION_NAV && params.partition !== PARTITION_IA) params.partition = PARTITION_NAV
+    })
+  })
+}
+
+// ---------------- YouTube ----------------
+const avertissements = new Map<string, number>()
+
+function penalitesAujourdhui(): number {
+  return (bd().prepare("SELECT COUNT(*) n FROM evenements WHERE jour = ? AND type = 'youtube-penalite'").get(jourLocal()) as { n: number }).n
+}
+
+export function enregistrerIpcNavigateur() {
+  gerer('navigateur:autorise', (url: string) => urlAutorisee(url))
+  gerer('navigateur:partitions', () => ({ nav: PARTITION_NAV, ia: PARTITION_IA }))
+  gerer('navigateur:ouvrir-fichier', (chemin: string) => shell.openPath(chemin))
+  gerer('sites:liste', () => ({ autorises: lireConfig<any>('sites').autorises ?? [], tous: domainesAutorises() }))
+  gerer('sites:modifier', (liste: string[], jeton: string) => {
+    exigerJeton(jeton)
+    const s = lireConfig<any>('sites')
+    const propre = [...new Set(liste.map(normaliserDomaine).filter((d) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)))]
+    ecrireConfig('sites', { ...s, autorises: propre })
+    return propre
+  })
+  gerer('sites:temporaire', (domaine: string, jeton: string) => {
+    exigerJeton(jeton)
+    const d = normaliserDomaine(domaine)
+    if (/(^|\.)youtube\.com$/.test(d)) throw new Error('YouTube a sa propre règle : utilise l’onglet Tutos.')
+    const minutes = lireConfig<any>('sites').accesTemporaireMinutes ?? 10
+    majEtat({ sitesTemporaires: { ...etatPartage().sitesTemporaires, [d]: Date.now() + minutes * 60_000 } })
+    evenement(jourLocal(), 'acces-temporaire', { domaine: d, minutes })
+    return minutes
+  })
+
+  gerer('youtube:verdict', (v: VideoYoutube) => {
+    const regles = lireConfig<any>('youtube')
+    const verdict = classerVideo(v, regles)
+    return { verdict, avertissement: regles.avertissementSecondes ?? 10 }
+  })
+  gerer('youtube:penaliser', (url: string) => {
+    const r = lireConfig<any>('youtube')
+    const n = penalitesAujourdhui()
+    const duree = dureePenalite(n, r.penaliteMinutes ?? 30, r.penaliteRecidiveMinutes ?? 60)
+    const jusqua = Date.now() + duree
+    kvEcrire('youtubeBloqueJusqua', jusqua)
+    majEtat({ youtubeBloqueJusqua: jusqua })
+    evenement(jourLocal(), 'youtube-penalite', { url, minutes: duree / 60000 })
+    // Ferme YouTube dans tous les webviews
+    for (const wc of webContents.getAllWebContents()) if (wc.getType() === 'webview' && estYoutube(wc.getURL())) versHote(wc, 'youtube-ferme', { jusqua })
+    return { jusqua, minutes: duree / 60000 }
+  })
+  gerer('youtube:lever', (jeton: string) => {
+    if (!lireConfig<any>('youtube').motDePasseLevePenalite) throw new Error('Le mot de passe ne lève pas cette pénalité (réglage motDePasseLevePenalite).')
+    exigerJeton(jeton)
+    kvEcrire('youtubeBloqueJusqua', 0)
+    majEtat({ youtubeBloqueJusqua: 0 })
+  })
+  gerer('youtube:tuto', (d: { url: string; titre: string; secondes: number }) => {
+    const jour = jourLocal()
+    const projet = etatPartage().projetActifId
+    const ex = bd().prepare('SELECT id FROM tutos WHERE jour = ? AND url = ?').get(jour, d.url) as { id: number } | undefined
+    if (ex) bd().prepare('UPDATE tutos SET secondes = secondes + ?, titre = ? WHERE id = ?').run(d.secondes, d.titre, ex.id)
+    else bd().prepare('INSERT INTO tutos (ts, jour, url, titre, projet_id, secondes) VALUES (?, ?, ?, ?, ?, ?)').run(Date.now(), jour, d.url, d.titre, projet, d.secondes)
+  })
+  gerer('youtube:historique', () => bd().prepare('SELECT url, titre, MAX(ts) ts, SUM(secondes) secondes FROM tutos GROUP BY url ORDER BY ts DESC LIMIT 30').all())
+  gerer('youtube:avertir', (url: string) => {
+    avertissements.set(url, (avertissements.get(url) ?? 0) + 1)
+    evenement(jourLocal(), 'youtube-avertissement', { url })
+  })
+
+  // ---------------- Assistant IA ----------------
+  gerer('ia:liste', () => lireConfig<any>('ia').assistants ?? [])
+  gerer('ia:capturer', async () => {
+    // Cache le panneau, capture l'écran, met l'image dans le presse-papiers.
+    const flottant = fenetreIA && !fenetreIA.isDestroyed() && fenetreIA.isVisible() ? fenetreIA : null
+    if (flottant) flottant.setOpacity(0)
+    await new Promise((r) => setTimeout(r, 280))
+    const point = screen.getCursorScreenPoint()
+    const ecran = screen.getDisplayNearestPoint(point)
+    const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: Math.round(ecran.size.width * ecran.scaleFactor), height: Math.round(ecran.size.height * ecran.scaleFactor) } })
+    const src = sources.find((s) => s.display_id === String(ecran.id)) ?? sources[0]
+    if (flottant) flottant.setOpacity(1)
+    if (!src) throw new Error('Capture impossible')
+    await clipboard.write([new ClipboardItem({ 'image/png': new Blob([new Uint8Array(src.thumbnail.toPNG())], { type: 'image/png' }) })])
+    return src.thumbnail.resize({ width: 480 }).toDataURL()
+  })
+  gerer('ia:coller', (wcId: number) => {
+    const wc = webContents.fromId(wcId)
+    wc?.focus()
+    wc?.paste()
+  })
+}
+
+modules.push({
+  nom: 'navigateur',
+  demarrer() {
+    app.userAgentFallback = nettoyerUserAgent(app.userAgentFallback)
+    configurerSession(PARTITION_NAV)
+    configurerSession(PARTITION_IA)
+    enregistrerIpcNavigateur()
+  },
+  seconde() {
+    const t = etatPartage().youtubeBloqueJusqua
+    if (t && Date.now() > t) {
+      kvEcrire('youtubeBloqueJusqua', 0)
+      majEtat({ youtubeBloqueJusqua: 0 })
+      try {
+        new Notification({ title: 'YouTube est de nouveau disponible', body: 'Pour des tutos seulement 😉', silent: true }).show()
+      } catch {
+        /* ignore */
+      }
+    }
+    // nettoie les accès temporaires expirés
+    const tmp = etatPartage().sitesTemporaires
+    if (Object.values(tmp).some((x) => x < Date.now())) majEtat({ sitesTemporaires: Object.fromEntries(Object.entries(tmp).filter(([, x]) => x > Date.now())) })
+  }
+})
+
+export { jetonValide, kvLire, diffuser }

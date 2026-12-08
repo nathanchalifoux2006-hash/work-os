@@ -88,8 +88,11 @@ a {
 }
 
 /* ---------- Verre liquide ---------- */
-.verre {
+.verre:not(.fixed):not(.absolute) {
   position: relative;
+}
+
+.verre {
   background: linear-gradient(165deg, var(--verre-haut), var(--verre-bas));
   border: 1px solid var(--verre-bord);
   box-shadow:

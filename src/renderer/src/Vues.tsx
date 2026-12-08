@@ -111,5 +111,9 @@ export function Vues({ vue }: { vue: string }) {
 
 function IAFlottant() {
   useEtatPartage()
-  return <PanneauIA flottant />
+  return (
+    <div className="verre h-screen" style={{ borderRadius: 24, background: 'linear-gradient(165deg, rgba(255,255,255,.92), rgba(240,243,250,.86))', overflow: 'hidden' }}>
+      <PanneauIA flottant />
+    </div>
+  )
 }

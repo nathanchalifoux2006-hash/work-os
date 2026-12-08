@@ -1,0 +1,14 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('nav button')].find(b => b.textContent === 'Tutos').click(); 'ok'" },
+  { "attente": 1200, "nom": "50-tutos" },
+  { "attente": 200, "js": "(async () => [await window.workos.appeler('navigateur:autorise', 'https://dev.epicgames.com/documentation'), await window.workos.appeler('navigateur:autorise', 'https://www.reddit.com/'), await window.workos.appeler('navigateur:autorise', 'https://www.youtube.com/watch?v=x'), await window.workos.appeler('navigateur:autorise', 'https://claude.ai/new')])()" },
+  { "attente": 200, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Blender modélisation'))?.click(); 'ok'" },
+  { "attente": 7000, "nom": "51-youtube-recherche" },
+  { "attente": 200, "js": "(() => { const i = document.querySelector('input[aria-label=\"Barre d’adresse\"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'reddit.com'); i.dispatchEvent(new Event('input', { bubbles: true })); i.form.requestSubmit(); return 'ok' })()" },
+  { "attente": 2500, "nom": "52-site-bloque" },
+  { "attente": 200, "js": "(async () => (await window.workos.appeler('youtube:verdict', { url: 'u', titre: 'BEST FORTNITE FAILS COMPILATION', description: '', categorie: 'Gaming', chaine: '' })).verdict)()" },
+  { "attente": 200, "js": "document.querySelector('[aria-label^=\"Ouvrir l’assistant IA\"]').click(); 'ok'" },
+  { "attente": 7000, "nom": "53-assistant-ia" }
+]

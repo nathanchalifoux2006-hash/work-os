@@ -89,6 +89,15 @@ export function BarreHaut({ quitter, ouvrirReglages, basculerNuit }: { quitter: 
         <Horloge />
         <button
           className="souleve w-11 h-11 rounded-full flex items-center justify-center p-0"
+          style={{ border: '1px solid var(--verre-bord)', background: onglet === 'navigateur' ? 'var(--bouton)' : 'var(--verre-haut)', color: onglet === 'navigateur' ? 'var(--bouton-texte)' : undefined }}
+          aria-label="Navigateur (sites autorisés)"
+          title="Navigateur (sites autorisés)"
+          onClick={() => (jouer('onglet'), maj({ onglet: 'navigateur' }))}
+        >
+          <Icone nom="globe" taille={18} epaisseur={1.8} />
+        </button>
+        <button
+          className="souleve w-11 h-11 rounded-full flex items-center justify-center p-0"
           style={{ border: '1px solid var(--verre-bord)', background: 'var(--verre-haut)' }}
           aria-label="Réglages (mot de passe requis)"
           title="Réglages"

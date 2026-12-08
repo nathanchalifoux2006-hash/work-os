@@ -17,6 +17,7 @@ import { lancerCapture } from './capture'
 import { enregistrerIpcProjets } from './projets'
 import { enregistrerIpcInstallation } from './installation'
 import './focus'
+import './navigateur'
 
 // --- Modes ---
 // MODE_DEV=1 : verrouillage toujours désactivé (développement).

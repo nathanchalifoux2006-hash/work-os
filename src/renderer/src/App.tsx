@@ -12,6 +12,7 @@ import { Superpositions } from './composants/Superpositions'
 import { FenetreInstallation } from './composants/Installation'
 import { definirFichiersAmbiance, restaurer as restaurerAmbiance } from './lib/ambiance'
 import { Icone } from './composants/Icone'
+import { Navigateur } from './pages/Navigateur'
 import { api, dansPlage, ecouter } from './lib/api'
 import { definirSonsPersos, jouer, reglerSons } from './lib/sons'
 import { demanderJeton, lire, maj, ouvrirNavigateur, useMagasin } from './lib/store'
@@ -218,6 +219,7 @@ export function App() {
                 {onglet === 'accueil' ? <Accueil changerObjectif={() => setObjectifOuvert(true)} /> : <Pages onglet={onglet} />}
               </motion.div>
             </AnimatePresence>
+            <Navigateur visible={onglet === 'navigateur'} />
           </div>
         </div>
       )}

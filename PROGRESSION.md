@@ -15,7 +15,7 @@ Rien pour l’instant. Si une action est bloquée (droits administrateur, contr�
 | 2 | Projets : espace Projets, lancement des fichiers, sections, tâches, % de complétion, projets récents | Terminée |
 | 2b | Installer un logiciel manquant d’un clic (ta demande du 7 décembre) | Terminée |
 | 3 | Focus : objectif de session, Pomodoro, mini-barre, raccourci global, musique, sons d’ambiance | Terminée |
-| 4 | Navigateur et IA : navigateur intégré, sites autorisés, école, YouTube « tutos seulement », assistant IA | À faire |
+| 4 | Navigateur et IA : navigateur intégré, sites autorisés, école, YouTube « tutos seulement », assistant IA | Terminée |
 | 5 | Suivi : temps par logiciel/projet/site, tableau de bord, score Focus, XP, défis, séries, badges | À faire |
 | 6 | Mot de passe : création, hash, code de secours, réglages protégés, anti-impulsion | À faire |
 | 7 | Verrouillage : scripts du mode kiosque (prêts mais jamais exécutés par Claude), blocage des touches, surveillance | À faire |
@@ -119,6 +119,28 @@ Décisions :
 
 - Les sons d’ambiance sont **générés par le code** (Web Audio) au lieu d’être téléchargés : aucun problème de licence, aucun fichier, et ils tournent en boucle sans couture. Tu peux mettre tes propres sons dans `sons/ambiance/` (pluie.mp3, cafe.mp3…) : ils remplacent les sons générés.
 - **Protection anti-copie (Widevine)** : Spotify, Apple Music, Deezer, Tidal et Amazon Music web en ont besoin, et l’Electron standard ne l’a pas. La version castLabs d’Electron demande un compte et une signature spéciale (service EVS) : pas faisable proprement sans toi. Choix : WorkOS privilégie les apps de bureau (installables d’un clic grâce à la phase 2b) ; YouTube Music et SoundCloud web marchent sans Widevine. Pour essayer castLabs plus tard : remplacer `electron` par `electron` de castLabs (`github:castlabs/electron-releases`) puis signer avec `castlabs-evs`.
+
+## Phase 4 — Navigateur et IA
+
+Fait :
+
+- **Navigateur intégré** (bouton globe en haut) : onglets, précédent, suivant, recharger, barre d’adresse (taper des mots lance une recherche de tuto sur YouTube). C’est le seul navigateur en mode verrouillé. Les pages restent ouvertes quand tu changes d’onglet WorkOS.
+- **Sites autorisés** : liste dans `config/sites.json` (+ sous-domaines), modifiable seulement avec le mot de passe (Réglages, phase 6). S’y ajoutent automatiquement : les IA, Teams et Office en ligne, tes outils d’école (`config/ecole.json`), les services de musique web et YouTube (tutos seulement). Seules les **pages** sont filtrées : les images, vidéos et scripts des sites autorisés passent.
+- **Page « Site bloqué »** animée (domaine + rappel de ton objectif) avec bouton Retour et **accès temporaire de 10 min** avec le mot de passe.
+- **Téléchargements** (ex. depuis une page officielle d’installation) : rangés dans `Téléchargements\WorkOS`, progression et bouton « Ouvrir ».
+- **YouTube « tutos seulement »** : plus d’accueil, de Shorts, de recommandations, de commentaires ni d’écran de fin. Les Shorts sont convertis en vidéo normale (donc vérifiés). Pour chaque vidéo, WorkOS relit la page et récupère la **catégorie officielle**, le titre et la description, puis applique les règles de `config/youtube.json` :
+  - Éducation, Howto & Style, Science & Technologie → tuto.
+  - Jeux vidéo, Divertissement, Musique, Humour, Sport, Blogs… → divertissement, sauf mots-clés de tuto forts (tutorial, UEFN, Verse, Blueprint, Blender…).
+  - En cas de doute → petit message « Reste concentré », sans punition.
+  - Divertissement → avertissement de 10 s « Ce n’est pas un tuto, tu reviens ? ». Si tu restes : YouTube se ferme et est bloqué **30 min** (60 min la 2e fois de la journée), avec compte à rebours dans l’onglet Tutos. Le mot de passe ne lève pas la pénalité (réglable : `motDePasseLevePenalite`).
+  - YouTube Music n’est pas concerné.
+- **Onglet Tutos** : grande barre de recherche, idées de recherches, historique des tutos regardés (temps compté et rattaché au projet actif), raccourcis vers les sites de documentation.
+- **Assistant IA** : bulle de verre en bas à droite (ou **Ctrl+Maj+A**), panneau qui glisse avec Claude, ChatGPT et Gemini (`config/ia.json`), sessions gardées (connexion une seule fois), panneau redimensionnable (bord gauche), **détachable** en fenêtre flottante au-dessus d’Unreal ou de Blender, bouton **Capture** (l’écran sans le panneau est copié puis collé dans la conversation), glisser-déposer d’images dans la conversation.
+
+À savoir :
+
+- Connexion Google dans les fenêtres intégrées : WorkOS se présente comme un Chrome normal (sans la mention « Electron »), ce qui suffit en général. Si Google refuse quand même (« navigateur non sécurisé ») : pour Claude et ChatGPT, utilise « Continuer avec l’e-mail » ; pour Gemini, connecte-toi une fois depuis ton compte principal Windows n’aidera pas (sessions séparées) → l’alternative fiable est de te connecter avec un **mot de passe d’application** ou une clé d’accès (passkey) Google. Noté pour test de ton côté.
+- La liste des sites autorisés n’accepte que des noms de domaine valides (ex. `docs.unrealengine.com`).
 
 ## Bugs connus
 
