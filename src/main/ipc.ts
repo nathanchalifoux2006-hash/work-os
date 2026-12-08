@@ -6,7 +6,7 @@ import { readdirSync } from 'fs'
 import { dossierSons, dossierConfig } from './chemins'
 import { lireConfig, ecrireConfig } from './config'
 import { kvLire, kvEcrire } from './db'
-import { scanner, resultatScan, detecterMusique, logoLocal } from './detection'
+import { scanner, resultatScan, detecterMusique, logoLocal, logoCouleur } from './detection'
 import { lancerLogiciel, lancerFichier, fenetresOuvertes, revenirA } from './lanceur'
 import { reglages, modifierReglages } from './reglages'
 import {
@@ -118,8 +118,9 @@ export function enregistrerIpcBase(opts: { modeDev: boolean; verrouillage: boole
     return { ui: lister('ui'), ambiance: lister('ambiance') }
   })
   gerer('logo', (nom: string) => logoLocal(nom))
+  gerer('logo:couleur', (id: string) => logoCouleur(id))
   gerer('config', (nom: string) => {
-    if (!['theme', 'catalogue', 'sites', 'ecole', 'ia', 'youtube', 'musique', 'reglages', 'installation'].includes(nom)) throw new Error('Config inconnue')
+    if (!['theme', 'catalogue', 'sites', 'ecole', 'ia', 'youtube', 'musique', 'reglages', 'installation', 'messages'].includes(nom)) throw new Error('Config inconnue')
     return lireConfig(nom)
   })
 

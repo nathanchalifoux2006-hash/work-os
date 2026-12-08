@@ -1,0 +1,15 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 2500, "js": "(() => { const b = [...document.querySelectorAll('[aria-pressed]')].find(x => x.textContent.includes('Graphisme')); b?.click(); document.getElementById('defilement').scrollTo(0, 600); return !!b })()" },
+  { "attente": 1200, "nom": "a1-logos" },
+  { "attente": 200, "js": "[...document.querySelectorAll('nav button')].find(b => b.textContent === 'Tutos').click(); 'ok'" },
+  { "attente": 1800, "nom": "a2-tutos" },
+  { "attente": 200, "js": "document.querySelector('[aria-label=\"Musique\"]').click(); 'ok'" },
+  { "attente": 9000, "js": "(async () => { const w = document.querySelector('webview[partition=\"persist:musique\"]'); if (!w) return 'pas de webview'; return [w.getURL(), await w.executeJavaScript(\"navigator.requestMediaKeySystemAccess('com.widevine.alpha',[{initDataTypes:['cenc'],videoCapabilities:[{contentType:'video/mp4; codecs=\\\"avc1.42E01E\\\"'}],audioCapabilities:[{contentType:'audio/mp4; codecs=\\\"mp4a.40.2\\\"'}]}]).then(()=>'WIDEVINE OK').catch(e=>'WIDEVINE NON : '+e.message)\")] })()" },
+  { "attente": 300, "nom": "a3-musique" },
+  { "attente": 200, "js": "document.querySelector('[aria-label=\"Messages\"]').click(); 'ok'" },
+  { "attente": 9000, "js": "(async () => { const w = document.querySelector('webview[partition=\"persist:messages\"]'); return w ? w.getURL() : 'pas de webview' })()" },
+  { "attente": 300, "nom": "a4-messages" },
+  { "attente": 200, "js": "(async () => { const w = document.querySelector('webview[partition=\"persist:messages\"]'); await w.loadURL('https://www.instagram.com/reels/').catch(e => e.message); await new Promise(r => setTimeout(r, 4000)); return 'apres /reels : ' + w.getURL() })()" }
+]

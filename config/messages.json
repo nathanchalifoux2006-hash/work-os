@@ -1,0 +1,11 @@
+{
+  "_aide": "Applis de communication du panneau Messages (bouton bulle en haut). Elles ne sont ouvertes QUE dans ce panneau, jamais dans le navigateur. 'chemins' = seules pages permises (les autres renvoient vers 'url') : c'est ce qui bloque les Reels, l'accueil, Explorer, Spotlight…",
+  "services": [
+    { "id": "instagram", "nom": "Instagram", "sousTitre": "Messages seulement, sans Reels", "url": "https://www.instagram.com/direct/inbox/", "couleur": "#E1306C", "logo": "instagram", "domaines": ["instagram.com", "cdninstagram.com", "fbcdn.net", "facebook.com"], "chemins": { "instagram.com": ["/direct", "/accounts", "/challenge", "/emails", "/session", "/two_factor", "/api", "/ajax", "/graphql", "/static", "/consent", "/privacy", "/legal"] } },
+    { "id": "snapchat", "nom": "Snapchat", "sousTitre": "Chat web, sans Spotlight", "url": "https://www.snapchat.com/web", "couleur": "#FFFC00", "logo": "snapchat", "domaines": ["snapchat.com", "sc-cdn.net", "sc-static.net", "snapkit.com", "snap.com"], "chemins": { "www.snapchat.com": ["/web", "/accounts", "/login", "/privacy", "/legal"] } },
+    { "id": "whatsapp", "nom": "WhatsApp", "sousTitre": "WhatsApp Web", "url": "https://web.whatsapp.com", "couleur": "#25D366", "logo": "whatsapp", "domaines": ["whatsapp.com", "whatsapp.net"] },
+    { "id": "messenger", "nom": "Messenger", "sousTitre": "Sans le fil Facebook", "url": "https://www.messenger.com", "couleur": "#0084FF", "logo": "messenger", "domaines": ["messenger.com", "fbcdn.net", "facebook.com", "fbsbx.com"], "chemins": { "facebook.com": ["/login", "/checkpoint", "/dialog", "/v", "/security", "/privacy"] } },
+    { "id": "discord", "nom": "Discord", "sousTitre": "Serveurs et messages", "url": "https://discord.com/app", "couleur": "#5865F2", "logo": "discord", "domaines": ["discord.com", "discordapp.com", "discordapp.net", "discord.gg", "discord.media"] },
+    { "id": "telegram", "nom": "Telegram", "sousTitre": "Telegram Web", "url": "https://web.telegram.org/a/", "couleur": "#26A5E4", "logo": "telegram", "domaines": ["telegram.org", "t.me"] }
+  ]
+}

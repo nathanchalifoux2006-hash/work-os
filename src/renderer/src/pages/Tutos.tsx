@@ -14,11 +14,17 @@ export function Tutos() {
   const [q, setQ] = useState('')
   const [historique, setHistorique] = useState<{ url: string; titre: string; ts: number; secondes: number }[]>([])
   const [sites, setSites] = useState<string[]>([])
+  const [formations, setFormations] = useState<{ id: string; nom: string; url: string; description: string; logo?: string }[]>([])
   const [, tick] = useState(0)
 
   useEffect(() => {
     api('youtube:historique').then((h) => h && setHistorique(h)).catch(() => {})
     api('sites:liste').then((s) => s && setSites(s.autorises)).catch(() => {})
+    api('config', 'sites').then(async (c) => {
+      const l = c?.formation ?? []
+      for (const f of l) f.logo = await api('logo:couleur', f.id).catch(() => undefined)
+      setFormations(l)
+    })
   }, [])
   useEffect(() => {
     if (bloque < Date.now()) return
@@ -76,6 +82,38 @@ export function Tutos() {
             {IDEES.map((i) => (
               <button key={i} className="btn-verre souleve h-9 px-4 text-[13px]" onClick={() => chercher(i)}>
                 {i}
+              </button>
+            ))}
+          </div>
+        </Verre>
+      )}
+
+      {formations.length > 0 && (
+        <Verre rayon={28} className="p-6 flex flex-col gap-4">
+          <div className="flex items-baseline justify-between gap-3 flex-wrap">
+            <h2 className="m-0 text-[17px] font-bold">Sites de formation</h2>
+            <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+              Ouverts dans le navigateur de WorkOS (ta connexion est gardée)
+            </span>
+          </div>
+          <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
+            {formations.map((f) => (
+              <button
+                key={f.id}
+                className="btn-verre souleve p-3 flex items-center gap-3 text-left"
+                style={{ borderRadius: 20 }}
+                onMouseEnter={() => jouer('tick')}
+                onClick={() => (jouer('whoosh'), ouvrirNavigateur(f.url))}
+              >
+                <span className="w-12 h-12 flex-none rounded-2xl flex items-center justify-center overflow-hidden" style={{ background: '#fff', boxShadow: '0 6px 14px -8px rgba(30,45,90,.35)' }}>
+                  {f.logo ? <img src={f.logo} alt="" className="w-9 h-9 object-contain" /> : <Icone nom="chapeau" taille={22} couleur="var(--accent)" />}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[14px] font-semibold truncate">{f.nom}</span>
+                  <span className="block text-[12px] leading-tight font-normal" style={{ color: 'var(--texte2)' }}>
+                    {f.description}
+                  </span>
+                </span>
               </button>
             ))}
           </div>

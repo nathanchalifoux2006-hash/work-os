@@ -37,7 +37,8 @@ export interface LogicielDetecte extends LogicielCatalogue {
   typeCible?: 'exe' | 'appx' | 'web'
   versions?: VersionUnreal[]
   icone?: string // data URL de l'icône extraite de l'exe
-  logoFichier?: string // data URL du logo local (svg)
+  logoFichier?: string // data URL du logo local monochrome (svg)
+  logoCouleur?: string // data URL du logo en couleur
   masque?: boolean
   favori?: boolean
 }
@@ -222,6 +223,7 @@ export interface ServiceMusique {
   cible?: string
   typeCible?: 'exe' | 'appx' | 'web'
   logoFichier?: string
+  logoCouleur?: string
 }
 
 export interface Assistant {

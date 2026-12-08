@@ -17,6 +17,15 @@ import type { VideoYoutube } from '../shared/types'
 
 export const PARTITION_NAV = 'persist:navigateur'
 export const PARTITION_IA = 'persist:ia'
+export const PARTITION_MUSIQUE = 'persist:musique'
+export const PARTITION_MESSAGES = 'persist:messages'
+const PARTITIONS = [PARTITION_NAV, PARTITION_IA, PARTITION_MUSIQUE, PARTITION_MESSAGES]
+
+// Connexion Google : Google refuse les fenêtres intégrées qui se présentent comme un Chrome modifié
+// (« This browser or app may not be secure »). Sur ses pages de connexion seulement, WorkOS se présente
+// donc comme Firefox, de façon cohérente : en-têtes HTTP ici, propriétés JavaScript dans preload/webview.ts.
+export const UA_FIREFOX = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0'
+const PAGES_CONNEXION_GOOGLE = ['https://accounts.google.com/*', 'https://accounts.youtube.com/*', 'https://myaccount.google.com/*']
 
 /** Tous les domaines autorisés en ce moment (liste blanche + école + IA + musique + accès temporaires). */
 export function domainesAutorises(): string[] {
@@ -27,15 +36,50 @@ export function domainesAutorises(): string[] {
   const temporaires = Object.entries(etatPartage().sitesTemporaires)
     .filter(([, t]) => t > Date.now())
     .map(([d]) => d)
+  const formation = (s.formation ?? []).map((f: any) => hoteDe(f.url)).filter(Boolean)
   const youtube = Date.now() < etatPartage().youtubeBloqueJusqua ? [] : ['youtube.com', 'youtu.be']
-  return [...(s.autorises ?? []), ...(s.office ?? []), ...ecole, ...ia, ...musique, ...temporaires, ...youtube, 'music.youtube.com']
+  return [...(s.autorises ?? []), ...(s.office ?? []), ...formation, ...ecole, ...ia, ...musique, ...temporaires, ...youtube, 'music.youtube.com', 'udemycdn.com', 'thinkific.com', 'kajabi-cdn.com']
 }
 
 function domainesTechniques(): string[] {
   return lireConfig<any>('sites').techniques?.domaines ?? []
 }
 
-export function urlAutorisee(url: string): boolean {
+// ---------- Panneau Messages : sites permis seulement là, et seulement sur certaines pages ----------
+interface ServiceMessages {
+  id: string
+  url: string
+  domaines: string[]
+  chemins?: Record<string, string[]>
+}
+function servicesMessages(): ServiceMessages[] {
+  return lireConfig<any>('messages').services ?? []
+}
+/** null = pas un site du panneau Messages ; sinon l'URL vers laquelle rediriger (ou '' si la page est permise). */
+export function regleMessages(url: string): string | null {
+  const h = hoteDe(url)
+  if (!h) return null
+  for (const s of servicesMessages()) {
+    if (!s.domaines.some((d) => h === d || h.endsWith('.' + d))) continue
+    for (const [hote, prefixes] of Object.entries(s.chemins ?? {})) {
+      const hh = hote.replace(/^www\./, '')
+      if (h === hh || h.endsWith('.' + hh)) {
+        const chemin = new URL(url).pathname
+        return prefixes.some((p) => chemin === p || chemin.startsWith(p + '/') || chemin.startsWith(p + '?')) ? '' : s.url
+      }
+    }
+    return ''
+  }
+  return null
+}
+
+export function partitionDe(wc: WebContents): string {
+  for (const p of PARTITIONS) if (wc.session === session.fromPartition(p)) return p
+  return PARTITION_NAV
+}
+
+export function urlAutorisee(url: string, partition: string = PARTITION_NAV): boolean {
+  if (partition === PARTITION_MESSAGES && regleMessages(url) !== null) return true
   if (url.startsWith('workos:') || url.startsWith('about:') || url.startsWith('data:') || url.startsWith('blob:')) return true
   if (!/^https?:/i.test(url)) return false
   const h = hoteDe(url) ?? ''
@@ -59,7 +103,11 @@ function configurerSession(partition: string) {
   s.setUserAgent(nettoyerUserAgent(s.getUserAgent()))
   // Seules les pages (cadre principal) sont filtrées ; images, scripts et vidéos des sites autorisés passent.
   s.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (d, cb) => {
-    if (d.resourceType === 'mainFrame' && !urlAutorisee(d.url)) {
+    if (partition === PARTITION_MESSAGES && d.resourceType === 'mainFrame') {
+      const r = regleMessages(d.url)
+      if (r) return cb({ redirectURL: r }) // ex. Reels ou accueil Instagram → messages
+    }
+    if (d.resourceType === 'mainFrame' && !urlAutorisee(d.url, partition)) {
       if (d.webContents) versHote(d.webContents, 'site-bloque', { url: d.url, domaine: hoteDe(d.url) })
       return cb({ cancel: true })
     }
@@ -67,6 +115,12 @@ function configurerSession(partition: string) {
     const m = d.resourceType === 'mainFrame' && /^https:\/\/(www\.|m\.)?youtube\.com\/shorts\/([\w-]+)/.exec(d.url)
     if (m) return cb({ redirectURL: `https://www.youtube.com/watch?v=${m[2]}` })
     cb({})
+  })
+  s.webRequest.onBeforeSendHeaders({ urls: PAGES_CONNEXION_GOOGLE }, (d, cb) => {
+    const h = { ...d.requestHeaders }
+    for (const k of Object.keys(h)) if (/^sec-ch-ua/i.test(k)) delete h[k]
+    h['User-Agent'] = UA_FIREFOX
+    cb({ requestHeaders: h })
   })
   s.setPermissionRequestHandler((_wc, permission, cb) => {
     // Micro et presse-papiers utiles aux IA ; notifications, géolocalisation… refusées.
@@ -97,12 +151,34 @@ export function enregistrerWebviews() {
   app.on('web-contents-created', (_e, wc) => {
     if (wc.getType() !== 'webview') return
     wc.setWindowOpenHandler(({ url }) => {
+      // Fenêtres de connexion (Google, Apple, Microsoft…) ouvertes par une IA, une app de musique ou de messages :
+      // on les laisse s'ouvrir dans une petite fenêtre qui garde la même session, pour que la connexion soit retenue.
+      const estAuth = /(accounts\.google|appleid\.apple|login\.microsoftonline|login\.live|auth|oauth|signin|login)/i.test(url)
+      const panneau = wc.session !== session.fromPartition(PARTITION_NAV)
+      const part = partitionDe(wc)
+      if (estAuth && panneau && urlAutorisee(url, part)) {
+        return {
+          action: 'allow',
+          overrideBrowserWindowOptions: {
+            width: 520,
+            height: 700,
+            autoHideMenuBar: true,
+            title: 'Connexion',
+            alwaysOnTop: true,
+            webPreferences: { session: wc.session, preload: join(__dirname, '../preload/webview.js'), contextIsolation: true, sandbox: false }
+          }
+        }
+      }
+      if (part !== PARTITION_NAV && urlAutorisee(url, part)) {
+        wc.loadURL(url) // un lien dans un panneau reste dans ce panneau
+        return { action: 'deny' }
+      }
       if (urlAutorisee(url)) versHote(wc, 'nouvel-onglet', { url })
       else versHote(wc, 'site-bloque', { url, domaine: hoteDe(url) })
       return { action: 'deny' }
     })
     const verifier = (e: Electron.Event, url: string) => {
-      if (!urlAutorisee(url)) {
+      if (!urlAutorisee(url, partitionDe(wc))) {
         e.preventDefault()
         versHote(wc, 'site-bloque', { url, domaine: hoteDe(url) })
       }
@@ -118,7 +194,7 @@ export function enregistrerWebviews() {
       prefs.contextIsolation = true
       prefs.sandbox = false
       prefs.preload = join(__dirname, '../preload/webview.js')
-      if (params.partition !== PARTITION_NAV && params.partition !== PARTITION_IA) params.partition = PARTITION_NAV
+      if (!PARTITIONS.includes(params.partition)) params.partition = PARTITION_NAV
     })
   })
 }
@@ -132,7 +208,7 @@ function penalitesAujourdhui(): number {
 
 export function enregistrerIpcNavigateur() {
   gerer('navigateur:autorise', (url: string) => urlAutorisee(url))
-  gerer('navigateur:partitions', () => ({ nav: PARTITION_NAV, ia: PARTITION_IA }))
+  gerer('navigateur:partitions', () => ({ nav: PARTITION_NAV, ia: PARTITION_IA, musique: PARTITION_MUSIQUE, messages: PARTITION_MESSAGES }))
   gerer('navigateur:ouvrir-fichier', (chemin: string) => shell.openPath(chemin))
   gerer('sites:liste', () => ({ autorises: lireConfig<any>('sites').autorises ?? [], tous: domainesAutorises() }))
   gerer('sites:modifier', (liste: string[], jeton: string) => {
@@ -215,8 +291,7 @@ modules.push({
   nom: 'navigateur',
   demarrer() {
     app.userAgentFallback = nettoyerUserAgent(app.userAgentFallback)
-    configurerSession(PARTITION_NAV)
-    configurerSession(PARTITION_IA)
+    for (const p of PARTITIONS) configurerSession(p)
     enregistrerIpcNavigateur()
   },
   seconde() {

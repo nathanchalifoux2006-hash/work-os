@@ -113,7 +113,7 @@ function envoyer() {
   const donnees = ouverts.map((o) => {
     const l = scan?.logiciels.find((x) => x.id === o.logicielId)
     const couleur = scan?.categories.find((c) => c.id === l?.categories[0])?.couleur ?? '#5B6478'
-    return { ...o, nom: l?.nom ?? o.exe, icone: l?.icone, logo: l?.logoFichier, couleur, actif: o.hwnd === actif }
+    return { ...o, nom: l?.nom ?? o.exe, icone: l?.icone ?? l?.logoCouleur, logo: l?.logoFichier, couleur, actif: o.hwnd === actif }
   })
   dock?.webContents.send('dock-apps', donnees)
   fenetrePrincipale?.webContents.send('ouverts', ouverts)

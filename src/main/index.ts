@@ -1,6 +1,6 @@
 // Point d'entrée de WorkOS (processus principal Electron).
 
-import { app, globalShortcut, protocol, net, powerMonitor } from 'electron'
+import { app, globalShortcut, protocol, net, powerMonitor, components } from 'electron'
 import { join, normalize } from 'path'
 import { pathToFileURL } from 'url'
 import { existsSync } from 'fs'
@@ -45,7 +45,6 @@ if (!app.requestSingleInstanceLock()) {
 protocol.registerSchemesAsPrivileged([{ scheme: 'workos-son', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } }])
 
 app.setAppUserModelId('WorkOS')
-app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling')
 
 let quitterAutorise = false
 export function quitterApp() {
@@ -59,6 +58,11 @@ export function quitterApp() {
 }
 
 app.whenReady().then(async () => {
+  // Widevine (castLabs) : nécessaire pour Spotify, Apple Music, Deezer… intégrés. Téléchargé au 1er lancement.
+  await Promise.race([
+    (components as any)?.whenReady?.().then(() => console.log('[widevine]', JSON.stringify((components as any).status()))).catch((e: Error) => console.error('[widevine]', e.message)),
+    new Promise((r) => setTimeout(r, 10_000))
+  ])
   ouvrirDb()
   initialiserEtat({ verrouillage: KIOSQUE, modeDev: MODE_DEV })
 

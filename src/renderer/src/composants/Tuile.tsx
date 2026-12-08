@@ -24,6 +24,13 @@ export function IconeLogiciel({ l, couleur, taille = 60, grise }: { l: LogicielD
         <img src={l.icone} alt="" style={{ width: taille * 0.62, height: taille * 0.62, objectFit: 'contain' }} draggable={false} />
       </span>
     )
+  // logo en couleur : tel quel si installé, en gris sinon
+  if (l.logoCouleur)
+    return (
+      <span className="flex items-center justify-center flex-none" style={{ ...base, background: 'linear-gradient(150deg, rgba(255,255,255,.95), rgba(240,243,250,.85))', opacity: actif ? 1 : 0.75 }}>
+        <img src={l.logoCouleur} alt="" draggable={false} style={{ width: taille * 0.66, height: taille * 0.66, objectFit: 'contain', filter: actif ? undefined : 'grayscale(1) opacity(.55)' }} />
+      </span>
+    )
   if (l.logoFichier)
     return (
       <span

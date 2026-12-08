@@ -13,6 +13,7 @@ import { FenetreInstallation } from './composants/Installation'
 import { definirFichiersAmbiance, restaurer as restaurerAmbiance } from './lib/ambiance'
 import { Icone } from './composants/Icone'
 import { Navigateur } from './pages/Navigateur'
+import { PanneauxLateraux } from './composants/PanneauLateral'
 import { api, dansPlage, ecouter } from './lib/api'
 import { definirSonsPersos, jouer, reglerSons } from './lib/sons'
 import { demanderJeton, lire, maj, ouvrirNavigateur, useMagasin, toast as afficherToast } from './lib/store'
@@ -124,6 +125,7 @@ export function App() {
       ecouter('aller', (o) => maj({ onglet: o })),
       ecouter('pomodoro-fin', () => jouer('cloche')),
       ecouter('reglages', (r) => maj({ reglages: r })),
+      ecouter('ouverts', (o) => maj({ ouverts: o })),
       ecouter('kiosque-ferme', (d) => afficherToast(`${d.exe} a été fermé (${d.raison}). Reste concentré !`, 'info')),
       ecouter('installation', (d) =>
         maj((e) => ({ installations: { ...e.installations, [d.id]: { ...e.installations[d.id], ...d, pourcent: d.pourcent ?? e.installations[d.id]?.pourcent } } }))
@@ -240,6 +242,7 @@ export function App() {
         )}
       </AnimatePresence>
       <AnimatePresence>{quitter && <Quitter key="quitter" jeton={quitter} fermer={() => setQuitter(null)} />}</AnimatePresence>
+      <PanneauxLateraux />
       <FenetreInstallation />
       <DemandeMotDePasse />
 

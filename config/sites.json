@@ -68,5 +68,97 @@
     "onedrive.live.com",
     "onenote.com"
   ],
-  "accesTemporaireMinutes": 10
+  "accesTemporaireMinutes": 10,
+  "formation": [
+    {
+      "id": "udemy",
+      "nom": "Udemy",
+      "url": "https://www.udemy.com",
+      "description": "Cours vidéo sur tout (Unreal, Blender, montage…)"
+    },
+    {
+      "id": "gnomon",
+      "nom": "The Gnomon Workshop",
+      "url": "https://www.thegnomonworkshop.com",
+      "description": "Formations pro en 3D, VFX et jeux vidéo"
+    },
+    {
+      "id": "domestika",
+      "nom": "Domestika",
+      "url": "https://www.domestika.org",
+      "description": "Cours créatifs : illustration, 3D, animation"
+    },
+    {
+      "id": "skillshare",
+      "nom": "Skillshare",
+      "url": "https://www.skillshare.com",
+      "description": "Cours courts de création"
+    },
+    {
+      "id": "coursera",
+      "nom": "Coursera",
+      "url": "https://www.coursera.org",
+      "description": "Cours universitaires en ligne"
+    },
+    {
+      "id": "unrealapprendre",
+      "nom": "Unreal : apprendre",
+      "url": "https://dev.epicgames.com/community/unreal-engine/learning",
+      "description": "Tutoriels officiels d’Epic (Unreal, UEFN, Verse)"
+    },
+    {
+      "id": "unitylearn",
+      "nom": "Unity Learn",
+      "url": "https://learn.unity.com",
+      "description": "Parcours officiels Unity"
+    },
+    {
+      "id": "blenderstudio",
+      "nom": "Blender Studio",
+      "url": "https://studio.blender.org",
+      "description": "Formations officielles de Blender"
+    },
+    {
+      "id": "flippednormals",
+      "nom": "FlippedNormals",
+      "url": "https://flippednormals.com",
+      "description": "Tutos de sculpture et de 3D par des pros"
+    },
+    {
+      "id": "cgcookie",
+      "nom": "CG Cookie",
+      "url": "https://cgcookie.com",
+      "description": "Blender et création de jeux"
+    },
+    {
+      "id": "schoolofmotion",
+      "nom": "School of Motion",
+      "url": "https://www.schoolofmotion.com",
+      "description": "Motion design et After Effects"
+    },
+    {
+      "id": "artstationlearning",
+      "nom": "ArtStation Learning",
+      "url": "https://www.artstation.com/learning",
+      "description": "Cours d’artistes de l’industrie"
+    },
+    {
+      "id": "cgma",
+      "nom": "CGMA",
+      "url": "https://www.cgmasteracademy.com",
+      "description": "Ateliers en ligne pour artistes 3D et 2D"
+    },
+    {
+      "id": "wingfox",
+      "nom": "Wingfox",
+      "url": "https://www.wingfox.com",
+      "description": "Cours de 3D, de personnages et de VFX"
+    },
+    {
+      "id": "khanacademy",
+      "nom": "Khan Academy",
+      "url": "https://www.khanacademy.org",
+      "description": "Maths, sciences, programmation (pour les cours)"
+    }
+  ]
 }

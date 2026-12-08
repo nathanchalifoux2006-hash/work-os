@@ -6,7 +6,7 @@ import { Curseur, Verre } from '../composants/Verre'
 import { Icone } from '../composants/Icone'
 import { api } from '../lib/api'
 import { jouer } from '../lib/sons'
-import { ouvrirNavigateur, toast, useMagasin } from '../lib/store'
+import { ouvrirPanneau, toast, useMagasin } from '../lib/store'
 import { PISTES, reglerVolume, volume, prereglages, appliquerPreregle, enregistrerPreregle, toutCouper, type IdPiste } from '../lib/ambiance'
 import type { ServiceMusique } from '../../../shared/types'
 
@@ -42,13 +42,9 @@ export function MusiqueAmbiance() {
     api('musique:services').then((s) => s && setServices(s)).catch(() => {})
   }, [])
 
-  async function ouvrirService(s: ServiceMusique) {
-    jouer('pop')
-    const r = await api('musique:lancer', s.id).catch(() => null)
-    if (r?.web) {
-      if (r.drm) toast(`${s.nom} web peut refuser de lire dans WorkOS (protection anti-copie). L’app de bureau est plus fiable.`, 'info')
-      ouvrirNavigateur(r.web)
-    } else toast(`${s.nom} s’ouvre…`, 'succes')
+  function ouvrirService(s: ServiceMusique) {
+    jouer('whoosh')
+    ouvrirPanneau('musique', s.id)
   }
 
   const visibles: IdPiste[] = tout ? PISTES.map((p) => p.id) : ['pluie', 'cafe', 'brun']
@@ -71,17 +67,19 @@ export function MusiqueAmbiance() {
         {services.map((s) => (
           <button
             key={s.id}
-            title={`${s.nom}${s.installe ? '' : ' (version web)'}`}
+            title={`${s.nom} (dans WorkOS)`}
             aria-label={s.nom}
             className="souleve w-9 h-9 rounded-xl flex items-center justify-center p-0"
-            style={{ background: s.installe ? s.couleur : 'var(--piste)', border: '1px solid var(--verre-bord)' }}
+            style={{ background: s.logoCouleur ? '#fff' : s.couleur, border: '1px solid var(--verre-bord)' }}
             onMouseEnter={() => jouer('tick')}
             onClick={() => ouvrirService(s)}
           >
-            {s.logoFichier ? (
-              <img src={s.logoFichier} alt="" className="w-[18px] h-[18px]" style={{ filter: s.installe ? 'brightness(0) invert(1)' : 'grayscale(1) opacity(.5)' }} />
+            {s.logoCouleur ? (
+              <img src={s.logoCouleur} alt="" className="w-[20px] h-[20px] object-contain" />
+            ) : s.logoFichier ? (
+              <img src={s.logoFichier} alt="" className="w-[18px] h-[18px]" style={{ filter: 'brightness(0) invert(1)' }} />
             ) : (
-              <span className="text-[11px] font-bold" style={{ color: s.installe ? '#fff' : 'var(--texte2)' }}>
+              <span className="text-[11px] font-bold" style={{ color: '#fff' }}>
                 {s.nom.slice(0, 2)}
               </span>
             )}

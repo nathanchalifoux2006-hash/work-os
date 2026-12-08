@@ -1,0 +1,8 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 500, "js": "document.querySelector('[aria-label^=\"Ouvrir l’assistant IA\"]').click(); 'ok'" },
+  { "attente": 1500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Gemini')?.click(); 'ok'" },
+  { "attente": 9000, "js": "(async () => { const w = [...document.querySelectorAll('webview')].find(v => /gemini|google/.test(v.getURL())); if (!w) return 'pas de webview'; await w.loadURL('https://accounts.google.com/ServiceLogin?continue=https://gemini.google.com/app'); await new Promise(r => setTimeout(r, 5000)); return [w.getURL(), await w.executeJavaScript('[navigator.userAgent, String(navigator.userAgentData), typeof window.chrome, document.title, document.body.innerText.slice(0,200)]')] })()" },
+  { "attente": 500, "nom": "95-google" }
+]

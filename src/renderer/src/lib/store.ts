@@ -27,6 +27,8 @@ export interface EtatUI {
   projetOuvert: number | null
   installations: Record<string, { ligne?: string; pourcent?: number; fini?: boolean; ok?: boolean; installe?: boolean }>
   aInstaller: string | null
+  panneau: 'musique' | 'messages' | null
+  ongletPanneau: Record<string, string>
 }
 
 let etat: EtatUI = {
@@ -50,7 +52,9 @@ let etat: EtatUI = {
   demandeMdp: null,
   projetOuvert: null,
   installations: {},
-  aInstaller: null
+  aInstaller: null,
+  panneau: null,
+  ongletPanneau: {}
 }
 
 const abonnes = new Set<() => void>()
@@ -111,6 +115,11 @@ export function demanderJeton(raison: string, frais = false): Promise<string | n
 
 export function oublierJeton() {
   jetonCache = null
+}
+
+/** Ouvre le panneau Musique ou Messages, éventuellement sur un service précis. */
+export function ouvrirPanneau(p: 'musique' | 'messages', service?: string) {
+  maj((e) => ({ panneau: p, ongletPanneau: service ? { ...e.ongletPanneau, [p]: service } : e.ongletPanneau }))
 }
 
 export function ouvrirNavigateur(url: string) {

@@ -2,7 +2,22 @@
 // Sur YouTube : masque l'accueil, les recommandations, les Shorts et les commentaires,
 // et lit la catégorie officielle de chaque vidéo pour décider si c'est un tuto.
 
-import { ipcRenderer } from 'electron'
+import { ipcRenderer, webFrame } from 'electron'
+
+// Pages de connexion Google : se présenter comme Firefox (cohérent avec l'en-tête envoyé par navigateur.ts),
+// sinon Google affiche « This browser or app may not be secure ». Exécuté avant les scripts de la page.
+if (/^(accounts\.google\.com|accounts\.youtube\.com|myaccount\.google\.com)$/.test(location.hostname)) {
+  webFrame.executeJavaScript(`(() => {
+    const ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0';
+    const def = (o, k, v) => { try { Object.defineProperty(o, k, { get: () => v, configurable: true }) } catch (e) {} };
+    def(Navigator.prototype, 'userAgent', ua);
+    def(Navigator.prototype, 'appVersion', '5.0 (Windows)');
+    def(Navigator.prototype, 'vendor', '');
+    def(Navigator.prototype, 'userAgentData', undefined);
+    def(Navigator.prototype, 'webdriver', false);
+    try { delete window.chrome } catch (e) {}
+  })()`)
+}
 
 const CSS_YOUTUBE = `
   ytd-browse[page-subtype="home"] #contents, ytd-browse[page-subtype="home"] #header,
@@ -90,6 +105,38 @@ function surveillerYoutube() {
 if (estYoutube()) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', surveillerYoutube)
   else surveillerYoutube()
+}
+
+// ---------- Instagram et Snapchat sans Reels : messages seulement ----------
+// Ces sites changent de page sans recharger : on surveille l'adresse et on revient aux messages.
+const REGLES_MESSAGES: { hote: RegExp; permis: RegExp; retour: string; css: string }[] = [
+  {
+    hote: /(^|\.)instagram\.com$/,
+    permis: /^\/(direct|accounts|challenge|emails|session|two_factor|consent|privacy|legal)(\/|$)/,
+    retour: '/direct/inbox/',
+    css: `a[href="/"], a[href="/explore/"], a[href^="/reels"], a[href="#"][role="link"]:has(svg[aria-label*="Reels"]), a:has(svg[aria-label="Home"]), a:has(svg[aria-label="Accueil"]),
+          a:has(svg[aria-label="Explore"]), a:has(svg[aria-label="Découvrir"]), a:has(svg[aria-label="Reels"]), a:has(svg[aria-label="Threads"]) { display: none !important; }`
+  },
+  {
+    hote: /^www\.snapchat\.com$/,
+    permis: /^\/(web|accounts|login|privacy|legal)(\/|$)/,
+    retour: '/web',
+    css: `a[href*="spotlight"], a[href*="discover"], a[href*="/stories"] { display: none !important; }`
+  }
+]
+
+const regle = REGLES_MESSAGES.find((r) => r.hote.test(location.hostname))
+if (regle) {
+  const verifier = () => {
+    if (!regle.permis.test(location.pathname)) location.replace(regle.retour)
+  }
+  verifier()
+  setInterval(verifier, 400)
+  window.addEventListener('DOMContentLoaded', () => {
+    const s = document.createElement('style')
+    s.textContent = regle.css
+    document.head.appendChild(s)
+  })
 }
 
 window.addEventListener('DOMContentLoaded', () => {

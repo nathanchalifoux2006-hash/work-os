@@ -31,6 +31,7 @@ export function BarreHaut({ quitter, ouvrirReglages, basculerNuit }: { quitter: 
   const nuit = useMagasin((e) => e.etat?.nuitActive)
   const sombre = useMagasin((e) => e.sombre)
   const modeDev = useMagasin((e) => e.modeDev)
+  const panneau = useMagasin((e) => e.panneau)
   const i = ONGLETS.findIndex((o) => o.id === onglet)
 
   return (
@@ -79,16 +80,28 @@ export function BarreHaut({ quitter, ouvrirReglages, basculerNuit }: { quitter: 
       <div className="flex items-center gap-[10px]">
         <button
           onClick={basculerNuit}
-          className="flex items-center gap-[6px] text-[13px] rounded-full border-0"
-          style={{ padding: '7px 12px', color: nuit ? '#A15C12' : 'var(--texte2)', background: nuit ? 'rgba(255,190,120,.25)' : 'var(--piste)' }}
+          className="w-11 h-11 flex items-center justify-center rounded-full border-0"
+          style={{ color: nuit ? '#A15C12' : 'var(--texte2)', background: nuit ? 'rgba(255,190,120,.3)' : 'var(--piste)' }}
           aria-pressed={!!nuit}
+          aria-label="Mode nuit"
           title="Mode nuit : tons chauds et luminosité réduite"
         >
-          <Icone nom="lune" taille={14} couleur="currentColor" epaisseur={2} />
-          Mode nuit
+          <Icone nom="lune" taille={17} couleur="currentColor" epaisseur={2} />
         </button>
         <Horloge />
         <SelecteurTheme />
+        {(['musique', 'messages'] as const).map((p) => (
+          <button
+            key={p}
+            className="souleve w-11 h-11 rounded-full flex items-center justify-center p-0"
+            style={{ border: '1px solid var(--verre-bord)', background: panneau === p ? 'var(--bouton)' : 'var(--verre-haut)', color: panneau === p ? 'var(--bouton-texte)' : undefined }}
+            aria-label={p === 'musique' ? 'Musique' : 'Messages'}
+            title={p === 'musique' ? 'Musique (Spotify, Apple Music, YouTube Music…)' : 'Messages (Instagram sans Reels, Snapchat, WhatsApp…)'}
+            onClick={() => (jouer('whoosh'), maj({ panneau: panneau === p ? null : p }))}
+          >
+            <Icone nom={p === 'musique' ? 'note' : 'message'} taille={18} epaisseur={1.8} />
+          </button>
+        ))}
         <button
           className="souleve w-11 h-11 rounded-full flex items-center justify-center p-0"
           style={{ border: '1px solid var(--verre-bord)', background: onglet === 'navigateur' ? 'var(--bouton)' : 'var(--verre-haut)', color: onglet === 'navigateur' ? 'var(--bouton-texte)' : undefined }}

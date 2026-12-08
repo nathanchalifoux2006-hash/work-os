@@ -207,6 +207,23 @@ export function logoLocal(nom: string): string | undefined {
   return url
 }
 
+const cacheCouleur = new Map<string, string | undefined>()
+/** Logo en couleur (assets/logos/couleur/<id>.svg ou .png), préparé par scripts/generer-logos.mjs. */
+export function logoCouleur(id: string): string | undefined {
+  if (!id) return undefined
+  if (cacheCouleur.has(id)) return cacheCouleur.get(id)
+  let url: string | undefined
+  for (const ext of ['svg', 'png']) {
+    const f = join(dossierLogos(), 'couleur', `${id}.${ext}`)
+    if (existsSync(f)) {
+      url = `data:image/${ext === 'svg' ? 'svg+xml' : 'png'};base64,` + readFileSync(f).toString('base64')
+      break
+    }
+  }
+  cacheCouleur.set(id, url)
+  return url
+}
+
 function categoriesAvecCouleurs(): Categorie[] {
   const cat = lireConfig<any>('catalogue')
   const theme = lireConfig<any>('theme')
@@ -344,6 +361,7 @@ async function faireScan(): Promise<ResultatScan> {
   await Promise.all(
     res.map(async (d) => {
       d.logoFichier = logoLocal(d.logo) ?? logoLocal(d.id)
+      d.logoCouleur = logoCouleur(d.aliasDe ?? d.id)
       if (d.installe && d.typeCible === 'exe' && d.cible) d.icone = await iconeExe(d.cible)
     })
   )
@@ -367,7 +385,8 @@ export function detecterMusique(): ServiceMusique[] {
       installe: !!cible,
       cible: cible ?? s.web,
       typeCible: r || loc ? 'exe' : st ? 'appx' : 'web',
-      logoFichier: logoLocal(s.logo)
+      logoFichier: logoLocal(s.logo),
+      logoCouleur: logoCouleur(s.id)
     }
   })
 }
