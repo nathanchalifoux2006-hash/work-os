@@ -9,6 +9,8 @@ import { modules } from './modules'
 import { zoneDock, garderDock } from './dock'
 import { montrerAccueil } from './fenetres'
 import { diffuser } from './etat'
+import { focusFenetre } from './helper'
+import { fenetreCourante } from './surveillance'
 
 type Vue = 'centre' | 'messages' | 'demarrer'
 const TAILLES: Record<Vue, { l: number; h: number; ancre: 'gauche' | 'centre' | 'droite' }> = {
@@ -69,9 +71,34 @@ export function ouvrirFlottant(vue: Vue) {
     w.show()
     w.focus()
     w.webContents.send('flottant:ouvert', vue)
+    // Windows refuse parfois le premier plan à une fenêtre ouverte depuis la barre : on insiste (sinon
+    // la fenêtre ne saurait jamais qu'on a cliqué ailleurs et resterait affichée)
+    setTimeout(() => {
+      if (w.isDestroyed() || w.isFocused() || !w.isVisible()) return
+      const b = w.getNativeWindowHandle()
+      focusFenetre(b.length >= 8 ? Number(b.readBigUInt64LE(0)) : b.readUInt32LE(0)).catch(() => {})
+    }, 150)
+    surveiller(vue, w)
   }
   if (w.webContents.isLoading()) w.webContents.once('did-finish-load', montrer)
   else montrer()
+}
+
+// Filet de sécurité : la fenêtre se ferme si elle a eu le focus puis l'a perdu (même si « blur » n'est pas
+// arrivé), ou si une autre fenêtre passe au premier plan (tu as cliqué ailleurs).
+function surveiller(vue: Vue, w: BrowserWindow) {
+  let aEuFocus = false
+  const avant = fenetreCourante()?.hwnd
+  const t = setInterval(() => {
+    if (w.isDestroyed() || !w.isVisible()) return clearInterval(t)
+    if (w.isFocused()) return (aEuFocus = true)
+    const fg = fenetreCourante()?.hwnd
+    const autre = !!fg && fg !== avant && !/^(workos|electron).exe$/i.test(fenetreCourante()?.exe ?? '')
+    if (aEuFocus || autre) {
+      clearInterval(t)
+      fermer(vue)
+    }
+  }, 400)
 }
 
 export function fermer(vue: Vue) {
@@ -97,7 +124,9 @@ modules.push({
     gerer('flottant:basculer', (vue: Vue) => basculerFlottant(vue))
     gerer('flottant:fermer', (vue: Vue) => fermer(vue))
     gerer('flottant:taille', (vue: Vue, h: number) => {
-      hauteurs.set(vue, Math.ceil(h))
+      // une mesure prise avant que le contenu soit dessiné (trop petite) est ignorée
+      if (!(h >= 240)) return
+      hauteurs.set(vue, Math.ceil(h) + 18)
       const w = fenetres.get(vue)
       if (w && !w.isDestroyed()) placer(w, vue)
     })

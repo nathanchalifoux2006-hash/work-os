@@ -1,0 +1,8 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 2000, "js": "(() => { const w = document.querySelectorAll('[data-incliner]')[1]; const r = w.getBoundingClientRect(); const ev = new PointerEvent('pointermove', { bubbles: true, clientX: r.right - 20, clientY: r.top + 20 }); w.querySelector('*').dispatchEvent(ev); w.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); return getComputedStyle(w).transform.slice(0, 60) })()" },
+  { "attente": 700, "nom": "k1-parallaxe" },
+  { "attente": 200, "js": "(async () => { await window.workos.appeler('reduire'); await new Promise(r => setTimeout(r, 6000)); await window.workos.appeler('flottant:basculer', 'centre'); return 'ok' })()" },
+  { "attente": 2500, "nom": "k2-centre", "ecran": [900, 300, 1020, 780] }
+]

@@ -210,8 +210,24 @@ a {
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Widgets de l'accueil : la carte s'incline, son contenu glisse plus qu'elle (profondeur), et un reflet
+   doux suit la souris sur toute la surface */
+[data-incliner] {
+  transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-incliner] > .verre > * {
+  transform: translate3d(calc(var(--px, 0px) * 0.45), calc(var(--py, 0px) * 0.45), 0);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-incliner]:hover > .verre::before {
+  opacity: 1;
+}
+
 .reduit .souleve,
-.reduit .souleve:hover {
+.reduit .souleve:hover,
+.reduit [data-incliner],
+.reduit [data-incliner] > .verre > * {
   transform: none;
 }
 

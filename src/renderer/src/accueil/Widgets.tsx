@@ -288,7 +288,7 @@ export function GrilleWidgets() {
               onDragEnd={() => setGlisse(null)}
             >
               {/* en mode édition, un widget vide (ex. aucune appli ouverte) garde un cadre pour qu'on le voie */}
-              <div className={edition ? 'tremble' : ''} style={{ pointerEvents: edition ? 'none' : 'auto', height: '100%', animationDelay: `${(i % 4) * -0.12}s`, minHeight: edition ? 96 : undefined, borderRadius: 28, outline: edition ? '2px dashed color-mix(in srgb, var(--texte2) 35%, transparent)' : undefined, outlineOffset: 4 }}>
+              <div data-incliner={edition ? undefined : true} className={edition ? 'tremble' : ''} style={{ pointerEvents: edition ? 'none' : 'auto', height: '100%', animationDelay: `${(i % 4) * -0.12}s`, minHeight: edition ? 96 : undefined, borderRadius: 28, outline: edition ? '2px dashed color-mix(in srgb, var(--texte2) 35%, transparent)' : undefined, outlineOffset: 4 }}>
                 {d.rendu()}
               </div>
               <AnimatePresence>

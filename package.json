@@ -1,7 +1,7 @@
 {
   "name": "workos",
   "productName": "WorkOS",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "WorkOS : environnement de focus créatif pour Windows",
   "author": "Nathan",
   "private": true,
@@ -81,6 +81,7 @@
         "to": "scripts",
         "filter": [
           "fenetres.ps1",
+          "touche-windows.ps1",
           "scanner-logiciels.ps1",
           "clavier-kiosque.ps1",
           "lanceur-kiosque.ps1",
