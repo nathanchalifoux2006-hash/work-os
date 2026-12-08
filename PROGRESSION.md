@@ -33,6 +33,11 @@ Je n’ai **jamais** activé le mode verrouillé, ni touché à ton compte Windo
   2. `python -m castlabs_evs.account signup` (crée ton compte gratuit)
   3. `python -m castlabs_evs.vmp sign-pkg dist\win-unpacked` puis `npx electron-builder --win --prepackaged dist\win-unpacked`
 
+- **Mettre WorkOS sur GitHub** : le jeton donné est refusé par GitHub (« Bad credentials », expiré ou révoqué). Ce qu’il reste à faire, sans jeton :
+  1. Créer le dépôt vide sur https://github.com/new : nom `work-os`, **Private**, sans README.
+  2. Dans ce dossier : `git push -u origin main` (la fenêtre de connexion GitHub s’ouvre une seule fois, ensuite c’est retenu).
+  Ensuite, chaque mise à jour de WorkOS sera envoyée sur GitHub automatiquement.
+
 Si une action est bloquée (droits administrateur, contrôle de sécurité), elle est notée ici avec la commande exacte, et le travail continue sur autre chose en attendant.
 
 ## Plan
