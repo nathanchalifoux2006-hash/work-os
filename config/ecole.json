@@ -1,0 +1,7 @@
+{
+  "_aide": "Adresses web de ton école. Remplace les adresses par celles de ton cégep ou de ton école (copie-les depuis ton navigateur habituel). Elles sont autorisées automatiquement dans le navigateur de WorkOS.",
+  "outils": [
+    { "id": "omnivox", "nom": "Omnivox / Léa", "url": "https://www.omnivox.ca" },
+    { "id": "moodle", "nom": "Moodle", "url": "https://moodle.org" }
+  ]
+}

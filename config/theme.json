@@ -1,0 +1,39 @@
+{
+  "_aide": "Couleurs de WorkOS. Change une valeur hexadécimale (#RRGGBB) puis relance l'app.",
+  "fond": "#EEF1F7",
+  "texte": "#0F1424",
+  "texteSecondaire": "#5B6478",
+  "accent": "#2F6BFF",
+  "taches": {
+    "bleu": "#A9C4FF",
+    "rose": "#FFC7DD",
+    "peche": "#FFD9B8",
+    "menthe": "#BFF0DE"
+  },
+  "categories": {
+    "moteurs": "#2F6BFF",
+    "devjeux": "#0E9AAE",
+    "3d": "#F2701F",
+    "video": "#E8364F",
+    "vfx": "#8B5CF6",
+    "graphisme": "#E0408F",
+    "dessin": "#C98A00",
+    "anim2d": "#0EA672",
+    "photo": "#5B6B86",
+    "audio": "#1F9D55",
+    "web": "#4F5FF0",
+    "ecole": "#B88A00",
+    "refs": "#9D4EDD"
+  },
+  "sombre": {
+    "fond": "#11141C",
+    "texte": "#EEF1F7",
+    "texteSecondaire": "#9AA3B8",
+    "taches": {
+      "bleu": "#2B3F73",
+      "rose": "#5A2C45",
+      "peche": "#5C3E26",
+      "menthe": "#234C40"
+    }
+  }
+}

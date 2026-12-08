@@ -1,0 +1,75 @@
+# WorkOS — Progression
+
+Ce fichier explique en français simple où en est la construction de WorkOS, les décisions prises et les bugs connus.
+
+## En attente de ta permission
+
+Rien pour l’instant. Si une action est bloquée (droits administrateur, contrôle de sécurité), elle sera notée ici avec la commande exacte, et le travail continue sur autre chose en attendant.
+
+## Plan
+
+| Phase | Contenu | État |
+| --- | --- | --- |
+| 0 | Préparation : outils, structure du projet, plan | Terminée |
+| 1 | Lanceur : animation, écran principal, catalogue, détection, logos, sons, recherche, favoris, ajout manuel | Terminée |
+| 2 | Projets : espace Projets, lancement des fichiers, sections, tâches, % de complétion, projets récents | À faire |
+| 3 | Focus : objectif de session, Pomodoro, mini-barre, raccourci global, musique, sons d’ambiance | À faire |
+| 4 | Navigateur et IA : navigateur intégré, sites autorisés, école, YouTube « tutos seulement », assistant IA | À faire |
+| 5 | Suivi : temps par logiciel/projet/site, tableau de bord, score Focus, XP, défis, séries, badges | À faire |
+| 6 | Mot de passe : création, hash, code de secours, réglages protégés, anti-impulsion | À faire |
+| 7 | Verrouillage : scripts du mode kiosque (prêts mais jamais exécutés par Claude), blocage des touches, surveillance | À faire |
+| 8 | Finitions : installateur .exe, README, performances | À faire |
+
+## Phase 0 — Préparation
+
+- Ton PC : **Windows 10 Pro** (édition Professionnel, version 25H2). Node.js et Git n’étaient pas installés : installés avec `winget` (Node.js 26 LTS, Git 2.56).
+- Les outils de compilation C++ de Visual Studio 2026 sont présents (utile pour les modules natifs).
+- La maquette de référence a été récupérée depuis ton artifact Design « WorkOS — Maquette de l’accueil » (planche « Verre liquide blanc ») et copiée dans `reference/maquette-workos.dc.html`. La planche « Tableau de performance » est aussi copiée (`reference/maquette-stats.dc.html`) pour inspirer l’onglet Stats.
+
+### Stack choisie
+
+Celle demandée : **Electron + React + TypeScript + Vite** (via `electron-vite`), **Tailwind CSS**, **Framer Motion**, **SQLite** (`better-sqlite3`). Pas de changement : elle convient bien au projet.
+
+- `better-sqlite3` version 13 fournit un binaire précompilé compatible avec Electron : pas besoin de compiler.
+- Mot de passe : `bcryptjs` (bcrypt en JavaScript pur, aucun module natif à compiler).
+- Police Inter : paquet `@fontsource/inter` (licence OFL), incluse dans l’app, sans Internet.
+
+### Pourquoi des scripts PowerShell
+
+Electron ne sait pas tout faire seul sous Windows. Trois petits scripts dans `scripts/` s’en chargent :
+
+- `fenetres.ps1` : reste ouvert en arrière-plan ; lit la fenêtre active (pour le suivi du temps), liste les fenêtres ouvertes (rangée « Ouverts en ce moment »), ramène une fenêtre au premier plan, envoie les touches média (lecture/pause/suivant) et lit le morceau en cours (contrôles média de Windows).
+- `scanner-logiciels.ps1` : lit (sans rien modifier) les programmes installés dans le registre, le menu Démarrer et le Microsoft Store.
+- Les scripts du mode kiosque viendront en phase 7.
+
+## Phase 1 — Lanceur
+
+Fait :
+
+- Animation de démarrage « WorkOS » (2,7 s) : lettres tracées en trait lumineux, remplies puis illuminées, son doux ; un clic ou une touche la passe. Le scan des logiciels tourne pendant l’animation.
+- Premier lancement : choix du mot de passe puis code de secours affiché une seule fois (le module complet est prêt ; il sera finalisé en phase 6).
+- Écran d’objectif « Qu’est-ce que tu crées aujourd’hui ? » (durée et catégorie optionnelles).
+- Écran d’accueil fidèle à la maquette : capsule de verre, onglets avec pastille qui glisse en rebondissant, message selon l’heure, objectif du jour, trois pastilles en anneau, catégories en cartes de verre, panneau des logiciels (10 max, apparition un par un), Pomodoro.
+- Détection des logiciels : registre (4 clés Uninstall), menu Démarrer, chemins probables, bibliothèques Steam, Microsoft Store, fichier `LauncherInstalled.dat` d’Epic (Unreal Engine + Fortnite/UEFN). Sur ton PC le scan prend environ 1,5 s.
+- Unreal Engine : si plusieurs versions sont installées, un petit menu demande laquelle ouvrir.
+- Logos : icône de l’exécutable quand le logiciel est installé ; sinon logo local (`assets/logos/`, 56 logos) en gris ; sinon initiales. Si l’exe n’a qu’une icône Windows générique (ex. Unreal Engine, Roblox Studio), le logo de la marque est utilisé.
+- Survol : la tuile monte et s’incline en 3D en suivant la souris, halo, petit « tick ». Clic : effet ressort, « pop », l’icône grossit et s’estompe. Non installé : secousse et message « Pas installé ».
+- Recherche : taper n’importe où filtre les logiciels (Entrée lance le premier résultat, Échap efface).
+- Favoris (clic droit → Épingler), masquer un logiciel (clic droit, mot de passe), ajout manuel d’un .exe (bouton +, mot de passe), bouton Re-scanner.
+- « Ouverts en ce moment » : les fenêtres des logiciels du catalogue, un clic ramène la fenêtre au premier plan.
+- Navigation au clavier (flèches entre les tuiles, Entrée, Échap).
+- Thème sombre « verre fumé » (réglage `theme.mode` : clair, sombre ou auto selon l’heure) et mode nuit (tons chauds à partir de 21 h).
+- Effets de verre allégés automatiquement si l’affichage descend sous 40 images/seconde.
+- Sons de l’interface générés avec la Web Audio API (aucun fichier). Tu peux les remplacer en mettant `tick.mp3`, `pop.mp3`, `whoosh.mp3`… dans `sons/ui/`.
+
+Décisions :
+
+- Thème par défaut : **clair** (la maquette). Le sombre automatique reste disponible dans les réglages.
+- Les logos viennent du paquet npm **Simple Icons** (licence CC0). Pour les logiciels absents de Simple Icons (Adobe, Microsoft Office, etc.) : icône de l’exe si installé, sinon initiales colorées comme dans la maquette.
+- `Blender (Grease Pencil)` dans Animation 2D ouvre Blender.
+
+Tests : 22 tests automatiques (`npm test`) sur la logique (sites autorisés, YouTube, score, séries, détection). Vérification visuelle par captures automatiques (`scripts/tester-captures.ps1`, données de test séparées de tes vraies données).
+
+## Bugs connus
+
+- Aucun bloquant pour l’instant.

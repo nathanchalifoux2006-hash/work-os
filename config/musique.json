@@ -1,0 +1,12 @@
+{
+  "_aide": "Services de musique. 'exe' et 'appx' servent à trouver l'app de bureau ; sinon la version web s'ouvre dans le navigateur de WorkOS. Ces services ne sont jamais bloqués.",
+  "services": [
+    { "id": "spotify", "nom": "Spotify", "couleur": "#1DB954", "logo": "spotify", "exe": ["Spotify.exe"], "motsCles": ["spotify"], "web": "https://open.spotify.com", "drm": true },
+    { "id": "applemusic", "nom": "Apple Music", "couleur": "#FA243C", "logo": "applemusic", "exe": ["AppleMusic.exe"], "motsCles": ["apple music"], "web": "https://music.apple.com", "drm": true },
+    { "id": "ytmusic", "nom": "YouTube Music", "couleur": "#FF0000", "logo": "youtubemusic", "exe": [], "motsCles": ["youtube music"], "web": "https://music.youtube.com", "drm": false },
+    { "id": "deezer", "nom": "Deezer", "couleur": "#A238FF", "logo": "deezer", "exe": ["Deezer.exe"], "motsCles": ["deezer"], "web": "https://www.deezer.com", "drm": true },
+    { "id": "soundcloud", "nom": "SoundCloud", "couleur": "#FF5500", "logo": "soundcloud", "exe": [], "motsCles": ["soundcloud"], "web": "https://soundcloud.com", "drm": false },
+    { "id": "tidal", "nom": "Tidal", "couleur": "#000000", "logo": "tidal", "exe": ["TIDAL.exe"], "motsCles": ["tidal"], "web": "https://listen.tidal.com", "drm": true },
+    { "id": "amazonmusic", "nom": "Amazon Music", "couleur": "#25D1DA", "logo": "", "exe": ["Amazon Music.exe"], "motsCles": ["amazon music"], "web": "https://music.amazon.com", "drm": true }
+  ]
+}

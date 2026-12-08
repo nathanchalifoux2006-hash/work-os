@@ -1,0 +1,9 @@
+{
+  "_aide": "Les assistants IA du panneau en bas à droite. Ajoute ou retire une ligne. Le domaine est autorisé automatiquement dans le navigateur.",
+  "assistants": [
+    { "id": "claude", "nom": "Claude", "url": "https://claude.ai/new", "couleur": "#D97757", "logo": "claude" },
+    { "id": "chatgpt", "nom": "ChatGPT", "url": "https://chatgpt.com", "couleur": "#10A37F", "logo": "" },
+    { "id": "gemini", "nom": "Gemini", "url": "https://gemini.google.com/app", "couleur": "#4285F4", "logo": "googlegemini" }
+  ],
+  "raccourci": "Ctrl+Shift+A"
+}
