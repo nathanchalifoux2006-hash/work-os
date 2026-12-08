@@ -49,6 +49,8 @@ export function gerer(canal: string, f: Gestionnaire) {
 
 // Réglages modifiables sans mot de passe (confort, pas de contournement possible).
 const REGLAGES_LIBRES = new Set(['sons', 'animationsReduites', 'fondAnime', 'theme', 'nuit', 'prenom', 'palette', 'panneaux', 'conversations', 'appsFondAFermer', 'fondEcranWorkOS', 'videoFlottante', 'navigateurExterne', 'barreFixe', 'toucheWindows', 'accueilWidgets'])
+// Réglages de sécurité : ils protègent le verrouillage contre les décisions sur un coup de tête
+const REGLAGES_PROTEGES = new Set(['antiImpulsionSecondes', 'tentativesAvantDelai'])
 
 export function enregistrerIpcBase(opts: { modeDev: boolean; verrouillage: boolean; quitter: () => void }) {
   gerer('init', () => ({
@@ -77,8 +79,7 @@ export function enregistrerIpcBase(opts: { modeDev: boolean; verrouillage: boole
     if (l) l.favori = oui
     return [...f]
   })
-  gerer('masquer', (id: string, oui: boolean, jeton: string) => {
-    exigerJeton(jeton)
+  gerer('masquer', (id: string, oui: boolean) => {
     const m = new Set(kvLire<string[]>('logicielsMasques', []))
     oui ? m.add(id) : m.delete(id)
     kvEcrire('logicielsMasques', [...m])
@@ -86,8 +87,7 @@ export function enregistrerIpcBase(opts: { modeDev: boolean; verrouillage: boole
     if (l) l.masque = oui
     return [...m]
   })
-  gerer('ajouter-logiciel', async (d: { nom: string; exe: string; categorie: string }, jeton: string) => {
-    exigerJeton(jeton)
+  gerer('ajouter-logiciel', async (d: { nom: string; exe: string; categorie: string }) => {
     if (!d?.exe?.toLowerCase().endsWith('.exe')) throw new Error('Choisis un fichier .exe')
     const liste = kvLire<LogicielCatalogue[]>('logicielsManuels', [])
     const id = 'manuel-' + Date.now().toString(36)
@@ -95,8 +95,7 @@ export function enregistrerIpcBase(opts: { modeDev: boolean; verrouillage: boole
     kvEcrire('logicielsManuels', liste)
     return scanner()
   })
-  gerer('retirer-logiciel', async (id: string, jeton: string) => {
-    exigerJeton(jeton)
+  gerer('retirer-logiciel', async (id: string) => {
     kvEcrire('logicielsManuels', kvLire<LogicielCatalogue[]>('logicielsManuels', []).filter((l) => l.id !== id))
     return scanner()
   })
@@ -134,21 +133,19 @@ export function enregistrerIpcBase(opts: { modeDev: boolean; verrouillage: boole
   // --- Réglages ---
   gerer('reglages', () => reglages())
   gerer('reglages:modifier', (partiel: Record<string, any>, jeton?: string) => {
-    const libres = Object.keys(partiel).every((k) => REGLAGES_LIBRES.has(k))
-    if (!libres) exigerJeton(jeton)
+    // Réglages modifiables sans mot de passe (ta demande) ; seuls les réglages de sécurité le demandent encore
+    if (Object.keys(partiel).some((k) => REGLAGES_PROTEGES.has(k))) exigerJeton(jeton)
     const r = modifierReglages(partiel)
     for (const w of BrowserWindow.getAllWindows()) w.webContents.send('reglages', r)
     return r
   })
 
-  gerer('ecole:modifier', (outils: { id: string; nom: string; url: string }[], jeton: string) => {
-    exigerJeton(jeton)
+  gerer('ecole:modifier', (outils: { id: string; nom: string; url: string }[]) => {
     const propres = outils.filter((o) => /^https:\/\/[^\s]+$/.test(o.url))
     ecrireConfig('ecole', { ...lireConfig('ecole'), outils: propres })
     return propres
   })
-  gerer('config:dossier', (jeton: string) => {
-    exigerJeton(jeton)
+  gerer('config:dossier', () => {
     return shell.openPath(dossierConfig())
   })
   gerer('logiciels:masques', () => {

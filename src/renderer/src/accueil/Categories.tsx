@@ -85,9 +85,7 @@ export function Categories() {
   }
 
   async function basculerMasque(l: LogicielDetecte) {
-    const j = await demanderJeton(l.masque ? `Réafficher ${l.nom}` : `Masquer ${l.nom} du catalogue`)
-    if (!j) return
-    await api('masquer', l.id, !l.masque, j)
+    await api('masquer', l.id, !l.masque)
     maj((e) => ({ scan: e.scan && { ...e.scan, logiciels: e.scan.logiciels.map((x) => (x.id === l.id ? { ...x, masque: !l.masque } : x)) } }))
   }
 
@@ -124,9 +122,9 @@ export function Categories() {
           </button>
           <button
             className="btn-verre souleve w-11 h-11 flex items-center justify-center p-0"
-            title="Ajouter un logiciel (mot de passe requis)"
+            title="Ajouter un logiciel"
             aria-label="Ajouter un logiciel"
-            onClick={async () => (await demanderJeton('Ajouter un logiciel au catalogue')) && setAjout(true)}
+            onClick={() => setAjout(true)}
           >
             <Icone nom="plus" taille={18} />
           </button>
@@ -242,8 +240,7 @@ export function Categories() {
                       t: 'Retirer ce logiciel ajouté',
                       i: 'poubelle',
                       f: async () => {
-                        const j = await demanderJeton(`Retirer ${menu.l.nom}`)
-                        if (j) maj({ scan: await api('retirer-logiciel', menu.l.id, j) })
+                        maj({ scan: await api('retirer-logiciel', menu.l.id) })
                       }
                     }
                   ]
@@ -287,10 +284,8 @@ function AjoutLogiciel({ fermer }: { fermer: () => void }) {
   }
 
   async function valider() {
-    const j = await demanderJeton('Ajouter un logiciel au catalogue')
-    if (!j) return
     try {
-      const r = await api('ajouter-logiciel', { nom, exe, categorie: cat }, j)
+      const r = await api('ajouter-logiciel', { nom, exe, categorie: cat })
       maj({ scan: r, categorie: cat })
       jouer('succes')
       toast(`${nom} ajouté`, 'succes')

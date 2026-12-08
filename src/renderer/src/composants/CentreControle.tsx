@@ -107,7 +107,7 @@ export function CentreControle({ sys, fermer, quitter, ouvrirReglages, basculerN
             <Icone nom="reglages" taille={18} />
             <span>
               <span className="block text-[13px] font-semibold">Réglages</span>
-              <span className="block text-[11px]" style={{ color: 'var(--texte2)' }}>Mot de passe</span>
+              <span className="block text-[11px]" style={{ color: 'var(--texte2)' }}>Préférences</span>
             </span>
           </button>
         )}

@@ -1,0 +1,10 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 500, "js": "document.querySelector('[aria-label=\"Centre de contrôle\"]').click(); 'ok'" },
+  { "attente": 900, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Réglages'))?.click(); 'ok'" },
+  { "attente": 1200, "js": "'onglet reglages : ' + !!document.body.innerText.includes('Style des sons') + ' | demande de mot de passe : ' + !!document.querySelector('input[type=password]')" },
+  { "attente": 300, "js": "(async () => { try { await window.workos.appeler('reglages:modifier', { fondAnime: false, ecole: undefined, serieSeuilMinutes: 45 }); return 'reglage enregistre sans mot de passe' } catch (e) { return 'refuse : ' + e.message } })()" },
+  { "attente": 300, "js": "(async () => { try { await window.workos.appeler('reglages:modifier', { antiImpulsionSecondes: 5 }); return 'securite SANS mot de passe (anormal)' } catch (e) { return 'securite protegee : ' + e.message } })()" },
+  { "attente": 300, "nom": "l1-reglages" }
+]

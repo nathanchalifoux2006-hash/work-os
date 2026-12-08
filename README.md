@@ -51,15 +51,15 @@ Autres commandes utiles :
 | **Accueil (détail)** | Message du jour, objectif, score Focus / temps de création / série, projets en cours, catégories de logiciels, recherche (tape n’importe où), Pomodoro, musique et ambiance, défi du jour. |
 | Logiciel en couleur | Installé : un clic le lance (pour Unreal, choix de la version). |
 | Logiciel grisé | Pas installé : un clic propose de **l’installer** (winget) ou d’ouvrir sa page officielle. |
-| Clic droit sur un logiciel | Épingler aux favoris, masquer (mot de passe). |
-| Bouton **+** | Ajouter un logiciel à la main (mot de passe). |
+| Clic droit sur un logiciel | Épingler aux favoris, masquer. |
+| Bouton **+** | Ajouter un logiciel à la main. |
 | « Ouverts en ce moment » | Revenir d’un clic à un logiciel déjà ouvert. |
 | **Projets** | Projets, fichiers à lancer, sections, tâches, échéances, % de complétion, projets récents détectés. |
 | **Stats** | Temps par jour / semaine / mois, par logiciel, catégorie, projet et site ; calendrier ; niveau ; badges ; historique ; export CSV. |
 | **Fichiers** | Explorateur de fichiers : accès rapide, disques, recherche, miniatures, clic droit, glisser un fichier vers un logiciel. |
 | **Tutos** | Recherche YouTube sans distractions, sites de formation, **sons, images et textures gratuits**, historique des tutos. Quand tu passes dans un logiciel, la vidéo sort en **fenêtre flottante**. |
 | Globe (en haut) | Navigateur intégré, limité aux sites autorisés. |
-| Capsule réseau / son / heure (en haut à droite) | **Centre de contrôle** : réseau, mode nuit, volume, thèmes, verrouiller / veille / redémarrer / éteindre, Réglages (mot de passe), Quitter (mot de passe, puis 30 s pour vérifier que tu le veux vraiment). |
+| Capsule réseau / son / heure (en haut à droite) | **Centre de contrôle** : réseau, mode nuit, volume, thèmes, verrouiller / veille / redémarrer / éteindre, Réglages (sans mot de passe, sauf sites autorisés, mot de passe et sécurité), Quitter (mot de passe, puis 30 s pour vérifier que tu le veux vraiment). |
 | Bulle en bas à droite | Assistant IA : Claude, ChatGPT, Gemini, bouton Capture, détachable en fenêtre flottante. |
 | Note (en haut) | Musique intégrée : Spotify, Apple Music, YouTube Music, Deezer, SoundCloud, Tidal, Amazon Music. |
 | Bulle de message (en haut) | Messages : Instagram (messages seulement, sans Reels), Snapchat, WhatsApp, Messenger, Discord, Telegram. |

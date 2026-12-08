@@ -1,4 +1,5 @@
-// Réglages (ouverts avec le mot de passe) : chaque enregistrement redemande un jeton si le précédent a expiré.
+// Réglages : modifiables sans mot de passe. Il reste demandé pour les sites autorisés, le mot de passe lui-même
+// et les deux réglages de sécurité (anti-impulsion, erreurs avant délai).
 
 import { useEffect, useState } from 'react'
 import { Curseur, Verre } from '../composants/Verre'
@@ -71,8 +72,9 @@ export function Reglages() {
   }, [])
 
   async function sauver(partiel: Record<string, any>) {
-    const j = await demanderJeton('Mot de passe requis pour modifier les réglages.')
-    if (!j) return
+    const securite = Object.keys(partiel).some((k) => k === 'antiImpulsionSecondes' || k === 'tentativesAvantDelai')
+    const j = securite ? await demanderJeton('Mot de passe requis pour les réglages de sécurité.') : undefined
+    if (securite && !j) return
     try {
       const nv = await api('reglages:modifier', partiel, j)
       maj({ reglages: nv })
@@ -94,10 +96,8 @@ export function Reglages() {
   }
 
   async function sauverEcole() {
-    const j = await demanderJeton('Modifier les outils de l’école')
-    if (!j) return
     try {
-      setEcole(await api('ecole:modifier', ecole, j))
+      setEcole(await api('ecole:modifier', ecole))
       toast('Outils de l’école enregistrés. Clique sur Re-scanner dans l’accueil.', 'succes')
     } catch (e) {
       toast((e as Error).message, 'erreur')
@@ -119,7 +119,7 @@ export function Reglages() {
         <button
           className="btn-verre souleve h-10 px-4 text-[13px] flex items-center gap-2"
           onClick={async () => {
-            const j = await demanderJeton('Ouvrir le dossier config')
+            const j = 'libre'
             if (j) api('config:dossier', j)
           }}
         >
@@ -365,9 +365,7 @@ export function Reglages() {
                 <button
                   className="btn-verre h-8 px-3 text-[12px]"
                   onClick={async () => {
-                    const j = await demanderJeton(`Réafficher ${m.nom}`)
-                    if (!j) return
-                    await api('masquer', m.id, false, j)
+                    await api('masquer', m.id, false)
                     setMasques((x) => x.filter((y) => y.id !== m.id))
                     maj({ scan: await api('scan') })
                   }}

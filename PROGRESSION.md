@@ -18,7 +18,7 @@ Dépôt privé : https://github.com/nathanchalifoux2006-hash/work-os. Chaque mis
 
 ### Comment lancer l’app
 
-- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.4.1.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
+- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.4.2.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
 - **Version de développement** : dans ce dossier, `npm run dev` (verrouillage toujours désactivé).
 
 ### Ce que tu dois faire toi-même
@@ -246,7 +246,7 @@ Processeur au repos : **0,0 %** (mesuré). Les menus Démarrer et Centre de cont
 
 **Pas encore vérifié** : la touche Windows et la barre verrouillée ne s'activent que dans la version installée (jamais pendant mes tests, pour ne pas toucher à ton clavier ni à ton écran) : à essayer de ton côté.
 
-**Correctif 1.4.1** : la touche Windows ouvrait encore le menu de Windows (le script qui l’intercepte n’était pas copié par l’installateur : corrigé). Centre de contrôle de la barre ouvert minuscule et bloqué : taille corrigée, et il se ferme dès qu’une autre fenêtre passe devant. Parallaxe plus visible (inclinaison jusqu’à 9°, les widgets de l’accueil s’inclinent aussi, leur contenu flotte au-dessus).
+**Correctifs 1.4.1 et 1.4.2** : **Réglages sans mot de passe** (ta demande) : il reste demandé seulement pour les sites autorisés, l’accès temporaire à un site bloqué, le changement de mot de passe, les deux réglages de sécurité (anti-impulsion, erreurs avant délai) et pour quitter WorkOS. Aussi : la touche Windows ouvrait encore le menu de Windows (le script qui l’intercepte n’était pas copié par l’installateur : corrigé). Centre de contrôle de la barre ouvert minuscule et bloqué : taille corrigée, et il se ferme dès qu’une autre fenêtre passe devant. Parallaxe plus visible (inclinaison jusqu’à 9°, les widgets de l’accueil s’inclinent aussi, leur contenu flotte au-dessus).
 
 ## Version 1.3 — fluidité du travail, Windows en arrière-plan
 
@@ -311,7 +311,7 @@ Corrigé aussi : cadre visible sur les bords des fenêtres en verre (taille de l
 - Squelettes de chargement dans Fichiers ; Échap ferme d’abord la fenêtre ouverte ; « Réduire les animations » de Windows respecté.
 - Processeur après la finition : 0,1 % au repos, 1,0 % en activité (inchangé).
 
-Installateur : `dist\WorkOS-Installation-1.4.1.exe` (installe par-dessus, tes données sont gardées).
+Installateur : `dist\WorkOS-Installation-1.4.2.exe` (installe par-dessus, tes données sont gardées).
 
 **Correctif 1.2.1** : fermer la fenêtre de WorkOS (X, Alt+F4) laissait la barre WorkOS seule à l’écran, le logo ne répondait plus et la barre des tâches Windows restait cachée. Maintenant, fermer la fenêtre passe par « Tu veux vraiment quitter ? » (mot de passe, verrou de session), et si la fenêtre disparaît quand même, WorkOS se ferme proprement et remet la barre des tâches. Plus de barre de titre dans la version installée, retour automatique en plein écran, et l’affichage se recharge s’il plante. Arrêter ou déconnecter Windows n’est jamais bloqué.
 

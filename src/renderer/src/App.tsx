@@ -249,9 +249,9 @@ export function App() {
     precedent.current = onglet
   }, [onglet])
 
+  // Réglages : sans mot de passe (seuls les sites autorisés et la sécurité le demandent, dans la page)
   async function ouvrirReglages() {
-    const j = await demanderJeton('Entre ton mot de passe pour ouvrir les réglages.')
-    if (j) maj({ onglet: 'reglages' })
+    maj({ onglet: 'reglages' })
   }
 
   return (
