@@ -24,6 +24,7 @@ export interface EtatUI {
   dernierObjectif: ObjectifSession | null
   toast: { id: number; texte: string; type?: 'info' | 'succes' | 'erreur' } | null
   demandeMdp: { raison: string; resoudre: (jeton: string | null) => void } | null
+  projetOuvert: number | null
 }
 
 let etat: EtatUI = {
@@ -44,7 +45,8 @@ let etat: EtatUI = {
   iaOuvert: false,
   dernierObjectif: null,
   toast: null,
-  demandeMdp: null
+  demandeMdp: null,
+  projetOuvert: null
 }
 
 const abonnes = new Set<() => void>()

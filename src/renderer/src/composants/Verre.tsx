@@ -33,6 +33,7 @@ export function Anneau({ valeur, couleur, taille = 40, epaisseur = 4, fond = 'va
           cy={taille / 2}
           r={r}
           fill="none"
+          opacity={v > 0.001 ? 1 : 0}
           stroke={couleur}
           strokeWidth={epaisseur}
           strokeLinecap="round"

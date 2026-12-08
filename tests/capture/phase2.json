@@ -1,0 +1,14 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 600, "js": "(async () => { const a = window.workos.appeler; const id = await a('projets:creer', { nom: 'Cinématique scène 3', couleur: '#2F6BFF', logiciel: 'unreal', fichiers: [] }); const p = (await a('projets:liste')).find(x => x.id === id); const s = p.sections[1].id; for (const t of ['Lumière principale', 'Volumetric fog', 'Lumens et réflexions']) await a('taches:creer', s, t, null); const t1 = await a('taches:creer', p.sections[0].id, 'Bloquer le décor', '2026-12-01'); await a('taches:cocher', t1, true); const id2 = await a('projets:creer', { nom: 'Carte UEFN', couleur: '#0E9AAE', logiciel: 'uefn' }); const id3 = await a('projets:creer', { nom: 'Personnage stylisé', couleur: '#F2701F', logiciel: 'blender' }); return [id, id2, id3] })()" },
+  { "attente": 300, "js": "location.reload(); 'ok'" },
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 1500, "nom": "10-accueil-projets" },
+  { "attente": 200, "js": "[...document.querySelectorAll('nav button')].find(b => b.textContent === 'Projets').click(); 'ok'" },
+  { "attente": 2500, "nom": "11-projets" },
+  { "attente": 200, "js": "[...document.querySelectorAll('article')][0]?.click(); 'ok'" },
+  { "attente": 1200, "nom": "12-detail" },
+  { "attente": 200, "js": "(async () => (await window.workos.appeler('projets:recents')).map(r => r.logiciel + ' ' + r.nom))()" }
+]

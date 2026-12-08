@@ -12,7 +12,8 @@ Rien pour l’instant. Si une action est bloquée (droits administrateur, contr�
 | --- | --- | --- |
 | 0 | Préparation : outils, structure du projet, plan | Terminée |
 | 1 | Lanceur : animation, écran principal, catalogue, détection, logos, sons, recherche, favoris, ajout manuel | Terminée |
-| 2 | Projets : espace Projets, lancement des fichiers, sections, tâches, % de complétion, projets récents | À faire |
+| 2 | Projets : espace Projets, lancement des fichiers, sections, tâches, % de complétion, projets récents | Terminée |
+| 2b | Installer un logiciel manquant d’un clic (ta demande du 7 décembre) | À faire |
 | 3 | Focus : objectif de session, Pomodoro, mini-barre, raccourci global, musique, sons d’ambiance | À faire |
 | 4 | Navigateur et IA : navigateur intégré, sites autorisés, école, YouTube « tutos seulement », assistant IA | À faire |
 | 5 | Suivi : temps par logiciel/projet/site, tableau de bord, score Focus, XP, défis, séries, badges | À faire |
@@ -69,6 +70,22 @@ Décisions :
 - `Blender (Grease Pencil)` dans Animation 2D ouvre Blender.
 
 Tests : 22 tests automatiques (`npm test`) sur la logique (sites autorisés, YouTube, score, séries, détection). Vérification visuelle par captures automatiques (`scripts/tester-captures.ps1`, données de test séparées de tes vraies données).
+
+## Phase 2 — Projets
+
+Fait :
+
+- Onglet Projets : cartes (icône du logiciel, tâches, barre de progression, bouton Lancer), archive des projets terminés, création d’un projet (nom, couleur, logiciel principal, fichier ou dossier).
+- Les 3 premiers projets en cours apparaissent en haut de l’accueil.
+- Détail d’un projet : couverture (image choisie ou capture d’une fenêtre ouverte, ex. ta scène Unreal), plusieurs fichiers à lancer, version d’Unreal choisie par projet, sections renommables, tâches avec échéance optionnelle, glisser-déposer pour réordonner, anneau animé de % par section et pour le projet, confettis + son à 100 %, petite animation et son « coche » en cochant.
+- « Lancer » ouvre le fichier dans le bon logiciel (.uproject → la bonne version d’Unreal, .uefnproject → UEFN, sinon le logiciel principal ou le programme associé par Windows) et rend le projet « actif » (son temps sera compté en phase 5).
+- Projets récents détectés : fichiers `EditorSettings.ini` d’Unreal et d’UEFN, dossier `Documents\Fortnite Projects`, `recent-files.txt` de Blender, fichiers récents de Windows (.blend, .psd, .prproj, .aep, .kra, .spp…). L’app propose « Ajouter ce projet ? » (Oui / Non, le Non est retenu).
+- Sections par défaut selon le logiciel (ex. Unreal : Level design, Éclairage, Cinématique, Son, Rendu).
+
+Décisions :
+
+- Les couvertures sont redimensionnées (960 px de large) et stockées dans la base SQLite : pas de fichiers éparpillés.
+- Supprimer un projet efface seulement ses données dans WorkOS, jamais tes fichiers.
 
 ## Bugs connus
 
