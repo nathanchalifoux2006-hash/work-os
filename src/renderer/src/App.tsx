@@ -160,6 +160,8 @@ export function App() {
       ecouter('reglages', (r) => maj({ reglages: r })),
       ecouter('ouverts', (o) => maj({ ouverts: o })),
       ecouter('premier-plan', (actif: boolean) => document.documentElement.classList.toggle('en-pause', !actif)),
+      // X ou Alt+F4 sur la fenêtre : même chemin que le bouton Quitter (verrou, mot de passe, confirmation)
+      ecouter('demander-quitter', () => demanderQuitter()),
       ecouter('kiosque-ferme', (d) => afficherToast(`${d.exe} a été fermé (${d.raison}). Reste concentré !`, 'info')),
       ecouter('installation', (d) =>
         maj((e) => ({ installations: { ...e.installations, [d.id]: { ...e.installations[d.id], ...d, pourcent: d.pourcent ?? e.installations[d.id]?.pourcent } } }))

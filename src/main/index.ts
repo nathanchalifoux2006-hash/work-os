@@ -85,9 +85,21 @@ app.whenReady().then(async () => {
 
   const w = creerFenetrePrincipale({ pleinEcran: !MODE_DEV || process.env.WORKOS_PLEIN_ECRAN === '1', kiosque: KIOSQUE })
 
-  // En mode verrouillé, la fenêtre ne se ferme qu'avec le mot de passe (Alt+F4 bloqué).
+  // Fermer la fenêtre principale (X, Alt+F4, demande de Windows) = quitter WorkOS, jamais en silence :
+  // sinon la barre WorkOS restait seule à l'écran, sans accueil et avec la barre des tâches Windows cachée.
   w.on('close', (e) => {
-    if (KIOSQUE && !quitterAutorise) e.preventDefault()
+    if (quitterAutorise) return
+    e.preventDefault()
+    // en développement, le X ferme directement (WORKOS_TEST_FERMETURE=1 : comme la version installée, pour les tests)
+    if (MODE_DEV && process.env.WORKOS_TEST_FERMETURE !== '1') return quitterApp()
+    montrerAccueil()
+    w.webContents.send('demander-quitter') // mot de passe, verrou de session et 30 s de réflexion, comme le bouton Quitter
+  })
+  // Arrêt ou déconnexion de Windows : on laisse fermer, Windows ne doit jamais être bloqué par WorkOS
+  w.on('session-end', () => (quitterAutorise = true))
+  // Filet de sécurité : si la fenêtre principale disparaît quand même, WorkOS se ferme proprement (barre des tâches remise).
+  w.on('closed', () => {
+    if (!quitterAutorise) quitterApp()
   })
 
   if (process.env.WORKOS_CAPTURE) w.webContents.once('did-finish-load', () => lancerCapture(w))
@@ -110,6 +122,9 @@ app.whenReady().then(async () => {
   powerMonitor.on('lock-screen', () => modules.forEach((m) => m.verrouEcran?.(true)))
   powerMonitor.on('unlock-screen', () => modules.forEach((m) => m.verrouEcran?.(false)))
 })
+
+// app.quit() vient toujours de WorkOS lui-même (ou de Windows) : les fenêtres peuvent alors se fermer
+app.on('before-quit', () => (quitterAutorise = true))
 
 app.on('will-quit', () => {
   globalShortcut.unregisterAll()

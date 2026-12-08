@@ -6,6 +6,7 @@ import { join } from 'path'
 export let fenetrePrincipale: BrowserWindow | null = null
 export let miniBarre: BrowserWindow | null = null
 export let fenetreIA: BrowserWindow | null = null
+let pleinEcranVoulu = false
 
 const preload = () => join(__dirname, '../preload/index.js')
 
@@ -24,7 +25,10 @@ function securiserLiens(w: BrowserWindow) {
 }
 
 export function creerFenetrePrincipale(opts: { pleinEcran: boolean; kiosque: boolean }) {
+  pleinEcranVoulu = opts.pleinEcran
   fenetrePrincipale = new BrowserWindow({
+    // WorkOS remplace le bureau : pas de barre de titre (ni de X) dans la version installée, même hors plein écran
+    frame: !opts.pleinEcran,
     width: 1440,
     height: 960,
     minWidth: 1000,
@@ -59,6 +63,10 @@ export function creerFenetrePrincipale(opts: { pleinEcran: boolean; kiosque: boo
   fenetrePrincipale.on('minimize', () => visibilite(false))
   fenetrePrincipale.on('hide', () => visibilite(false))
   fenetrePrincipale.on('closed', () => (fenetrePrincipale = null))
+  // L'affichage a planté : on recharge au lieu de laisser un écran blanc
+  fenetrePrincipale.webContents.on('render-process-gone', (_e, d) => {
+    if (d.reason !== 'clean-exit') setTimeout(() => fenetrePrincipale?.webContents.reload(), 500)
+  })
   return fenetrePrincipale
 }
 
@@ -119,6 +127,8 @@ export function montrerAccueil() {
   const w = fenetrePrincipale
   if (!w) return
   if (w.isMinimized()) w.restore()
+  // Une fenêtre réduite puis restaurée peut sortir du plein écran : on l'y remet
+  if (pleinEcranVoulu && !w.isFullScreen()) w.setFullScreen(true)
   w.show()
   w.setAlwaysOnTop(true)
   w.focus()

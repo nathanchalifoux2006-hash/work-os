@@ -1,0 +1,7 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 800, "js": "setTimeout(() => window.close(), 50); 'fermeture demandée'" },
+  { "attente": 1500, "js": "'toujours là : ' + document.title + ' | dialogue : ' + (document.querySelector('[role=dialog]')?.textContent.slice(0, 90) ?? 'aucun')" },
+  { "attente": 200, "nom": "e1-apres-x" }
+]
