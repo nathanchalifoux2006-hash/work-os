@@ -18,7 +18,7 @@ Rien pour l’instant. Si une action est bloquée (droits administrateur, contr�
 | 4 | Navigateur et IA : navigateur intégré, sites autorisés, école, YouTube « tutos seulement », assistant IA | Terminée |
 | 5 | Suivi : temps par logiciel/projet/site, tableau de bord, score Focus, XP, défis, séries, badges | Terminée |
 | 6 | Mot de passe : création, hash, code de secours, réglages protégés, anti-impulsion | Terminée |
-| 7 | Verrouillage : scripts du mode kiosque (prêts mais jamais exécutés par Claude), blocage des touches, surveillance | À faire |
+| 7 | Verrouillage : scripts du mode kiosque (prêts mais jamais exécutés par Claude), blocage des touches, surveillance | Terminée |
 | 8 | Finitions : installateur .exe, README, performances | À faire |
 
 ## Phase 0 — Préparation
@@ -170,6 +170,29 @@ Fait :
 - **Onglet Réglages** (roue dentée) : prénom, démarrage, mini-barre, Pomodoro, sons, animations, thème clair/sombre/auto, mode nuit et filtre écran, bien-être, fin de journée, suivi (inactivité, seuil de série, bonus Focus), sites autorisés, adresses de l’école, sécurité (anti-impulsion, erreurs avant délai, changer le mot de passe), logiciels masqués, bouton « Ouvrir le dossier config ».
 
 Tests automatiques réalisés (avec des données de test séparées) : création du mot de passe, blocage après 5 erreurs (même le bon mot de passe est refusé pendant le délai), action protégée refusée sans mot de passe, réinitialisation par code de secours, ancien code refusé, connexion avec le nouveau mot de passe.
+
+## Phase 7 — Mode verrouillé (kiosque)
+
+**Je n’ai rien activé.** Les scripts sont prêts ; c’est toi qui les lanceras en administrateur, après avoir lu le README.
+
+Méthode choisie pour **Windows 10 Pro** : un compte Windows standard dédié « Creation » dont le **bureau (Shell) est remplacé** par WorkOS, réglé dans *sa* ruche de registre uniquement. Shell Launcher et Accès attribué de Microsoft demandent Windows Entreprise/Éducation, ou n’autorisent qu’une seule app : ils ne conviennent pas. La même méthode marche aussi sur Windows Famille.
+
+Fichiers (dans `scripts/`, copiés dans `C:\Program Files\WorkOS\resources\scripts\` par l’installateur) :
+
+- `installer-kiosque.ps1` : vérifie que tu es admin et que tu n’es **pas** sur le compte visé ; refuse un compte administrateur ; crée le compte standard « Creation » si besoin (tu choisis son mot de passe) ; **sauvegarde chaque valeur avant de la modifier** dans `C:\ProgramData\WorkOS\sauvegarde-kiosque.json` ; option `-Simulation` (montre tout, ne change rien) ; option `-ConnexionAuto`.
+- `desinstaller-kiosque.ps1` : relit la sauvegarde et remet chaque valeur comme avant (ou la supprime si elle n’existait pas) ; option `-SupprimerCompte` ; marche aussi en mode sans échec.
+- `lanceur-kiosque.ps1` : le « bureau » du compte Creation. Lance WorkOS avec `--kiosque`, le **relance s’il plante** (5 fois max en 2 min), et **ferme la session** quand tu quittes WorkOS avec le mot de passe : tu reviens à l’écran de connexion.
+- `clavier-kiosque.ps1` : bloque la touche Windows (donc Win+R, Win+E…) et Ctrl+Échap. Alt+F4 est refusé par WorkOS lui-même. **Ctrl+Alt+Suppr ne peut pas être bloqué** (et c’est voulu : c’est ta sortie). Alt+Tab reste utilisable : les programmes non autorisés sont fermés de toute façon.
+
+Dans l’app (module `src/main/kiosque.ts`), actif **seulement** avec `--kiosque` et jamais en `MODE_DEV` :
+
+- Plein écran permanent (mode kiosque d’Electron), fenêtre impossible à fermer sans le mot de passe.
+- **Surveillance des fenêtres** toutes les 3 s : un programme hors liste reçoit d’abord une demande de fermeture polie (il peut sauvegarder), puis est arrêté 5 s plus tard. Ça couvre aussi ce qui est lancé depuis un terminal ou VS Code. Jamais touchés : WorkOS, les logiciels du catalogue, les outils autorisés (`processusAutorises` dans `config/catalogue.json` : Epic Games Launcher, compilateurs, ShaderCompileWorker, Unity Hub, Creative Cloud…), les applis de musique, les composants de Windows (`C:\Windows\…`), les installateurs pendant une installation lancée depuis WorkOS. Fortnite n’est permis que si UEFN est ouvert (test d’îles).
+- Mode **simulation** testé : sur ton PC, la surveillance garderait WorkOS et les composants Windows, et fermerait l’app Claude de bureau (elle n’est pas dans la liste ; ajoute `claude.exe` à `processusAutorises` si tu la veux).
+
+Logiciels sans l’explorateur Windows : les fenêtres Ouvrir/Enregistrer font partie de chaque logiciel (elles marchent sans le bureau), le glisser-déposer entre logiciels aussi, Epic Games Launcher aussi. Un bouton « Afficher dans le dossier » ouvre une fenêtre de l’explorateur **sans** barre des tâches (l’explorateur n’est pas le bureau du compte) : elle est autorisée. **Ce point doit être vérifié par toi sur le compte Creation** (je ne peux pas me connecter à un autre compte Windows).
+
+Les scripts ont été vérifiés par analyse de syntaxe PowerShell, **sans être exécutés**.
 
 ## Bugs connus
 

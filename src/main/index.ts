@@ -20,6 +20,7 @@ import './focus'
 import './navigateur'
 import './suivi'
 import './stats'
+import './kiosque'
 
 // --- Modes ---
 // MODE_DEV=1 : verrouillage toujours désactivé (développement).
