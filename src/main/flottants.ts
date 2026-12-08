@@ -12,11 +12,12 @@ import { diffuser } from './etat'
 import { focusFenetre } from './helper'
 import { fenetreCourante } from './surveillance'
 
-type Vue = 'centre' | 'messages' | 'demarrer'
+type Vue = 'centre' | 'messages' | 'demarrer' | 'musique'
 const TAILLES: Record<Vue, { l: number; h: number; ancre: 'gauche' | 'centre' | 'droite' }> = {
   centre: { l: 392, h: 660, ancre: 'droite' },
   messages: { l: 760, h: 840, ancre: 'gauche' },
-  demarrer: { l: 760, h: 720, ancre: 'centre' }
+  demarrer: { l: 760, h: 720, ancre: 'centre' },
+  musique: { l: 820, h: 840, ancre: 'droite' }
 }
 
 const fenetres = new Map<Vue, BrowserWindow>()
@@ -133,6 +134,13 @@ modules.push({
     // Boutons de la barre du bas : par-dessus ton logiciel, sans repasser par l'accueil
     gerer('dock:messages', () => basculerFlottant('messages'))
     gerer('dock:reglages', () => basculerFlottant('centre'))
+    gerer('dock:musique', () => basculerFlottant('musique'))
+    // clic droit sur les widgets de la barre : on ouvre les Réglages de WorkOS (section Widgets de la barre)
+    gerer('dock:choisir-widgets', () => {
+      for (const v of fenetres.keys()) fermer(v)
+      montrerAccueil()
+      diffuser('ouvrir-reglages')
+    })
     gerer('dock:conversation', (cv: unknown) => {
       ouvrirFlottant('messages')
       const w = fenetres.get('messages')

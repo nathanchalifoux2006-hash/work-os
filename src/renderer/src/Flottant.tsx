@@ -25,7 +25,7 @@ function appliquerTheme() {
   if (palette?.accent) st.setProperty('--accent', palette.accent)
 }
 
-export function Flottant({ vue }: { vue: 'centre' | 'messages' | 'demarrer' }) {
+export function Flottant({ vue }: { vue: 'centre' | 'messages' | 'demarrer' | 'musique' }) {
   const sys = useEtatSysteme()
   const reglages = useMagasin((e) => e.reglages)
   const theme = useMagasin((e) => e.theme)
@@ -60,7 +60,9 @@ export function Flottant({ vue }: { vue: 'centre' | 'messages' | 'demarrer' }) {
     <div className={vue === "centre" ? "h-screen w-screen overflow-y-auto" : "h-screen w-screen overflow-hidden"} style={{ color: "var(--texte)", background: vue === "centre" ? "color-mix(in srgb, var(--fond) 38%, transparent)" : undefined }}>
       {/* Messages : jamais rechargé à l'ouverture (les conversations restent chargées) */}
       {vue === 'messages' && <Panneau type="messages" ouvert integre />}
-      {vue !== 'messages' && <AnimatePresence mode="wait">
+      {/* Musique : jamais rechargée non plus, elle continue de jouer quand la fenêtre est cachée */}
+      {vue === 'musique' && <Panneau type="musique" ouvert integre />}
+      {vue !== 'messages' && vue !== 'musique' && <AnimatePresence mode="wait">
         <motion.div key={cle} className="h-full" initial={{ opacity: 0, y: 14, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 460, damping: 34 }}>
           {vue === 'centre' && (
             <CentreControle

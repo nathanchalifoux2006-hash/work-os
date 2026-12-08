@@ -40,11 +40,15 @@ function charger(w: BrowserWindow) {
 
 let avecObjectif = false
 let nbConversations = 0
+let widgetsSignature = ''
 function largeurDock() {
   // logo + objectif + séparateurs + apps + minuteur et musique
   // + boutons IA, Messages, Réglages et conversations épinglées
   const conversations = Math.min(4, (reglages().conversations ?? []).length)
-  return Math.min(1600, 520 + 150 + conversations * 42 + (avecObjectif ? 210 : 0) + Math.max(1, new Set(toutes.map((o) => (o.chemin || o.exe).toLowerCase())).size) * 54)
+  // largeur des widgets choisis (doit correspondre à WidgetsBarre.tsx)
+  const L: Record<string, number> = { pomodoro: 110, musique: 330, horloge: 96, serie: 100, ressources: 128, volume: 84 }
+  const widgets = ((reglages().barreWidgets as string[] | undefined) ?? ['pomodoro', 'musique', 'horloge']).reduce((s, id) => s + (L[id] ?? 0) + 8, 0)
+  return Math.min(1800, 150 + 48 + 150 + widgets + conversations * 42 + (avecObjectif ? 210 : 0) + Math.max(1, new Set(toutes.map((o) => (o.chemin || o.exe).toLowerCase())).size) * 54)
 }
 
 /** Barre « verrouillée » (réglage barreFixe) : toute la largeur, toujours visible, place réservée comme la barre de Windows. */
@@ -58,6 +62,11 @@ function positions() {
   const l = largeurDock()
   const x = Math.round(zone.x + (zone.width - l) / 2)
   return { l, x, yVisible: zone.y + zone.height - HAUTEUR - MARGE, yCache: zone.y + zone.height + 4 }
+}
+
+/** Fenêtres affichées dans la barre (pour les aperçus au survol). */
+export function fenetresDock() {
+  return toutes
 }
 
 /** Où se trouve la barre (pour placer les menus flottants juste au-dessus). */
@@ -87,9 +96,10 @@ function majAppBar() {
 }
 
 /** Un menu flottant est ouvert : la barre reste affichée. */
-let garde = false
-export function garderDock(v: boolean) {
-  garde = v
+// raisons de garder la barre affichée (menu flottant ouvert, aperçu au survol…)
+const gardes = new Set<string>()
+export function garderDock(v: boolean, raison = 'menu') {
+  v ? gardes.add(raison) : gardes.delete(raison)
   if (v) definirVisible(true)
 }
 
@@ -167,7 +177,7 @@ function definirVisible(v: boolean) {
 /** Toutes les 100 ms : la souris touche-t-elle le bas de l'écran ? (pas quand WorkOS est devant : il a déjà tout) */
 function suivreSouris() {
   if (!dock || testForce) return
-  if (garde || barreFixe()) return definirVisible(true)
+  if (gardes.size || barreFixe()) return definirVisible(true)
   const p = screen.getCursorScreenPoint()
   const principal = screen.getPrimaryDisplay().bounds
   const d = screen.getDisplayNearestPoint(p).bounds
@@ -283,9 +293,11 @@ modules.push({
     setInterval(() => {
       const a = !!etatPartage().session?.objectif?.texte
       const n = (reglages().conversations ?? []).length
-      if (a !== avecObjectif || n !== nbConversations) {
+      const w = JSON.stringify(reglages().barreWidgets ?? null)
+      if (a !== avecObjectif || n !== nbConversations || w !== widgetsSignature) {
         avecObjectif = a
         nbConversations = n
+        widgetsSignature = w
         placer()
       }
       majAppBar()

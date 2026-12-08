@@ -1,0 +1,12 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 500, "js": "(async () => { await window.workos.appeler('reglages:modifier', { barreWidgets: ['pomodoro', 'musique', 'serie', 'ressources', 'volume', 'horloge'] }); await window.workos.appeler('reduire'); return 'ok' })()" },
+  { "attente": 9000, "js": "(async () => { await window.workos.appeler('dock:test-visible', true); return 'ok' })()" },
+  { "attente": 1500, "nom": "m1-barre-widgets", "ecran": [0, 970, 1920, 110] },
+  { "attente": 200, "fenetre": "dock", "js": "(() => { const g = [...document.querySelectorAll('.relative.flex.flex-col.items-center')].find(x => x.querySelectorAll('.absolute span').length > 1) || document.querySelector('.relative.flex.flex-col.items-center'); g.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); return 'survol ' + g.querySelector('button')?.getAttribute('aria-label') })()" },
+  { "attente": 2500, "nom": "m2-apercu", "ecran": [0, 640, 1920, 440] },
+  { "attente": 200, "js": "(async () => { await window.workos.appeler('dock:musique'); return 'ok' })()" },
+  { "attente": 3000, "nom": "m3-musique-flottante", "ecran": [700, 100, 1220, 980] },
+  { "attente": 200, "js": "(async () => { await window.workos.appeler('dock:test-visible', false); await window.workos.appeler('reglages:modifier', { barreWidgets: null }); return 'ok' })()" }
+]

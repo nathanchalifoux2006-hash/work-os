@@ -2,12 +2,13 @@
 // Gauche : retour à WorkOS. Milieu : logiciels ouverts en ce moment. Droite : minuteur et musique.
 // Elle reste sous le bord de l'écran et monte quand la souris touche le bas.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { api, ecouter, formatMinuteur, initiales, rgba } from './lib/api'
 import { jouer, reglerSons } from './lib/sons'
 import { maj, useMagasin, VIDE } from './lib/store'
 import { Icone, LogoWorkOS } from './composants/Icone'
+import { WidgetsBarre, WIDGETS_BARRE_DEFAUT } from './WidgetsBarre'
 
 interface AppOuverte {
   chemin?: string
@@ -30,9 +31,11 @@ function couleurDe(nom: string) {
 export function Dock() {
   const [apps, setApps] = useState<AppOuverte[]>([])
   const [survol, setSurvol] = useState<number | null>(null)
+  const minuterieApercu = useRef(0)
   const p = useMagasin((e) => e.etat?.pomodoro)
   const morceau = useMagasin((e) => e.etat?.morceau)
   const objectif = useMagasin((e) => e.etat?.session?.objectif?.texte)
+  const widgets: string[] = useMagasin((e) => e.reglages.barreWidgets ?? WIDGETS_BARRE_DEFAUT)
   const conversations: { id: string; nom: string; service: string; url: string }[] = useMagasin((e) => e.reglages.conversations ?? VIDE)
   const sombre = useMagasin((e) => !!e.theme?.palettes?.[e.reglages.palette ?? 'verre']?.sombre)
 
@@ -64,9 +67,13 @@ export function Dock() {
       className="h-screen w-screen flex items-center gap-2 px-2 select-none"
       style={{ background: sombre ? 'rgba(14,18,32,.35)' : 'rgba(255,255,255,.32)', color: texte, fontFamily: 'Inter, system-ui, sans-serif' }}
     >
-      <button className="border-0 bg-transparent p-1 rounded-2xl flex-none" aria-label="Menu Démarrer" onClick={() => api('flottant:basculer', 'demarrer')}>
+      {/* Logo : retour à WorkOS. À côté : menu Démarrer (aussi avec la touche Windows) */}
+      <button className="border-0 bg-transparent p-1 rounded-2xl flex-none" aria-label="Revenir à WorkOS" onClick={() => (jouer('pop'), api('dock:accueil'))}>
         <LogoWorkOS taille={44} />
       </button>
+      <motion.button className="border-0 rounded-full w-10 h-10 flex items-center justify-center p-0 flex-none" style={{ background: pastille }} whileHover={{ y: -2, scale: 1.06 }} whileTap={{ scale: 0.9 }} aria-label="Menu Démarrer (toutes les applis)" onClick={() => api('flottant:basculer', 'demarrer')}>
+        <Icone nom="grille" taille={16} couleur={texte} epaisseur={2} />
+      </motion.button>
       {objectif && (
         <button
           className="border-0 rounded-full flex items-center gap-2 h-10 pl-3 pr-4 flex-none text-left"
@@ -131,8 +138,19 @@ export function Dock() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.5, opacity: 0 }}
               className="relative flex flex-col items-center flex-none"
-              onMouseEnter={() => (setSurvol(a.hwnd), jouer('tick'))}
-              onMouseLeave={() => setSurvol(null)}
+              onMouseEnter={(e) => {
+                setSurvol(a.hwnd)
+                jouer('tick')
+                // aperçu des fenêtres après un court arrêt de la souris (comme Windows)
+                const r = e.currentTarget.getBoundingClientRect()
+                clearTimeout(minuterieApercu.current)
+                minuterieApercu.current = window.setTimeout(() => api('dock:apercu', fenetres.map((f) => f.hwnd), r.left + r.width / 2), 420)
+              }}
+              onMouseLeave={() => {
+                setSurvol(null)
+                clearTimeout(minuterieApercu.current)
+                api('dock:apercu-fin')
+              }}
             >
               <motion.button
                 className="border-0 p-0 rounded-[13px] flex items-center justify-center overflow-hidden"
@@ -181,36 +199,9 @@ export function Dock() {
       </div>
 
       <span className="w-px h-8 mx-1 flex-none" style={{ background: texte2, opacity: 0.35 }} />
-      {p && (
-        <button
-          className="border-0 rounded-full flex items-center gap-2 h-10 px-3 flex-none"
-          style={{ background: pastille, color: texte }}
-          aria-label={p.enCours ? 'Mettre le pomodoro en pause' : 'Démarrer le pomodoro'}
-          onClick={() => (jouer('pop'), api(p.enCours ? 'pomo:pause' : 'pomo:demarrer'))}
-        >
-          <Icone nom={p.enCours ? 'pause' : 'lecture'} taille={12} couleur={couleurPomo} epaisseur={2.6} />
-          <span className="text-[15px] font-bold" style={{ fontVariantNumeric: 'tabular-nums', color: couleurPomo }}>
-            {formatMinuteur(p.restant)}
-          </span>
-        </button>
-      )}
-      <div className="flex items-center gap-1 flex-none pr-1">
-        {morceau?.titre && (
-          <span className="text-[11px] max-w-[120px] truncate mr-1" style={{ color: texte2 }}>
-            {morceau.titre}
-          </span>
-        )}
-        {(
-          [
-            ['precedent', 'prev', 'Précédent'],
-            [morceau?.lecture ? 'pause' : 'lecture', 'play', 'Lecture / pause'],
-            ['suivant', 'next', 'Suivant']
-          ] as const
-        ).map(([ic, a, label]) => (
-          <button key={a} className="border-0 rounded-full w-9 h-9 flex items-center justify-center p-0" style={{ background: a === 'play' ? texte : 'transparent' }} aria-label={label} onClick={() => (jouer('pop'), api('media', a))}>
-            <Icone nom={ic} taille={13} couleur={a === 'play' ? (sombre ? '#0F1424' : '#fff') : texte} epaisseur={2.4} />
-          </button>
-        ))}
+      {/* Widgets de la barre, au choix : clic droit sur la barre ou Réglages → Widgets de la barre */}
+      <div className="flex items-center gap-2 flex-none pr-1" onContextMenu={(e) => (e.preventDefault(), api('dock:choisir-widgets'))}>
+        <WidgetsBarre ids={widgets} c={{ texte, texte2, pastille, sombre }} />
       </div>
     </div>
   )

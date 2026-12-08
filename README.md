@@ -64,7 +64,7 @@ Autres commandes utiles :
 | Note (en haut) | Musique intégrée : Spotify, Apple Music, YouTube Music, Deezer, SoundCloud, Tidal, Amazon Music. |
 | Bulle de message (en haut) | Messages : Instagram (messages seulement, sans Reels), Snapchat, WhatsApp, Messenger, Discord, Telegram. |
 | Thèmes | 9 thèmes de couleur, dans le Centre de contrôle. |
-| Barre WorkOS (bas de l’écran) | Au-dessus de tes logiciels : logo (**menu Démarrer**), Centre de contrôle et Messages **flottants** (par-dessus ton logiciel), toutes tes fenêtres ouvertes (regroupées par appli), objectif, **IA flottante** (reste au-dessus de tes applis), Messages, Réglages, conversations épinglées, apps ouvertes, minuteur, musique. |
+| Barre WorkOS (bas de l’écran) | Au-dessus de tes logiciels : logo (retour à WorkOS), bouton grille (**menu Démarrer**), aperçu des fenêtres au survol, widgets au choix (Pomodoro, Musique, Horloge, Série, Processeur/mémoire, Volume), Centre de contrôle et Messages **flottants** (par-dessus ton logiciel), toutes tes fenêtres ouvertes (regroupées par appli), objectif, **IA flottante** (reste au-dessus de tes applis), Messages, Réglages, conversations épinglées, apps ouvertes, minuteur, musique. |
 | Étagère (bas à droite) | Tes téléchargements : écouter un son, le **glisser dans ton logiciel**, ou le **ranger dans un projet** (dossier Sons / Images / Ressources). |
 | Messages | ★ Épingler une conversation pour la rouvrir d’un clic (aussi dans la barre du bas). Bouton ⚙ : choisir les applis affichées. |
 | Objectif | Case « Verrouiller WorkOS pendant X » : impossible de quitter avant la fin (sauf code de secours). |

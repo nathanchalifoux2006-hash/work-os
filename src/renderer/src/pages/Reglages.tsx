@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import { Curseur, Verre } from '../composants/Verre'
 import { Icone } from '../composants/Icone'
+import { WIDGETS_BARRE, WIDGETS_BARRE_DEFAUT } from '../WidgetsBarre'
 import { api } from '../lib/api'
 import { definirPack, jouer } from '../lib/sons'
 import { demanderJeton, maj, toast, useMagasin } from '../lib/store'
@@ -152,6 +153,9 @@ export function Reglages() {
           </Ligne>
           <Ligne label="Navigateur" aide="Intégré, ou ton vrai navigateur (profil « WorkOS » : tes mots de passe y sont gardés), surveillé par WorkOS avec les mêmes sites autorisés.">
             <ChoixNavigateur valeur={r.navigateurExterne ?? ''} changer={(v) => sauver({ navigateurExterne: v || null })} />
+          </Ligne>
+          <Ligne label="Widgets de la barre" aide="Ce qui s’affiche à droite de la barre du bas (clic droit sur la barre pour revenir ici). Flèches pour changer l’ordre.">
+            <WidgetsBarreChoix valeur={r.barreWidgets ?? WIDGETS_BARRE_DEFAUT} changer={(v) => sauver({ barreWidgets: v })} />
           </Ligne>
           <Ligne label="Barre du bas verrouillée" aide="Toute la largeur, toujours visible, comme la barre de Windows : les fenêtres agrandies s’arrêtent au-dessus.">
             <Interrupteur label="Barre verrouillée" valeur={r.barreFixe === true} changer={(v) => sauver({ barreFixe: v })} />
@@ -398,6 +402,37 @@ function ChoixNavigateur({ valeur, changer }: { valeur: string; changer: (v: str
           {n.nom}
         </button>
       ))}
+    </span>
+  )
+}
+
+function WidgetsBarreChoix({ valeur, changer }: { valeur: string[]; changer: (v: string[]) => void }) {
+  const ordre = [...valeur, ...WIDGETS_BARRE.map((w) => w.id).filter((id) => !valeur.includes(id))]
+  return (
+    <span className="flex flex-col gap-1 items-end">
+      {ordre.map((id) => {
+        const w = WIDGETS_BARRE.find((x) => x.id === id)
+        if (!w) return null
+        const actif = valeur.includes(id)
+        const i = valeur.indexOf(id)
+        return (
+          <span key={id} className="flex items-center gap-1">
+            {actif && (
+              <>
+                <button className="border-0 rounded-full w-7 h-7 flex items-center justify-center p-0" style={{ background: 'var(--piste)', opacity: i > 0 ? 1 : 0.35 }} disabled={i === 0} aria-label={`Monter ${w.nom}`} onClick={() => changer(valeur.map((x, k) => (k === i - 1 ? id : k === i ? valeur[i - 1] : x)))}>
+                  <Icone nom="gauche" taille={12} />
+                </button>
+                <button className="border-0 rounded-full w-7 h-7 flex items-center justify-center p-0" style={{ background: 'var(--piste)', opacity: i < valeur.length - 1 ? 1 : 0.35 }} disabled={i === valeur.length - 1} aria-label={`Descendre ${w.nom}`} onClick={() => changer(valeur.map((x, k) => (k === i + 1 ? id : k === i ? valeur[i + 1] : x)))}>
+                  <Icone nom="droite" taille={12} />
+                </button>
+              </>
+            )}
+            <button className="border-0 rounded-full h-8 px-3 text-[12.5px] w-[190px] text-left flex items-center gap-2" style={{ background: actif ? 'var(--bouton)' : 'var(--piste)', color: actif ? 'var(--bouton-texte)' : 'var(--texte)' }} onClick={() => (jouer('tick'), changer(actif ? valeur.filter((x) => x !== id) : [...valeur, id]))}>
+              <Icone nom={actif ? 'coche' : 'plus'} taille={12} couleur="currentColor" epaisseur={2.6} /> {w.nom}
+            </button>
+          </span>
+        )
+      })}
     </span>
   )
 }

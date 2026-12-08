@@ -3,6 +3,7 @@
 
 import { execFile, spawn } from 'child_process'
 import { net, shell } from 'electron'
+import { cpus, freemem, totalmem } from 'os'
 import { gerer } from './ipc'
 import { modules } from './modules'
 import { definirMuet, definirVolume, lireVolume } from './helper'
@@ -40,6 +41,21 @@ modules.push({
     setInterval(lireReseau, 30_000)
     gerer('systeme:etat', async () => ({ reseau, son: (await lireVolume()) ?? { volume: 0, muet: false } }))
     gerer('systeme:volume', (v: number) => definirVolume(v))
+    // Widget « Ressources » de la barre : processeur (moyenne depuis la dernière mesure) et mémoire
+    let avant = cpus().map((c) => c.times)
+    gerer('systeme:ressources', () => {
+      const maintenant = cpus().map((c) => c.times)
+      let occupe = 0
+      let total = 0
+      maintenant.forEach((t, i) => {
+        const a = avant[i] ?? t
+        const tot = t.user + t.nice + t.sys + t.idle + t.irq - (a.user + a.nice + a.sys + a.idle + a.irq)
+        occupe += tot - (t.idle - a.idle)
+        total += tot
+      })
+      avant = maintenant
+      return { cpu: total ? Math.round((occupe / total) * 100) : 0, ram: Math.round((1 - freemem() / totalmem()) * 100) }
+    })
     gerer('systeme:muet', (m: boolean) => definirMuet(m))
     gerer('systeme:reseau-parametres', () => shell.openExternal('ms-settings:network'))
     gerer('systeme:alimentation', (action: 'verrouiller' | 'veille' | 'redemarrer' | 'eteindre' | 'deconnexion') => {
