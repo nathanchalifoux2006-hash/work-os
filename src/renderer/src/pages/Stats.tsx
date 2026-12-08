@@ -118,7 +118,7 @@ export function Stats() {
 
       <Verre rayon={28} className="p-6 flex flex-col gap-3">
         <div className="flex items-center gap-4 flex-wrap">
-          <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-[22px] font-bold text-white" style={{ background: 'linear-gradient(150deg,#4C82FF,#8B5CF6)' }}>
+          <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-[22px] font-bold text-white" style={{ background: 'linear-gradient(150deg,#5B9BFF,#1D4ED8)' }}>
             {n.niveau}
           </div>
           <div className="flex-1 min-w-[220px]">
@@ -134,7 +134,7 @@ export function Stats() {
           </span>
         </div>
         <div className="h-3 rounded-full overflow-hidden" style={{ background: 'var(--piste)' }}>
-          <motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg,#4C82FF,#8B5CF6)' }} initial={{ width: 0 }} animate={{ width: `${pctNiveau * 100}%` }} transition={{ duration: 1, ease: [0.3, 1.2, 0.45, 1] }} />
+          <motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg,#5B9BFF,#1D4ED8)' }} initial={{ width: 0 }} animate={{ width: `${pctNiveau * 100}%` }} transition={{ duration: 1, ease: [0.3, 1.2, 0.45, 1] }} />
         </div>
       </Verre>
 

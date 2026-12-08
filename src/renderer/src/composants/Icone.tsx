@@ -78,27 +78,32 @@ export function Icone({ nom, taille = 20, couleur = 'currentColor', epaisseur = 
   )
 }
 
-/** Logo WorkOS : une goutte de verre liquide sur un dégradé indigo → violet → rose. */
+/** Logo WorkOS « Deux vitres » : deux fenêtres de verre inclinées qui dessinent un W, sur un dégradé bleu. */
 export function LogoWorkOS({ taille = 34 }: { taille?: number }) {
   const id = 'lg' + taille
+  const petit = taille < 28
   return (
-    <svg width={taille} height={taille} viewBox="0 0 48 48" aria-hidden="true" className="flex-none" style={{ filter: 'drop-shadow(0 4px 10px rgba(124,58,237,.35))' }}>
+    <svg width={taille} height={taille} viewBox="0 0 168 168" aria-hidden="true" className="flex-none" style={{ filter: 'drop-shadow(0 4px 10px rgba(47,107,255,.35))' }}>
       <defs>
         <linearGradient id={id + 'f'} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#4F7CFF" />
-          <stop offset="0.55" stopColor="#8B5CF6" />
-          <stop offset="1" stopColor="#EC4899" />
+          <stop offset="0" stopColor="#5B9BFF" />
+          <stop offset="0.55" stopColor="#2F6BFF" />
+          <stop offset="1" stopColor="#1D4ED8" />
         </linearGradient>
-        <linearGradient id={id + 'g'} x1="0.2" y1="0" x2="0.8" y2="1">
-          <stop offset="0" stopColor="#FFFFFF" stopOpacity="1" />
-          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0.72" />
+        <linearGradient id={id + 'a'} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFFFFF" stopOpacity=".6" />
+          <stop offset="1" stopColor="#FFFFFF" stopOpacity=".22" />
+        </linearGradient>
+        <linearGradient id={id + 'b'} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFFFFF" stopOpacity=".95" />
+          <stop offset="1" stopColor="#FFFFFF" stopOpacity=".6" />
         </linearGradient>
       </defs>
-      <rect x="1" y="1" width="46" height="46" rx="14" fill={`url(#${id}f)`} />
-      <rect x="1" y="1" width="46" height="46" rx="14" fill="none" stroke="#fff" strokeOpacity=".35" />
-      <path d="M24 9.5c5.2 7 10.5 12.6 10.5 18.9a10.5 10.5 0 0 1-21 0C13.5 22.1 18.8 16.5 24 9.5z" fill={`url(#${id}g)`} />
-      <path d="M19.2 27.6a5.2 5.2 0 0 0 4.4 5.6" fill="none" stroke="#8B5CF6" strokeOpacity=".55" strokeWidth="2.2" strokeLinecap="round" />
-      <circle cx="33.5" cy="12.5" r="2.3" fill="#fff" fillOpacity=".85" />
+      <rect x="4" y="4" width="160" height="160" rx="44" fill={`url(#${id}f)`} />
+      <rect x="4" y="4" width="160" height="160" rx="44" fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="3" />
+      <rect x="34" y="40" width="58" height="88" rx="16" fill={`url(#${id}a)`} stroke="#fff" strokeOpacity=".7" strokeWidth="2.5" transform="rotate(-12 63 84)" />
+      <rect x="76" y="40" width="58" height="88" rx="16" fill={`url(#${id}b)`} stroke="#fff" strokeWidth="2.5" transform="rotate(12 105 84)" />
+      {!petit && <path d="M44 66 L60 110 L84 74 L108 110 L124 66" fill="none" stroke="#1E3A8A" strokeOpacity=".85" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />}
     </svg>
   )
 }

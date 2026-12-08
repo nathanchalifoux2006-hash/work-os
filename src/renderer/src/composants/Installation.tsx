@@ -70,7 +70,7 @@ function Contenu({ id }: { id: string }) {
               className="h-full rounded-full"
               style={{
                 width: etat.fini ? '100%' : `${etat.pourcent ?? 8}%`,
-                background: etat.fini && !etat.ok ? '#E8364F' : 'linear-gradient(90deg,#4C82FF,#8B5CF6)',
+                background: etat.fini && !etat.ok ? '#E8364F' : 'linear-gradient(90deg,#5B9BFF,#1D4ED8)',
                 transition: 'width .5s'
               }}
             />

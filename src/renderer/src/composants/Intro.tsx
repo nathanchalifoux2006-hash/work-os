@@ -41,15 +41,15 @@ export function Intro({ fin }: { fin: () => void }) {
           animation: tracer 1.35s cubic-bezier(.6,.05,.3,1) .15s forwards, remplir .7s ease 1.3s forwards, briller 1.2s ease 1.7s forwards; }
         @keyframes tracer { to { stroke-dashoffset: 0 } }
         @keyframes remplir { to { fill-opacity: 1 } }
-        @keyframes briller { 0% { filter: drop-shadow(0 0 0 rgba(76,130,255,0)) } 50% { filter: drop-shadow(0 0 18px rgba(76,130,255,.65)) } 100% { filter: drop-shadow(0 0 8px rgba(139,92,246,.35)) } }
+        @keyframes briller { 0% { filter: drop-shadow(0 0 0 rgba(76,130,255,0)) } 50% { filter: drop-shadow(0 0 18px rgba(76,130,255,.65)) } 100% { filter: drop-shadow(0 0 8px rgba(47,107,255,.35)) } }
         .sous { opacity: 0; animation: monter .6s ease 1.8s forwards }
       `}</style>
       <div className="flex flex-col items-center gap-3">
         <svg width="560" height="150" viewBox="0 0 560 150" aria-label="WorkOS">
           <defs>
             <linearGradient id="degrade" x1="0" x2="1" y1="0" y2="1">
-              <stop offset="0" stopColor="#4C82FF" />
-              <stop offset="1" stopColor="#8B5CF6" />
+              <stop offset="0" stopColor="#5B9BFF" />
+              <stop offset="1" stopColor="#1D4ED8" />
             </linearGradient>
           </defs>
           <text

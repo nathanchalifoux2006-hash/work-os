@@ -25,8 +25,8 @@ export function Fermeture({ fin }: { fin: () => void }) {
         <svg width="560" height="150" viewBox="0 0 560 150" aria-label="WorkOS">
           <defs>
             <linearGradient id="degradeF" x1="0" x2="1" y1="0" y2="1">
-              <stop offset="0" stopColor="#4C82FF" />
-              <stop offset="1" stopColor="#8B5CF6" />
+              <stop offset="0" stopColor="#5B9BFF" />
+              <stop offset="1" stopColor="#1D4ED8" />
             </linearGradient>
           </defs>
           <text className="detrace" x="50%" y="108" textAnchor="middle" fontFamily="Inter, system-ui, sans-serif" fontWeight="700" fontSize="118" letterSpacing="-5" fill="url(#degradeF)" stroke="url(#degradeF)" strokeWidth="2.2">

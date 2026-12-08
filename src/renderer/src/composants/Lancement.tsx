@@ -58,7 +58,7 @@ export function EcranLancement() {
             </motion.div>
             <div className="text-[24px] font-bold tracking-tight">Ouverture de {l.nom}…</div>
             <div className="w-56 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--piste)' }}>
-              <motion.div className="h-full w-1/3 rounded-full" style={{ background: 'linear-gradient(90deg,#4C82FF,#8B5CF6)' }} animate={{ x: ['-100%', '300%'] }} transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }} />
+              <motion.div className="h-full w-1/3 rounded-full" style={{ background: 'linear-gradient(90deg,#5B9BFF,#1D4ED8)' }} animate={{ x: ['-100%', '300%'] }} transition={{ duration: 1.2, repeat: Infinity, ease: 'easeInOut' }} />
             </div>
             <div className="text-[14px]" style={{ color: 'var(--texte2)' }}>
               {lent ? 'C’est plus long que prévu (gros logiciel, première ouverture…).' : 'Il passera devant WorkOS dès qu’il sera prêt.'}
