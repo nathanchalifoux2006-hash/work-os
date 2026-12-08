@@ -136,7 +136,7 @@ export function Categories() {
               className="souleve flex flex-col items-start gap-[10px] text-left cursor-pointer"
               style={{
                 padding: '14px 12px',
-                background: s ? `linear-gradient(165deg, rgba(255,255,255,.95), ${rgba(c.couleur, 0.16)})` : undefined,
+                background: s ? `linear-gradient(165deg, var(--verre-haut), ${rgba(c.couleur, 0.22)})` : undefined,
                 borderColor: s ? rgba(c.couleur, 0.45) : undefined
               }}
               onMouseEnter={() => jouer('tick')}

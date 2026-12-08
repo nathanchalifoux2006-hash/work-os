@@ -8,7 +8,7 @@ Tout reste sur ton PC : aucune donnée n’est envoyée sur Internet.
 
 ## 1. Installer WorkOS
 
-1. Double-clique sur `dist\WorkOS-Installation-1.0.0.exe`.
+1. Double-clique sur `dist\WorkOS-Installation-1.1.0.exe` (une version plus récente s’installe par-dessus l’ancienne, tes données sont gardées).
 2. Windows affiche peut-être « Windows a protégé votre ordinateur » (l’app n’est pas signée par un éditeur payant) : clique **Informations complémentaires → Exécuter quand même**.
 3. Accepte l’installation « pour tous les utilisateurs » (nécessaire pour le compte « Creation » du mode verrouillé). WorkOS s’installe dans `C:\Program Files\WorkOS`.
 4. Lance WorkOS depuis le raccourci du bureau.
@@ -60,6 +60,9 @@ Autres commandes utiles :
 | Roue dentée | Réglages (mot de passe). |
 | Cadenas | Quitter (mot de passe, puis 30 s pour vérifier que tu le veux vraiment). |
 | Bulle en bas à droite | Assistant IA : Claude, ChatGPT, Gemini, bouton Capture, détachable en fenêtre flottante. |
+| Note (en haut) | Musique intégrée : Spotify, Apple Music, YouTube Music, Deezer, SoundCloud, Tidal, Amazon Music. |
+| Bulle de message (en haut) | Messages : Instagram (messages seulement, sans Reels), Snapchat, WhatsApp, Messenger, Discord, Telegram. |
+| Palette (en haut) | 9 thèmes de couleur. |
 | Mini-barre | Apparaît au-dessus de tes logiciels : minuteur, objectif, musique, bouton Accueil. |
 
 Raccourcis clavier :
@@ -70,10 +73,12 @@ Raccourcis clavier :
 | **Ctrl+Maj+A** | ouvrir / fermer l’assistant IA |
 | Flèches, Entrée, Échap | naviguer entre les tuiles, lancer, revenir |
 
-### La barre des tâches de Windows
+### La barre des tâches de Windows et la barre WorkOS
 
-- Sur le compte **Creation** (mode verrouillé) : **pas de barre des tâches ni de menu Démarrer**, jamais, même quand Blender ou Unreal est au premier plan. Pour passer d’un logiciel à l’autre : la rangée « Ouverts en ce moment » de l’accueil, la mini-barre, Ctrl+Maj+Espace ou Alt+Tab.
-- Sur ton compte principal : WorkOS est en plein écran par-dessus la barre, mais elle réapparaît quand un autre logiciel est au premier plan. Ce compte n’est jamais modifié : c’est ta porte de sortie.
+- Pendant que WorkOS tourne, **la barre des tâches de Windows est cachée** (sur tous les comptes) et **remise exactement comme avant** quand tu quittes WorkOS. Réglage : « Cacher la barre des tâches Windows ».
+- Elle est remplacée par la **barre WorkOS** : elle ne montre que les logiciels ouverts en ce moment, reste cachée sous le bord de l’écran et glisse vers le haut quand ta souris touche le bas de l’écran. X au survol pour fermer un logiciel.
+- Quand tu lances un logiciel, il passe devant WorkOS. Pour revenir : bouton W de la barre WorkOS, la mini-barre, ou **Ctrl+Maj+Espace**.
+- Sur le compte **Creation** (mode verrouillé), il n’y a de toute façon ni barre des tâches ni menu Démarrer.
 
 ---
 
@@ -94,7 +99,8 @@ Ouvre le fichier avec le Bloc-notes ou VS Code, modifie, enregistre, puis relanc
 | `ecole.json` | Adresses de ton Omnivox / Léa et de ton Moodle (aussi dans les Réglages). |
 | `ia.json` | Assistants IA du panneau et leur adresse. |
 | `youtube.json` | Règles de « tutos seulement » : catégories, mots-clés, durée des pénalités. |
-| `musique.json` | Services de musique. |
+| `musique.json` | Services de musique (panneau Musique). |
+| `messages.json` | Applis du panneau Messages et pages permises (ce qui bloque les Reels). |
 | `reglages.json` | Valeurs par défaut : Pomodoro, sons, mode nuit, bien-être, score Focus, raccourcis… |
 | `theme.json` | Couleurs de l’interface et des catégories. |
 
@@ -176,7 +182,9 @@ Fais ces 6 tests juste après l’installation du mode verrouillé. Coche-les su
 
 ## 7. Je suis bloqué, que faire ?
 
-Essaie dans l’ordre :
+**La barre des tâches de Windows a disparu ?** Elle revient toute seule quand tu quittes WorkOS. Si WorkOS a planté : relance WorkOS puis quitte-le normalement, ou appuie sur **Ctrl+Maj+Échap** → « Redémarrer la tâche » sur « Explorateur Windows » (et, si besoin, Paramètres → Personnalisation → Barre des tâches → décoche « Masquer automatiquement la barre des tâches »).
+
+Pour le mode verrouillé, essaie dans l’ordre :
 
 1. **Ctrl+Alt+Suppr** → « Changer d’utilisateur » → ton compte principal. Ça marche toujours : aucune app ne peut bloquer Ctrl+Alt+Suppr.
 2. **Mot de passe oublié** : dans WorkOS, cadenas → « Mot de passe oublié ? » → code de secours. Après 5 erreurs, attends le délai affiché (il double à chaque erreur, 30 min maximum).

@@ -111,6 +111,10 @@ const SONS: Record<string, () => void> = {
     bip(880, 1.2, 0.1, 'sine', 1.0)
     bip(1320, 0.9, 0.05, 'sine', 1.0, 0.01)
   },
+  fermeture: () => {
+    ;[784, 659, 523, 392].forEach((f, i) => bip(f, 0.8, 0.06, 'sine', 0.99, i * 0.16))
+    souffle(1.4, 0.04, 1200, 200)
+  },
   demarrage: () => {
     souffle(1.6, 0.05, 200, 1200)
     ;[392, 523, 659, 784].forEach((f, i) => bip(f, 0.9, 0.06, 'sine', 1.0, 0.25 + i * 0.14))

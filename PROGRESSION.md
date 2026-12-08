@@ -4,7 +4,7 @@ Ce fichier explique en français simple où en est la construction de WorkOS, le
 
 ## Récap final (lis-moi d’abord)
 
-**Les 9 phases sont terminées** (+ ta demande d’installer les logiciels manquants d’un clic). Chaque phase a son commit Git : tu peux revenir en arrière à tout moment.
+**Les 9 phases sont terminées** (+ ta demande d’installer les logiciels manquants d’un clic), et la **version 1.1** ajoute toutes tes modifications du 8 décembre (voir plus bas). Chaque phase a son commit Git : tu peux revenir en arrière à tout moment.
 
 ### Ce qui marche
 
@@ -14,7 +14,7 @@ Vérifié : 23 tests automatiques (`npm test`), vérification TypeScript, captur
 
 ### Comment lancer l’app
 
-- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.0.0.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
+- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.1.0.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
 - **Version de développement** : dans ce dossier, `npm run dev` (verrouillage toujours désactivé).
 
 ### Ce que tu dois faire toi-même
@@ -28,7 +28,12 @@ Je n’ai **jamais** activé le mode verrouillé, ni touché à ton compte Windo
 
 ## En attente de ta permission
 
-Rien pour l’instant. Si une action est bloquée (droits administrateur, contrôle de sécurité), elle sera notée ici avec la commande exacte, et le travail continue sur autre chose en attendant.
+- **Signature Widevine (optionnelle)** : la version installée utilise Electron castLabs (Widevine). Si Spotify, Apple Music ou Deezer refusent de lire dans l’app *installée* (message « protected content »), il faut signer l’app une fois avec un compte gratuit castLabs EVS (je ne peux pas créer de compte à ta place) :
+  1. `pip install --upgrade castlabs-evs`
+  2. `python -m castlabs_evs.account signup` (crée ton compte gratuit)
+  3. `python -m castlabs_evs.vmp sign-pkg dist\win-unpacked` puis `npx electron-builder --win --prepackaged dist\win-unpacked`
+
+Si une action est bloquée (droits administrateur, contrôle de sécurité), elle est notée ici avec la commande exacte, et le travail continue sur autre chose en attendant.
 
 ## Plan
 
@@ -218,6 +223,32 @@ Logiciels sans l’explorateur Windows : les fenêtres Ouvrir/Enregistrer font p
 
 Les scripts ont été vérifiés par analyse de syntaxe PowerShell, **sans être exécutés**.
 
+## Version 1.1 — tes modifications du 8 décembre
+
+| Demande | Ce qui a été fait |
+| --- | --- |
+| Barre des tâches Windows toujours visible | WorkOS la **cache** pendant qu’il tourne (et la remet exactement comme avant à la fermeture, même après un plantage). Elle est remplacée par la **barre WorkOS** : seulement les logiciels **ouverts en ce moment**, cachée sous le bord de l’écran, elle ne glisse vers le haut que quand ta souris touche le bas. Pas d’app ouverte = pas de barre. Bouton X au survol pour fermer une app. Réglage : « Cacher la barre des tâches Windows ». |
+| L’app ouverte ne passe pas devant WorkOS | Quand tu lances un logiciel (ou un projet), WorkOS attend sa fenêtre, la met **devant** et se réduit. Retour par la barre WorkOS, la mini-barre ou Ctrl+Maj+Espace. |
+| X dans « Ouverts en ce moment » | Fait (le logiciel peut te demander d’enregistrer). |
+| Verre plus liquide | Vrai effet de **lentille** : chaque panneau déforme ce qui est derrière lui sur ses bords (carte de déplacement SVG, léger arc-en-ciel comme du vrai verre), flou réduit, liseré lumineux. Fines lignes ondulées en fond pour qu’on voie la déformation. |
+| Thèmes de couleur | 9 thèmes (Verre liquide, Aurore, Océan, Forêt, Coucher de soleil, Sakura, Minuit, Néon, Graphite) : bouton palette en haut, sans mot de passe. |
+| Connexion Google refusée | Sur les pages de connexion Google, WorkOS se présente comme Firefox (de façon cohérente) : la page de connexion s’affiche normalement. **À réessayer de ton côté** (je ne peux pas tester avec ton compte). Les fenêtres de connexion gardent la même session. |
+| Musique intégrée comme les IA | Panneau **Musique** (bouton note en haut ou les logos de la carte Musique) : Spotify, Apple Music, YouTube Music, Deezer, SoundCloud, Tidal, Amazon Music dans WorkOS. Electron remplacé par la version **castLabs avec Widevine** : la protection anti-copie fonctionne (testé : « Widevine OK » dans Spotify). La musique continue quand le panneau est fermé. |
+| Apps de communication sans Reels | Panneau **Messages** (bouton bulle en haut) : Instagram (**messages seulement** : accueil, Reels, Explorer bloqués et renvoyés vers les messages, testé), Snapchat (chat web, sans Spotlight), WhatsApp, Messenger, Discord, Telegram. Ces sites ne s’ouvrent que dans ce panneau, jamais dans le navigateur. Liste : `config/messages.json`. |
+| Logos manquants | 132 logos en couleur : collections libres Iconify (skill-icons MIT, logos CC0, vscode-icons MIT) et, pour le reste, l’icône du **site officiel** de chaque logiciel. Grisés si le logiciel n’est pas installé. |
+| Sites de formation dans Tutos | 15 sites : Udemy, The Gnomon Workshop, Domestika, Skillshare, Coursera, Unreal (apprendre), Unity Learn, Blender Studio, FlippedNormals, CG Cookie, School of Motion, ArtStation Learning, CGMA, Wingfox, Khan Academy. Autorisés automatiquement dans le navigateur. |
+| Trophées avec rareté | **52 trophées** : Communs, Rares (bleu), Épiques (violet, reflet), **Légendaires (arc-en-ciel animé qui brille)**. 5 trophées **secrets** : « ??? » tant que tu ne les as pas — leur condition n’est jamais affichée. Barre de progression sur les autres. XP selon la rareté (50 / 120 / 300 / 800). |
+| Défis selon tes projets | Jusqu’à 3 défis par jour : 1 général + 2 tirés de tes projets (cocher 2 tâches d’un projet, avancer une tâche dont l’échéance approche, terminer une section presque finie, 45 min sur un projet, planifier 3 nouvelles tâches). |
+| Animation de fermeture | En quittant : l’écran se givre, les lettres WorkOS se dé-tracent, « À bientôt, Nathan », son descendant, fondu. |
+| Commits GitHub dans Stats | Section **GitHub** (avec le logo) : calendrier de contributions, total sur un an, derniers commits. Entre ton nom d’utilisateur dans la section ; un jeton optionnel (chiffré par Windows) ajoute tes dépôts privés. |
+
+Autres améliorations :
+
+- La version de développement et les tests ont maintenant leur propre profil : ils ne gênent plus jamais ta version installée.
+- Mise à jour de la configuration : les fichiers de `%APPDATA%\WorkOS\config` que tu n’as pas modifiés sont remplacés par la nouvelle version ; ceux que tu as modifiés sont gardés et reçoivent seulement les nouveaux réglages.
+
+Installateur : `dist\WorkOS-Installation-1.1.0.exe` (installe par-dessus la 1.0, tes données sont gardées).
+
 ## Phase 8 — Finitions
 
 - **Installateur** `dist\WorkOS-Installation-1.0.0.exe` (electron-builder, NSIS) : installation pour tous les utilisateurs dans `C:\Program Files\WorkOS` (nécessaire pour le compte Creation), raccourcis bureau et menu Démarrer, en français. Icône générée à partir du logo (`build/icon.png`). Les fichiers de config, sons et scripts sont copiés dans `resources\`, et la config modifiable dans `%APPDATA%\WorkOS\config` au premier lancement.
@@ -228,7 +259,7 @@ Les scripts ont été vérifiés par analyse de syntaxe PowerShell, **sans être
 
 - **Non testé sur le compte Creation** : je ne peux pas me connecter à un autre compte Windows. Les tests des sorties (README, section 6) sont à faire par toi.
 - **Connexion Google** dans les fenêtres intégrées : peut être refusée par Google malgré l’identifiant de navigateur nettoyé (voir phase 4).
-- **Musique web protégée (Widevine)** : Spotify, Apple Music, Deezer, Tidal et Amazon Music web ne lisent pas dans WorkOS ; utilise les apps de bureau (voir phase 3).
+- **Widevine dans l’app installée** : fonctionne en développement ; si un service refuse de lire dans l’app installée, voir « En attente de ta permission » (signature castLabs gratuite).
 - **App non signée** : avertissement SmartScreen au premier lancement de l’installateur (normal sans certificat payant).
 - Le mot de passe de la connexion automatique (option `-ConnexionAuto`) est stocké en clair par Windows : préfère l’outil Autologon de Sysinternals.
 - Les projets récents Photoshop détectés via les fichiers récents de Windows peuvent inclure de simples images .psd : réponds « Non » et ils ne reviendront plus.

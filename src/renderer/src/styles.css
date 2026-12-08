@@ -328,3 +328,97 @@ webview {
   height: 100%;
   border: 0;
 }
+
+/* ---------- Trophées par rareté ---------- */
+.trophee {
+  position: relative;
+  overflow: hidden;
+}
+.trophee-commun {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(210, 214, 224, 0.35));
+}
+.trophee-rare {
+  background: linear-gradient(160deg, rgba(120, 170, 255, 0.28), rgba(47, 107, 255, 0.12));
+  box-shadow: 0 0 0 1px rgba(47, 107, 255, 0.35), 0 8px 24px -10px rgba(47, 107, 255, 0.5);
+}
+.trophee-epique {
+  background: linear-gradient(160deg, rgba(190, 150, 255, 0.32), rgba(139, 92, 246, 0.14));
+  box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.45), 0 10px 30px -10px rgba(139, 92, 246, 0.6);
+}
+.trophee-legendaire {
+  background: linear-gradient(120deg, #ff6b6b33, #ffd93d33, #6bff9533, #4cc9f033, #b06bff33, #ff6b6b33);
+  background-size: 300% 300%;
+  animation: arcenciel 6s linear infinite;
+  box-shadow: 0 0 0 1.5px transparent, 0 12px 36px -10px rgba(255, 120, 200, 0.55);
+}
+.trophee-legendaire::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(from var(--angle, 0deg), #ff5f6d, #ffc371, #f9f871, #6bffb8, #4cc9f0, #9b5cff, #ff5fd2, #ff5f6d);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  animation: tourner 4s linear infinite;
+  pointer-events: none;
+}
+.trophee-legendaire::after,
+.trophee-epique::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 40%;
+  height: 200%;
+  transform: rotate(25deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  animation: eclat 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.trophee-epique::after {
+  animation-duration: 5s;
+  opacity: 0.6;
+}
+.trophee-verrouille {
+  filter: grayscale(0.9);
+  opacity: 0.55;
+}
+.trophee-verrouille::after,
+.trophee-verrouille::before {
+  display: none;
+}
+.medaille-legendaire {
+  background: conic-gradient(from var(--angle, 0deg), #ff5f6d, #ffc371, #f9f871, #6bffb8, #4cc9f0, #9b5cff, #ff5fd2, #ff5f6d) !important;
+  animation: tourner 4s linear infinite;
+  box-shadow: 0 0 18px rgba(255, 140, 220, 0.7);
+}
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes tourner {
+  to {
+    --angle: 360deg;
+  }
+}
+@keyframes arcenciel {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 300% 50%;
+  }
+}
+@keyframes eclat {
+  0%,
+  60% {
+    left: -60%;
+  }
+  100% {
+    left: 130%;
+  }
+}

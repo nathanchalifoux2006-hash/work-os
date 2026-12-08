@@ -101,6 +101,9 @@ export function ouvrirDb(fichier?: string): Database.Database {
       detail TEXT
     );
   `)
+  // Migrations (bases créées par une version précédente)
+  const colonnes = (db.prepare("PRAGMA table_info(taches)").all() as { name: string }[]).map((c) => c.name)
+  if (!colonnes.includes('cree_ts')) db.exec('ALTER TABLE taches ADD COLUMN cree_ts INTEGER')
   return db
 }
 

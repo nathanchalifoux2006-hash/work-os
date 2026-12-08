@@ -245,29 +245,11 @@ export function Stats() {
         </div>
       </Verre>
 
-      <Verre rayon={28} className="p-6 flex flex-col gap-4">
-        <div className="flex justify-between items-center">
-          <h2 className="m-0 text-[17px] font-bold">Badges</h2>
-          <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
-            {s.badges.filter((b) => b.obtenu).length} sur {s.badges.length}
-          </span>
-        </div>
-        <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>
-          {s.badges.map((b) => (
-            <div key={b.id} className="rounded-2xl p-3 flex flex-col items-center gap-2 text-center" style={{ background: b.obtenu ? 'linear-gradient(160deg, rgba(255,200,61,.18), rgba(242,112,31,.10))' : 'var(--piste)', opacity: b.obtenu ? 1 : 0.55 }} title={b.description}>
-              <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: b.obtenu ? 'linear-gradient(150deg,#FFC83D,#F2701F)' : 'rgba(91,100,120,.2)' }}>
-                <Icone nom={b.obtenu ? b.icone : 'cadenas'} taille={22} couleur={b.obtenu ? '#fff' : 'var(--texte2)'} />
-              </div>
-              <span className="text-[13px] font-semibold leading-tight">{b.nom}</span>
-              <span className="text-[11px] leading-tight" style={{ color: 'var(--texte2)' }}>
-                {b.description}
-              </span>
-            </div>
-          ))}
-        </div>
-      </Verre>
+      <Trophees badges={s.badges} />
 
-      <Verre rayon={28} className="p-6 flex flex-col gap-3">
+      <SectionGithub />
+
+            <Verre rayon={28} className="p-6 flex flex-col gap-3">
         <h2 className="m-0 text-[17px] font-bold">Historique des sessions</h2>
         {s.historique.length === 0 && (
           <span className="text-[14px]" style={{ color: 'var(--texte2)' }}>
@@ -333,6 +315,218 @@ function Barres({ titre, donnees, vide }: { titre: string; donnees: { cle: strin
           </div>
         </div>
       ))}
+    </Verre>
+  )
+}
+
+const RARETES = [
+  { id: 'legendaire', nom: 'Légendaires', couleur: '#FF5FD2', medaille: 'medaille-legendaire' },
+  { id: 'epique', nom: 'Épiques', couleur: '#8B5CF6', medaille: '' },
+  { id: 'rare', nom: 'Rares', couleur: '#2F6BFF', medaille: '' },
+  { id: 'commun', nom: 'Communs', couleur: '#8A93A6', medaille: '' }
+] as const
+
+const FOND_MEDAILLE: Record<string, string> = {
+  commun: 'linear-gradient(150deg,#C9CED8,#8A93A6)',
+  rare: 'linear-gradient(150deg,#6FA3FF,#2F6BFF)',
+  epique: 'linear-gradient(150deg,#C49BFF,#7C3AED)',
+  legendaire: ''
+}
+
+function Trophees({ badges }: { badges: TStats['badges'] }) {
+  const obtenus = badges.filter((b) => b.obtenu).length
+  return (
+    <Verre rayon={28} className="p-6 flex flex-col gap-5">
+      <div className="flex justify-between items-center flex-wrap gap-3">
+        <h2 className="m-0 text-[17px] font-bold">Trophées</h2>
+        <div className="flex gap-3 text-[12px] font-semibold">
+          {RARETES.map((r) => {
+            const l = badges.filter((b) => b.rarete === r.id)
+            return (
+              <span key={r.id} className="flex items-center gap-1" style={{ color: r.couleur }}>
+                <span className="w-2.5 h-2.5 rounded-full" style={{ background: r.id === 'legendaire' ? 'conic-gradient(#ff5f6d,#ffc371,#6bffb8,#4cc9f0,#9b5cff,#ff5f6d)' : r.couleur }} />
+                {l.filter((b) => b.obtenu).length}/{l.length}
+              </span>
+            )
+          })}
+          <span style={{ color: 'var(--texte2)' }}>
+            {obtenus} sur {badges.length}
+          </span>
+        </div>
+      </div>
+      {RARETES.map((r) => {
+        const l = badges.filter((b) => b.rarete === r.id).sort((a, b) => Number(!!b.obtenu) - Number(!!a.obtenu) || b.progression - a.progression)
+        if (!l.length) return null
+        return (
+          <div key={r.id} className="flex flex-col gap-2">
+            <span className="text-[13px] font-bold" style={{ color: r.couleur }}>
+              {r.nom}
+            </span>
+            <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))' }}>
+              {l.map((b) => (
+                <div key={b.id} className={`trophee trophee-${b.rarete} ${b.obtenu ? '' : 'trophee-verrouille'} rounded-2xl p-3 flex flex-col items-center gap-2 text-center`} title={b.description}>
+                  <div className={`w-12 h-12 rounded-full flex items-center justify-center ${b.obtenu && b.rarete === 'legendaire' ? 'medaille-legendaire' : ''}`} style={{ background: b.obtenu ? FOND_MEDAILLE[b.rarete] || undefined : 'rgba(91,100,120,.2)' }}>
+                    <Icone nom={b.obtenu ? b.icone : b.secret ? 'cadenas' : b.icone} taille={22} couleur={b.obtenu ? '#fff' : 'var(--texte2)'} />
+                  </div>
+                  <span className="text-[13px] font-semibold leading-tight relative">{b.nom}</span>
+                  <span className="text-[11px] leading-tight relative" style={{ color: 'var(--texte2)' }}>
+                    {b.description}
+                  </span>
+                  {!b.obtenu && !b.secret && b.progression > 0 && (
+                    <span className="w-full h-1.5 rounded-full overflow-hidden relative" style={{ background: 'var(--piste)' }}>
+                      <span className="block h-full rounded-full" style={{ width: `${Math.round(b.progression * 100)}%`, background: r.couleur }} />
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+      })}
+    </Verre>
+  )
+}
+
+function ilYa(date: string) {
+  const m = Math.round((Date.now() - new Date(date).getTime()) / 60000)
+  if (m < 60) return `il y a ${Math.max(1, m)} min`
+  const h = Math.round(m / 60)
+  if (h < 24) return `il y a ${h} h`
+  const j = Math.round(h / 24)
+  return j < 30 ? `il y a ${j} j` : new Date(date).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+function SectionGithub() {
+  const [cfg, setCfg] = useState<{ utilisateur: string; jeton: boolean } | null>(null)
+  const [d, setD] = useState<any>(null)
+  const [erreur, setErreur] = useState('')
+  const [nom, setNom] = useState('')
+  const [jeton, setJeton] = useState('')
+  const [edition, setEdition] = useState(false)
+  const [logo, setLogo] = useState<string | undefined>()
+
+  const charger = (forcer = false) =>
+    api('github:donnees', forcer)
+      .then((x) => (setD(x), setErreur('')))
+      .catch((e: Error) => setErreur(e.message))
+
+  useEffect(() => {
+    api('logo:couleur', 'github').then(setLogo).catch(() => {})
+    api('github:config').then((c) => {
+      setCfg(c)
+      setNom(c?.utilisateur ?? '')
+      if (c?.utilisateur) charger()
+    })
+  }, [])
+
+  async function enregistrer() {
+    try {
+      setErreur('')
+      const x = await api('github:configurer', nom, jeton || undefined)
+      setD(x)
+      setCfg({ utilisateur: nom, jeton: cfg?.jeton || !!jeton })
+      setJeton('')
+      setEdition(false)
+      jouer('succes')
+    } catch (e) {
+      setErreur((e as Error).message)
+    }
+  }
+
+  const jours: { date: string; n: number }[] = d?.jours ?? []
+  const max = Math.max(1, ...jours.map((j) => j.n))
+  const vert = (n: number) => (n === 0 ? 'var(--piste)' : ['#9BE9A8', '#40C463', '#30A14E', '#216E39'][Math.min(3, Math.floor((n / max) * 4))])
+
+  return (
+    <Verre rayon={28} className="p-6 flex flex-col gap-4">
+      <div className="flex items-center gap-3 flex-wrap">
+        <span className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: '#fff' }}>
+          {logo ? <img src={logo} alt="GitHub" className="w-7 h-7" /> : <Icone nom="code" taille={20} />}
+        </span>
+        <div className="flex-1 min-w-0">
+          <h2 className="m-0 text-[17px] font-bold">GitHub</h2>
+          {d && (
+            <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+              @{d.utilisateur} · {d.total} contributions sur un an {d.prive ? '(dépôts privés compris)' : '(publiques)'}
+            </span>
+          )}
+        </div>
+        {d?.avatar && <img src={d.avatar} alt="" className="w-10 h-10 rounded-full" />}
+        {cfg?.utilisateur && !edition && (
+          <>
+            <button className="btn-verre h-9 px-3 text-[12px]" onClick={() => charger(true)}>
+              Actualiser
+            </button>
+            <button className="btn-verre h-9 px-3 text-[12px]" onClick={() => setEdition(true)}>
+              Modifier
+            </button>
+          </>
+        )}
+      </div>
+
+      {(!cfg?.utilisateur || edition) && (
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            enregistrer()
+          }}
+        >
+          <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+            Entre ton nom d’utilisateur GitHub pour voir tes commits ici. Le jeton est optionnel : il sert seulement à inclure tes dépôts privés (GitHub → Settings → Developer settings → Personal access tokens, droit « read:user » et « repo »). Il est chiffré sur ton PC.
+          </span>
+          <div className="flex gap-2 flex-wrap">
+            <input className="champ flex-1 min-w-[180px] py-2 text-[13px]" value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Nom d’utilisateur GitHub" aria-label="Nom d’utilisateur GitHub" />
+            <input className="champ flex-1 min-w-[180px] py-2 text-[13px]" type="password" value={jeton} onChange={(e) => setJeton(e.target.value)} placeholder={cfg?.jeton ? 'Jeton enregistré (laisser vide)' : 'Jeton (optionnel)'} aria-label="Jeton GitHub" />
+            <button className="btn-noir souleve h-10 px-4 text-[13px]">Enregistrer</button>
+            {cfg?.jeton && (
+              <button type="button" className="btn-verre h-10 px-3 text-[12px]" onClick={() => api('github:configurer', nom, null).then((x) => (setD(x), setCfg({ utilisateur: nom, jeton: false })))}>
+                Oublier le jeton
+              </button>
+            )}
+          </div>
+        </form>
+      )}
+
+      {erreur && <span className="text-[13px]" style={{ color: '#C2334D' }}>{erreur}</span>}
+
+      {jours.length > 0 && (
+        <div className="overflow-x-auto">
+          <div className="grid gap-[3px]" style={{ gridTemplateRows: 'repeat(7, 12px)', gridAutoFlow: 'column', gridAutoColumns: '12px' }}>
+            {Array.from({ length: new Date(jours[0].date + 'T12:00').getDay() }, (_, i) => (
+              <span key={'v' + i} />
+            ))}
+            {jours.map((j) => (
+              <span key={j.date} title={`${j.date} · ${j.n} contribution${j.n > 1 ? 's' : ''}`} className="rounded-[3px]" style={{ background: vert(j.n) }} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {d?.commits?.length > 0 && (
+        <div className="flex flex-col">
+          <span className="text-[13px] font-semibold mb-1" style={{ color: 'var(--texte2)' }}>
+            Derniers commits
+          </span>
+          {d.commits.map((c: any) => (
+            <div key={c.url} className="flex items-center gap-3 py-2 text-[13px]" style={{ borderBottom: '1px solid var(--piste)' }}>
+              <Icone nom="coche" taille={14} couleur="#30A14E" />
+              <span className="flex-1 min-w-0 truncate font-medium">{c.message}</span>
+              <span className="truncate max-w-[220px]" style={{ color: 'var(--texte2)' }}>
+                {c.depot}
+              </span>
+              <span className="w-[90px] text-right flex-none" style={{ color: 'var(--texte2)' }}>
+                {ilYa(c.date)}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+      {d && d.commits?.length === 0 && (
+        <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+          Aucun commit public trouvé. Ajoute un jeton pour voir les commits de tes dépôts privés.
+        </span>
+      )}
     </Verre>
   )
 }

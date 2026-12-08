@@ -1,0 +1,10 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 500, "js": "(async () => { const r = await window.workos.appeler('reglages:modifier', { antiImpulsionSecondes: 5 }, 'libre'); location.reload(); return r.antiImpulsionSecondes })()" },
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 500, "js": "document.querySelector('[aria-label=\"Quitter WorkOS (mot de passe requis)\"]').click(); 'ok'" },
+  { "attente": 6500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Quitter WorkOS'))?.click(); 'ok'" },
+  { "attente": 900, "nom": "c1-fermeture" }
+]

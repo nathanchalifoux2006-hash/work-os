@@ -138,6 +138,9 @@ export function Reglages() {
           <Ligne label="Demander l’objectif au démarrage">
             <Interrupteur label="Objectif au démarrage" valeur={r.demarrage?.objectif !== false} changer={(v) => sauver({ demarrage: { objectif: v } })} />
           </Ligne>
+          <Ligne label="Cacher la barre des tâches Windows" aide="Remplacée par la barre WorkOS (bas de l’écran). Remise à la fermeture.">
+            <Interrupteur label="Cacher la barre des tâches" valeur={r.cacherBarreWindows !== false} changer={(v) => sauver({ cacherBarreWindows: v })} />
+          </Ligne>
           <Ligne label="Mini-barre flottante" aide="Au-dessus de tes logiciels">
             <Interrupteur label="Mini-barre" valeur={r.miniBarre?.active !== false} changer={(v) => sauver({ miniBarre: { active: v } })} />
           </Ligne>

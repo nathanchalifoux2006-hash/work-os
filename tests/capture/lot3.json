@@ -1,0 +1,21 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 500, "js": "(async () => { const a = window.workos.appeler; const id = await a('projets:creer', { nom: 'Cinématique scène 3', couleur: '#2F6BFF', logiciel: 'unreal' }); const p = (await a('projets:liste')).find(x => x.id === id); for (const t of ['Lumière principale', 'Volumetric fog', 'Réflexions']) await a('taches:creer', p.sections[1].id, t, '2026-12-10'); await a('taches:creer', p.sections[0].id, 'Bloquer le décor', null); await a('github:configurer', 'torvalds'); return (await a('stats:defis')).map(d => d.texte) })()" },
+  { "attente": 300, "js": "location.reload(); 'ok'" },
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 1500, "js": "document.getElementById('defilement').scrollTo(0, 650); 'ok'" },
+  { "attente": 800, "nom": "b1-defis" },
+  { "attente": 200, "js": "[...document.querySelectorAll('nav button')].find(b => b.textContent === 'Stats').click(); 'ok'" },
+  { "attente": 4000, "js": "(() => { const h = [...document.querySelectorAll('h2')].find(x => x.textContent === 'Trophées'); h.scrollIntoView(); return 'ok' })()" },
+  { "attente": 800, "nom": "b2-trophees" },
+  { "attente": 200, "js": "(() => { const h = [...document.querySelectorAll('h2')].find(x => x.textContent === 'GitHub'); h.scrollIntoView(); return 'ok' })()" },
+  { "attente": 800, "nom": "b3-github" },
+  { "attente": 200, "js": "(async () => { await window.workos.appeler('reglages:modifier', { palette: 'neon' }); location.reload(); return 'ok' })()" },
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 1500, "nom": "b4-neon" },
+  { "attente": 200, "js": "document.querySelector('[aria-label=\"Thème de couleur\"]').click(); 'ok'" },
+  { "attente": 700, "nom": "b5-themes" }
+]

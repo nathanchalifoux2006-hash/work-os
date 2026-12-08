@@ -142,12 +142,17 @@ export interface ProjetRecent {
   modifie: number
 }
 
+export type Rarete = 'commun' | 'rare' | 'epique' | 'legendaire'
+
 export interface Badge {
   id: string
   nom: string
   description: string
   icone: string
   obtenu: number | null
+  rarete: Rarete
+  secret: boolean
+  progression: number
 }
 
 export interface Niveau {
@@ -165,6 +170,7 @@ export interface Defi {
   progression: number
   objectif: number
   reussi: boolean
+  projet?: boolean
 }
 
 export interface ResumeJour {
@@ -199,6 +205,7 @@ export interface Stats {
     duree: number
   }[]
   defi: Defi
+  defis: Defi[]
 }
 
 export interface RecapSession {

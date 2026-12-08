@@ -1,7 +1,7 @@
 {
   "name": "workos",
   "productName": "WorkOS",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "WorkOS : environnement de focus créatif pour Windows",
   "author": "Nathan",
   "private": true,
@@ -121,6 +121,10 @@
         "fr_FR"
       ],
       "language": "1036"
+    },
+    "electronVersion": "45.5.0+wvcus",
+    "electronDownload": {
+      "mirror": "https://github.com/castlabs/electron-releases/releases/download/"
     }
   }
 }

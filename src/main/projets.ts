@@ -149,7 +149,7 @@ export function enregistrerIpcProjets() {
 
   gerer('taches:creer', (sectionId: number, texte: string, echeance?: string | null) => {
     const o = (bd().prepare('SELECT COALESCE(MAX(ordre), -1) + 1 o FROM taches WHERE section_id = ?').get(sectionId) as { o: number }).o
-    return Number(bd().prepare('INSERT INTO taches (section_id, texte, ordre, echeance) VALUES (?, ?, ?, ?)').run(sectionId, texte, o, echeance ?? null).lastInsertRowid)
+    return Number(bd().prepare('INSERT INTO taches (section_id, texte, ordre, echeance, cree_ts) VALUES (?, ?, ?, ?, ?)').run(sectionId, texte, o, echeance ?? null, Date.now()).lastInsertRowid)
   })
   gerer('taches:modifier', (id: number, d: { texte?: string; echeance?: string | null }) => {
     if (d.texte !== undefined) bd().prepare('UPDATE taches SET texte = ? WHERE id = ?').run(d.texte, id)

@@ -59,7 +59,8 @@ export function ajouterXp(montant: number, raison: string) {
   }
 }
 
-// ---------------- Défi du jour ----------------
+// ---------------- Défis du jour ----------------
+// 1 défi général + jusqu'à 2 défis tirés de TES projets (tâches à cocher, section à finir, échéance proche…).
 interface ModeleDefi {
   id: string
   texte: (o: number) => string
@@ -71,11 +72,22 @@ interface ModeleDefi {
 const DEFIS: ModeleDefi[] = [
   { id: 'pomodoros-calmes', texte: (o) => `${o} pomodoros sans distraction`, xp: 150, objectif: (m) => (m > 7200 ? 4 : 3), mesure: (j) => pomodorosJour(j, true) },
   { id: 'creation', texte: (o) => `${Math.round(o / 360) / 10} h de création`, xp: 120, objectif: (m) => Math.min(4 * 3600, Math.max(1800, Math.round((m * 1.15) / 900) * 900 || 3600)), mesure: (j) => secondes(j, 'creation') },
-  { id: 'taches', texte: (o) => `Cocher ${o} tâches de tes projets`, xp: 100, objectif: () => 3, mesure: (j) => q1<{ n: number }>("SELECT COUNT(*) n FROM taches WHERE fait = 1 AND fait_ts >= ?", debutJour(j)).n },
+  { id: 'taches', texte: (o) => `Cocher ${o} tâches de tes projets`, xp: 100, objectif: () => 3, mesure: (j) => q1<{ n: number }>('SELECT COUNT(*) n FROM taches WHERE fait = 1 AND fait_ts >= ?', debutJour(j)).n },
   { id: 'pomodoros', texte: (o) => `Terminer ${o} pomodoros`, xp: 130, objectif: (m) => (m > 3 * 3600 ? 5 : 4), mesure: (j) => pomodorosJour(j) },
-  { id: 'projet', texte: (o) => `${Math.round(o / 60)} min sur un projet`, xp: 90, objectif: () => 45 * 60, mesure: (j) => secondes(j, 'projet') },
   { id: 'focus', texte: () => `Score Focus de 75 % avec au moins 1 h de création`, xp: 150, objectif: () => 100, mesure: (j) => Math.round(Math.min(1, score(j) / 75) * Math.min(1, secondes(j, 'creation') / 3600) * 100) }
 ]
+
+interface DefiChoisi {
+  id: string
+  texte: string
+  xp: number
+  objectif: number
+  type: string
+  projetId?: number
+  sectionId?: number
+  tacheId?: number
+  depart?: number
+}
 
 function debutJour(j: string) {
   const [a, m, d] = j.split('-').map(Number)
@@ -92,66 +104,212 @@ function moyenneCreation7j() {
   return total / 7
 }
 
-export function defiDuJour(jour = jourLocal()): Defi {
-  let choix = kvLire<{ jour: string; id: string; objectif: number } | null>('defi', null)
-  if (!choix || choix.jour !== jour) {
-    const n = Number(jour.replace(/-/g, ''))
-    const modele = DEFIS[(n * 7 + 3) % DEFIS.length]
-    choix = { jour, id: modele.id, objectif: modele.objectif(moyenneCreation7j()) }
-    kvEcrire('defi', choix)
+/** Défis adaptés aux projets en cours (projets récemment lancés ou choisis en premier). */
+function defisProjets(jour: string, graine: number): DefiChoisi[] {
+  const projets = q<{ id: number; nom: string }>(
+    "SELECT p.id, p.nom FROM projets p LEFT JOIN (SELECT CAST(json_extract(detail, '$.id') AS INTEGER) pid, MAX(ts) ts FROM evenements WHERE type = 'projet-lance' GROUP BY pid) l ON l.pid = p.id WHERE p.archive = 0 ORDER BY COALESCE(l.ts, p.cree) DESC LIMIT 4"
+  )
+  const options: DefiChoisi[] = []
+  for (const p of projets) {
+    const restantes = q<{ id: number; texte: string; echeance: string | null; section: number; snom: string }>(
+      'SELECT t.id, t.texte, t.echeance, s.id section, s.nom snom FROM taches t JOIN sections s ON s.id = t.section_id WHERE s.projet_id = ? AND t.fait = 0 ORDER BY t.echeance IS NULL, t.echeance, t.ordre',
+      p.id
+    )
+    if (restantes.length >= 2) options.push({ id: `projet-taches-${p.id}`, type: 'projet-taches', projetId: p.id, objectif: 2, xp: 120, texte: `Cocher 2 tâches de « ${p.nom} »` })
+    const proche = restantes.find((t) => t.echeance && new Date(t.echeance + 'T23:59').getTime() - Date.now() < 7 * 86400_000)
+    if (proche) options.push({ id: `tache-${proche.id}`, type: 'tache', tacheId: proche.id, objectif: 1, xp: 150, texte: `Avancer « ${proche.texte} » (pour le ${new Date(proche.echeance + 'T12:00').toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' })})` })
+    const parSection = new Map<number, { nom: string; n: number }>()
+    for (const t of restantes) parSection.set(t.section, { nom: t.snom, n: (parSection.get(t.section)?.n ?? 0) + 1 })
+    for (const [sid, sec] of parSection)
+      if (sec.n >= 1 && sec.n <= 3) {
+        const total = q1<{ n: number }>('SELECT COUNT(*) n FROM taches WHERE section_id = ?', sid).n
+        if (total >= 2) options.push({ id: `section-${sid}`, type: 'section', sectionId: sid, objectif: total, xp: 200, texte: `Terminer la section « ${sec.nom} » de « ${p.nom} »` })
+      }
+    options.push({ id: `projet-temps-${p.id}`, type: 'projet-temps', projetId: p.id, objectif: 45 * 60, xp: 100, texte: `Passer 45 min sur « ${p.nom} »` })
+    if (restantes.length < 3) options.push({ id: `projet-planifier-${p.id}`, type: 'projet-planifier', projetId: p.id, objectif: 3, xp: 60, texte: `Ajouter 3 nouvelles tâches à « ${p.nom} » pour préparer la suite` })
   }
-  const m = DEFIS.find((d) => d.id === choix!.id) ?? DEFIS[0]
-  const progression = m.mesure(jour)
-  const reussi = kvLire<string[]>('defisReussis', []).includes(jour)
-  return { id: m.id, texte: m.texte(choix.objectif), xp: m.xp, progression: Math.min(progression, choix.objectif), objectif: choix.objectif, reussi }
+  // tirage stable dans la journée, sans deux défis du même type
+  const choisis: DefiChoisi[] = []
+  const melange = options.map((o, i) => ({ o, k: ((graine * 9301 + i * 49297) % 233280) / 233280 })).sort((a, b) => a.k - b.k)
+  for (const { o } of melange) if (choisis.length < 2 && !choisis.some((c) => c.type === o.type || c.projetId === o.projetId && o.projetId !== undefined)) choisis.push(o)
+  return choisis
+}
+
+function mesurer(d: DefiChoisi, jour: string): number {
+  const debut = debutJour(jour)
+  switch (d.type) {
+    case 'general':
+      return DEFIS.find((x) => x.id === d.id)?.mesure(jour) ?? 0
+    case 'projet-taches':
+      return q1<{ n: number }>('SELECT COUNT(*) n FROM taches t JOIN sections s ON s.id = t.section_id WHERE s.projet_id = ? AND t.fait = 1 AND t.fait_ts >= ?', d.projetId, debut).n
+    case 'tache':
+      return q1<{ f: number }>('SELECT fait f FROM taches WHERE id = ?', d.tacheId)?.f ?? 0
+    case 'section':
+      return q1<{ n: number }>('SELECT COUNT(*) n FROM taches WHERE section_id = ? AND fait = 1', d.sectionId).n
+    case 'projet-temps':
+      return secondes(jour, 'projet', String(d.projetId))
+    case 'projet-planifier':
+      return q1<{ n: number }>('SELECT COUNT(*) n FROM taches t JOIN sections s ON s.id = t.section_id WHERE s.projet_id = ? AND t.cree_ts >= ?', d.projetId, debut).n
+  }
+  return 0
+}
+
+function defisChoisis(jour: string): DefiChoisi[] {
+  let c = kvLire<{ jour: string; liste: DefiChoisi[] } | null>('defis', null)
+  if (!c || c.jour !== jour) {
+    const n = Number(jour.replace(/-/g, ''))
+    const m = DEFIS[(n * 7 + 3) % DEFIS.length]
+    const general: DefiChoisi = { id: m.id, type: 'general', objectif: m.objectif(moyenneCreation7j()), xp: m.xp, texte: '' }
+    general.texte = m.texte(general.objectif)
+    c = { jour, liste: [general, ...defisProjets(jour, n)] }
+    kvEcrire('defis', c)
+  } else if (c.liste.length === 1) {
+    // pas encore de défi de projet aujourd'hui (aucun projet au démarrage) : on en ajoute si possible
+    const ajout = defisProjets(jour, Number(jour.replace(/-/g, '')))
+    if (ajout.length) {
+      c = { jour, liste: [...c.liste, ...ajout] }
+      kvEcrire('defis', c)
+    }
+  }
+  return c.liste
+}
+
+export function defisDuJour(jour = jourLocal()): Defi[] {
+  const reussis = new Set(kvLire<string[]>('defisReussisIds', []))
+  return defisChoisis(jour).map((d) => {
+    const p = mesurer(d, jour)
+    return { id: d.id, texte: d.texte, xp: d.xp, progression: Math.min(p, d.objectif), objectif: d.objectif, reussi: reussis.has(`${jour}:${d.id}`), projet: d.type !== 'general' }
+  })
+}
+
+export function defiDuJour(jour = jourLocal()): Defi {
+  return defisDuJour(jour)[0]
+}
+
+function nbDefisReussis() {
+  return kvLire<string[]>('defisReussisIds', []).length + kvLire<string[]>('defisReussis', []).length
 }
 
 function verifierDefi() {
-  const d = defiDuJour()
-  if (d.reussi || d.progression < d.objectif) return
   const jour = jourLocal()
-  kvEcrire('defisReussis', [...kvLire<string[]>('defisReussis', []), jour])
-  ajouterXp(d.xp, 'Défi du jour : ' + d.texte)
-  evenement(jour, 'defi-reussi', d)
-  diffuser('defi-reussi', { ...d, reussi: true })
+  const ids = kvLire<string[]>('defisReussisIds', [])
+  for (const d of defisDuJour(jour)) {
+    if (d.reussi || d.progression < d.objectif) continue
+    ids.push(`${jour}:${d.id}`)
+    kvEcrire('defisReussisIds', ids)
+    ajouterXp(d.xp, 'Défi du jour : ' + d.texte)
+    evenement(jour, 'defi-reussi', d)
+    diffuser('defi-reussi', { ...d, reussi: true })
+  }
 }
 
-// ---------------- Badges ----------------
-interface ModeleBadge {
+// ---------------- Trophées ----------------
+// Rareté : commun, rare, épique, légendaire. Les trophées « secrets » ne disent pas comment les obtenir.
+type Rarete = 'commun' | 'rare' | 'epique' | 'legendaire'
+interface ModeleTrophee {
   id: string
   nom: string
   description: string
   icone: string
-  test: () => boolean
+  rarete: Rarete
+  secret?: boolean
+  /** progression de 0 à 1 (1 = obtenu) */
+  test: () => number
 }
 
+const XP_RARETE: Record<Rarete, number> = { commun: 50, rare: 120, epique: 300, legendaire: 800 }
+const r = (v: number, but: number) => Math.min(1, v / but)
 const appSecondes = (id: string) => q1<{ s: number }>("SELECT COALESCE(SUM(secondes),0) s FROM suivi WHERE type = 'app' AND cle = ?", id).s
 const creationTotale = () => q1<{ s: number }>("SELECT COALESCE(SUM(secondes),0) s FROM suivi WHERE type = 'creation'").s
+const pomosTotal = () => q1<{ n: number }>('SELECT COUNT(*) n FROM pomodoros').n
+const pomosMaxJour = () => q1<{ m: number }>('SELECT COALESCE(MAX(n),0) m FROM (SELECT COUNT(*) n FROM pomodoros GROUP BY jour)').m
+const tachesFaites = () => q1<{ n: number }>('SELECT COUNT(*) n FROM taches WHERE fait = 1').n
+const objectifsAtteints = () => q1<{ n: number }>("SELECT COUNT(*) n FROM sessions WHERE resultat = 'oui'").n
+const tutosSec = () => q1<{ s: number }>('SELECT COALESCE(SUM(secondes),0) s FROM tutos').s
+const creationMaxJour = () => q1<{ m: number }>("SELECT COALESCE(MAX(s),0) m FROM (SELECT SUM(secondes) s FROM suivi WHERE type = 'creation' GROUP BY jour)").m
+const appsDistinctesJour = () => q1<{ m: number }>("SELECT COALESCE(MAX(n),0) m FROM (SELECT COUNT(DISTINCT cle) n FROM suivi WHERE type = 'app' AND secondes >= 300 GROUP BY jour)").m
+const appsDistinctes = () => q1<{ n: number }>("SELECT COUNT(*) n FROM (SELECT cle FROM suivi WHERE type = 'app' GROUP BY cle HAVING SUM(secondes) >= 300)").n
+const categoriesDistinctes = () => q1<{ n: number }>("SELECT COUNT(*) n FROM (SELECT cle FROM suivi WHERE type = 'categorie' GROUP BY cle HAVING SUM(secondes) >= 1800)").n
+const niveauActuel = () => niveauDepuisXp(totalXp()).niveau
+const nbTrophees = () => q1<{ n: number }>('SELECT COUNT(*) n FROM badges').n
 
-const BADGES: ModeleBadge[] = [
-  { id: 'premiere-session', nom: 'Premier pas', description: 'Commencer ta première session', icone: 'cible', test: () => q1('SELECT COUNT(*) n FROM sessions').n > 0 },
-  { id: 'premier-pomodoro', nom: 'Tomate', description: 'Terminer ton premier pomodoro', icone: 'horloge', test: () => q1('SELECT COUNT(*) n FROM pomodoros').n >= 1 },
-  { id: 'heure-unreal', nom: 'Architecte irréel', description: 'Ta première heure sur Unreal Engine', icone: 'manette', test: () => appSecondes('unreal') >= 3600 },
-  { id: 'heure-uefn', nom: 'Bâtisseur d’îles', description: 'Ta première heure sur UEFN', icone: 'manette', test: () => appSecondes('uefn') >= 3600 },
-  { id: 'heure-blender', nom: 'Sculpteur', description: 'Ta première heure sur Blender', icone: 'cube', test: () => appSecondes('blender') >= 3600 },
-  { id: 'pomodoros-10-jour', nom: 'Marathon', description: '10 pomodoros dans une journée', icone: 'eclair', test: () => (q1('SELECT MAX(n) m FROM (SELECT COUNT(*) n FROM pomodoros GROUP BY jour)')?.m ?? 0) >= 10 },
-  { id: 'pomodoros-100', nom: 'Potager', description: '100 pomodoros au total', icone: 'horloge', test: () => q1('SELECT COUNT(*) n FROM pomodoros').n >= 100 },
-  { id: 'serie-3', nom: 'Lancé', description: 'Série de 3 jours', icone: 'flamme', test: () => serieCache.record >= 3 },
-  { id: 'serie-7', nom: 'Semaine en feu', description: 'Série de 7 jours', icone: 'flamme', test: () => serieCache.record >= 7 },
-  { id: 'serie-30', nom: 'Inarrêtable', description: 'Série de 30 jours', icone: 'flamme', test: () => serieCache.record >= 30 },
-  { id: 'heures-10', nom: 'Apprenti assidu', description: '10 h de création', icone: 'trophee', test: () => creationTotale() >= 10 * 3600 },
-  { id: 'heures-100', nom: 'Centurion', description: '100 h de création', icone: 'trophee', test: () => creationTotale() >= 100 * 3600 },
-  { id: 'heures-500', nom: 'Légende de l’atelier', description: '500 h de création', icone: 'trophee', test: () => creationTotale() >= 500 * 3600 },
-  { id: 'premier-projet', nom: 'Chef de projet', description: 'Créer ton premier projet', icone: 'dossier', test: () => q1('SELECT COUNT(*) n FROM projets').n >= 1 },
-  { id: 'projet-termine', nom: 'Mission accomplie', description: 'Finir un projet à 100 %', icone: 'coche', test: () => kvLire<number[]>('projetsTermines', []).length >= 1 },
-  { id: 'taches-50', nom: 'Coche-tout', description: 'Cocher 50 tâches', icone: 'coche', test: () => q1('SELECT COUNT(*) n FROM taches WHERE fait = 1').n >= 50 },
-  { id: 'leve-tot', nom: 'Lève-tôt', description: '30 min de création avant 8 h', icone: 'soleil', test: () => (q1("SELECT MAX(secondes) m FROM suivi WHERE type = 'moment' AND cle = 'matin'")?.m ?? 0) >= 1800 },
-  { id: 'objectif-atteint', nom: 'Dans le mille', description: 'Atteindre l’objectif d’une session', icone: 'cible', test: () => q1("SELECT COUNT(*) n FROM sessions WHERE resultat = 'oui'").n >= 1 },
-  { id: 'focus-90', nom: 'Laser', description: 'Score Focus de 90 % sur une journée d’au moins 2 h', icone: 'eclair', test: () => focusMax >= 90 },
-  { id: 'tutos-5h', nom: 'Élève studieux', description: '5 h de tutos regardés', icone: 'youtube', test: () => q1('SELECT COALESCE(SUM(secondes),0) s FROM tutos').s >= 5 * 3600 },
-  { id: 'touche-a-tout', nom: 'Touche-à-tout', description: '5 logiciels différents dans une journée', icone: 'calques', test: () => (q1("SELECT MAX(n) m FROM (SELECT COUNT(DISTINCT cle) n FROM suivi WHERE type = 'app' AND secondes >= 300 GROUP BY jour)")?.m ?? 0) >= 5 },
-  { id: 'premier-defi', nom: 'Défi relevé', description: 'Réussir un défi du jour', icone: 'etincelle', test: () => kvLire<string[]>('defisReussis', []).length >= 1 },
-  { id: 'defis-10', nom: 'Chasseur de défis', description: 'Réussir 10 défis du jour', icone: 'etincelle', test: () => kvLire<string[]>('defisReussis', []).length >= 10 }
+/** Semaine parfaite : 7 jours d'affilée avec au moins 2 h de création et un score Focus de 80 %. */
+function semaineParfaite(): number {
+  const jours = q<{ jour: string }>("SELECT jour FROM suivi WHERE type = 'creation' GROUP BY jour HAVING SUM(secondes) >= 7200 ORDER BY jour").map((x) => x.jour)
+  let meilleur = 0
+  let suite = 0
+  let prec: string | null = null
+  for (const j of jours) {
+    const ok = score(j) >= 80
+    suite = ok && prec && jourPrecedent(j) === prec ? suite + 1 : ok ? 1 : 0
+    meilleur = Math.max(meilleur, suite)
+    prec = j
+  }
+  return r(meilleur, 7)
+}
+
+/** Résilience : atteindre son objectif le jour même d'une pénalité YouTube. */
+function resilience(): number {
+  return q1<{ n: number }>("SELECT COUNT(*) n FROM sessions s WHERE s.resultat = 'oui' AND EXISTS (SELECT 1 FROM evenements e WHERE e.type = 'youtube-penalite' AND e.ts BETWEEN s.debut - 43200000 AND COALESCE(s.fin, s.debut))").n > 0 ? 1 : 0
+}
+
+const TROPHEES: ModeleTrophee[] = [
+  // --- Communs ---
+  { id: 'premiere-session', nom: 'Premier pas', description: 'Commencer ta première session', icone: 'cible', rarete: 'commun', test: () => r(q1('SELECT COUNT(*) n FROM sessions').n, 1) },
+  { id: 'premier-pomodoro', nom: 'Tomate', description: 'Terminer ton premier pomodoro', icone: 'horloge', rarete: 'commun', test: () => r(pomosTotal(), 1) },
+  { id: 'premier-projet', nom: 'Chef de projet', description: 'Créer ton premier projet', icone: 'dossier', rarete: 'commun', test: () => r(q1('SELECT COUNT(*) n FROM projets').n, 1) },
+  { id: 'premiere-tache', nom: 'Première coche', description: 'Cocher ta première tâche', icone: 'coche', rarete: 'commun', test: () => r(tachesFaites(), 1) },
+  { id: 'premiere-heure', nom: 'Échauffement', description: '1 h de création au total', icone: 'eclair', rarete: 'commun', test: () => r(creationTotale(), 3600) },
+  { id: 'premier-tuto', nom: 'Curieux', description: '10 min de tutos regardés', icone: 'youtube', rarete: 'commun', test: () => r(tutosSec(), 600) },
+  { id: 'serie-3', nom: 'Lancé', description: 'Série de 3 jours', icone: 'flamme', rarete: 'commun', test: () => r(serieCache.record, 3) },
+  { id: 'objectif-atteint', nom: 'Dans le mille', description: 'Atteindre l’objectif d’une session', icone: 'cible', rarete: 'commun', test: () => r(objectifsAtteints(), 1) },
+  { id: 'premier-defi', nom: 'Défi relevé', description: 'Réussir un défi du jour', icone: 'etincelle', rarete: 'commun', test: () => r(nbDefisReussis(), 1) },
+  { id: 'pomodoros-5', nom: 'Petit potager', description: '5 pomodoros au total', icone: 'horloge', rarete: 'commun', test: () => r(pomosTotal(), 5) },
+  { id: 'explorateur', nom: 'Explorateur', description: 'Utiliser 3 logiciels différents', icone: 'calques', rarete: 'commun', test: () => r(appsDistinctes(), 3) },
+  { id: 'heures-10', nom: 'Apprenti assidu', description: '10 h de création', icone: 'trophee', rarete: 'commun', test: () => r(creationTotale(), 36000) },
+  { id: 'niveau-3', nom: 'Bricoleur', description: 'Atteindre le niveau 3', icone: 'etincelle', rarete: 'commun', test: () => r(niveauActuel(), 3) },
+  // --- Rares ---
+  { id: 'heure-unreal', nom: 'Architecte irréel', description: '1 h sur Unreal Engine', icone: 'manette', rarete: 'rare', test: () => r(appSecondes('unreal'), 3600) },
+  { id: 'heure-uefn', nom: 'Bâtisseur d’îles', description: '1 h sur UEFN', icone: 'manette', rarete: 'rare', test: () => r(appSecondes('uefn'), 3600) },
+  { id: 'heure-blender', nom: 'Sculpteur', description: '1 h sur Blender', icone: 'cube', rarete: 'rare', test: () => r(appSecondes('blender'), 3600) },
+  { id: 'heure-photoshop', nom: 'Retoucheur', description: '1 h sur Photoshop', icone: 'plume', rarete: 'rare', test: () => r(appSecondes('photoshop'), 3600) },
+  { id: 'heure-montage', nom: 'Monteur', description: '1 h sur DaVinci Resolve ou Premiere Pro', icone: 'video', rarete: 'rare', test: () => r(appSecondes('resolve') + appSecondes('premiere'), 3600) },
+  { id: 'pomodoros-10-jour', nom: 'Marathon', description: '10 pomodoros dans une journée', icone: 'eclair', rarete: 'rare', test: () => r(pomosMaxJour(), 10) },
+  { id: 'serie-7', nom: 'Semaine en feu', description: 'Série de 7 jours', icone: 'flamme', rarete: 'rare', test: () => r(serieCache.record, 7) },
+  { id: 'taches-50', nom: 'Coche-tout', description: 'Cocher 50 tâches', icone: 'coche', rarete: 'rare', test: () => r(tachesFaites(), 50) },
+  { id: 'projet-termine', nom: 'Mission accomplie', description: 'Finir un projet à 100 %', icone: 'coche', rarete: 'rare', test: () => r(kvLire<number[]>('projetsTermines', []).length, 1) },
+  { id: 'tutos-5h', nom: 'Élève studieux', description: '5 h de tutos regardés', icone: 'youtube', rarete: 'rare', test: () => r(tutosSec(), 5 * 3600) },
+  { id: 'touche-a-tout', nom: 'Touche-à-tout', description: '5 logiciels différents dans une journée', icone: 'calques', rarete: 'rare', test: () => r(appsDistinctesJour(), 5) },
+  { id: 'leve-tot', nom: 'Lève-tôt', description: '30 min de création avant 8 h', icone: 'soleil', rarete: 'rare', test: () => r(q1("SELECT COALESCE(MAX(secondes),0) m FROM suivi WHERE type = 'moment' AND cle = 'matin'").m, 1800) },
+  { id: 'defis-10', nom: 'Chasseur de défis', description: 'Réussir 10 défis du jour', icone: 'etincelle', rarete: 'rare', test: () => r(nbDefisReussis(), 10) },
+  { id: 'objectifs-10', nom: 'Tireur d’élite', description: 'Atteindre 10 objectifs de session', icone: 'cible', rarete: 'rare', test: () => r(objectifsAtteints(), 10) },
+  { id: 'heures-50', nom: 'Artisan', description: '50 h de création', icone: 'trophee', rarete: 'rare', test: () => r(creationTotale(), 50 * 3600) },
+  { id: 'niveau-6', nom: 'Créateur', description: 'Atteindre le niveau 6', icone: 'etincelle', rarete: 'rare', test: () => r(niveauActuel(), 6) },
+  // --- Épiques ---
+  { id: 'serie-30', nom: 'Inarrêtable', description: 'Série de 30 jours', icone: 'flamme', rarete: 'epique', test: () => r(serieCache.record, 30) },
+  { id: 'heures-100', nom: 'Centurion', description: '100 h de création', icone: 'trophee', rarete: 'epique', test: () => r(creationTotale(), 100 * 3600) },
+  { id: 'pomodoros-100', nom: 'Potager géant', description: '100 pomodoros au total', icone: 'horloge', rarete: 'epique', test: () => r(pomosTotal(), 100) },
+  { id: 'taches-250', nom: 'Machine à cocher', description: 'Cocher 250 tâches', icone: 'coche', rarete: 'epique', test: () => r(tachesFaites(), 250) },
+  { id: 'projets-5', nom: 'Producteur', description: 'Finir 5 projets à 100 %', icone: 'dossier', rarete: 'epique', test: () => r(kvLire<number[]>('projetsTermines', []).length, 5) },
+  { id: 'unreal-50h', nom: 'Maître de l’irréel', description: '50 h sur Unreal Engine', icone: 'manette', rarete: 'epique', test: () => r(appSecondes('unreal'), 50 * 3600) },
+  { id: 'uefn-50h', nom: 'Seigneur des îles', description: '50 h sur UEFN', icone: 'manette', rarete: 'epique', test: () => r(appSecondes('uefn'), 50 * 3600) },
+  { id: 'blender-50h', nom: 'Maître sculpteur', description: '50 h sur Blender', icone: 'cube', rarete: 'epique', test: () => r(appSecondes('blender'), 50 * 3600) },
+  { id: 'defis-30', nom: 'Collectionneur de défis', description: 'Réussir 30 défis du jour', icone: 'etincelle', rarete: 'epique', test: () => r(nbDefisReussis(), 30) },
+  { id: 'focus-90', nom: 'Laser', description: 'Score Focus de 90 % sur une journée d’au moins 2 h', icone: 'eclair', rarete: 'epique', test: () => r(focusMax, 90) },
+  { id: 'journee-6h', nom: 'Journée marathon', description: '6 h de création en une journée', icone: 'soleil', rarete: 'epique', test: () => r(creationMaxJour(), 6 * 3600) },
+  { id: 'niveau-10', nom: 'Maître artisan', description: 'Atteindre le niveau 10', icone: 'trophee', rarete: 'epique', test: () => r(niveauActuel(), 10) },
+  { id: 'tutos-50h', nom: 'Bibliothèque vivante', description: '50 h de tutos regardés', icone: 'youtube', rarete: 'epique', test: () => r(tutosSec(), 50 * 3600) },
+  // --- Légendaires ---
+  { id: 'heures-500', nom: 'Légende de l’atelier', description: '500 h de création', icone: 'trophee', rarete: 'legendaire', test: () => r(creationTotale(), 500 * 3600) },
+  { id: 'serie-100', nom: 'Centenaire', description: 'Série de 100 jours', icone: 'flamme', rarete: 'legendaire', test: () => r(serieCache.record, 100) },
+  { id: 'pomodoros-500', nom: 'Empire de la tomate', description: '500 pomodoros', icone: 'horloge', rarete: 'legendaire', test: () => r(pomosTotal(), 500) },
+  { id: 'niveau-20', nom: 'Légende', description: 'Atteindre le niveau 20', icone: 'etincelle', rarete: 'legendaire', test: () => r(niveauActuel(), 20) },
+  // --- Secrets (la condition n'est jamais affichée avant de les obtenir) ---
+  { id: 'semaine-parfaite', nom: 'Semaine parfaite', description: '7 jours d’affilée avec 2 h de création et 80 % de focus', icone: 'etincelle', rarete: 'legendaire', secret: true, test: semaineParfaite },
+  { id: 'polymathe', nom: 'Polymathe', description: '30 min dans 10 catégories de logiciels différentes', icone: 'calques', rarete: 'legendaire', secret: true, test: () => r(categoriesDistinctes(), 10) },
+  { id: 'resilience', nom: 'Phénix', description: 'Atteindre ton objectif le jour même d’une pénalité YouTube', icone: 'flamme', rarete: 'epique', secret: true, test: resilience },
+  { id: 'mille-heures', nom: 'Au-delà du temps', description: '1000 h de création', icone: 'horloge', rarete: 'legendaire', secret: true, test: () => r(creationTotale(), 1000 * 3600) },
+  { id: 'collectionneur', nom: 'Vitrine pleine', description: 'Obtenir 40 trophées', icone: 'trophee', rarete: 'legendaire', secret: true, test: () => r(nbTrophees(), 40) }
 ]
 
 let serieCache = { serie: 0, record: 0 }
@@ -162,27 +320,39 @@ export function verifierBadges() {
   const jour = jourLocal()
   if (secondes(jour, 'creation') >= 7200) focusMax = Math.max(focusMax, score(jour))
   const obtenus = new Set(q<{ id: string }>('SELECT id FROM badges').map((b) => b.id))
-  for (const b of BADGES) {
+  for (const b of TROPHEES) {
     if (obtenus.has(b.id)) continue
-    let ok = false
+    let p = 0
     try {
-      ok = b.test()
+      p = b.test()
     } catch {
-      ok = false
+      p = 0
     }
-    if (ok) {
+    if (p >= 1) {
       bd().prepare('INSERT OR IGNORE INTO badges (id, ts) VALUES (?, ?)').run(b.id, Date.now())
       evenement(jour, 'badge', { id: b.id })
-      ajouterXp(50, 'Badge : ' + b.nom)
-      diffuser('badge', { id: b.id, nom: b.nom, description: b.description, icone: b.icone })
+      ajouterXp(XP_RARETE[b.rarete], `Trophée ${b.rarete} : ${b.nom}`)
+      diffuser('badge', { id: b.id, nom: b.nom, description: b.description, icone: b.icone, rarete: b.rarete, secret: !!b.secret })
     }
   }
 }
 
 function listeBadges(): Badge[] {
   const obtenus = new Map(q<{ id: string; ts: number }>('SELECT id, ts FROM badges').map((b) => [b.id, b.ts]))
-  return BADGES.map((b) => ({ id: b.id, nom: b.nom, description: b.description, icone: b.icone, obtenu: obtenus.get(b.id) ?? null }))
+  return TROPHEES.map((b) => {
+    const obtenu = obtenus.get(b.id) ?? null
+    let progression = obtenu ? 1 : 0
+    if (!obtenu && !b.secret)
+      try {
+        progression = b.test()
+      } catch {
+        progression = 0
+      }
+    const cache = b.secret && !obtenu
+    return { id: b.id, nom: cache ? '???' : b.nom, description: cache ? 'Trophée secret : à toi de le découvrir' : b.description, icone: cache ? 'cadenas' : b.icone, obtenu, rarete: b.rarete, secret: !!b.secret, progression }
+  })
 }
+
 
 // ---------------- Statistiques ----------------
 function nomDe(type: string, cle: string): { nom: string; couleur: string } {
@@ -235,7 +405,8 @@ export function statsCompletes(periode: 'jour' | 'semaine' | 'mois' = 'semaine')
     niveau: niveauDepuisXp(totalXp()),
     badges: listeBadges(),
     historique: q('SELECT id, debut, fin, objectif, resultat, secondes duree FROM sessions ORDER BY debut DESC LIMIT 30'),
-    defi: defiDuJour()
+    defi: defiDuJour(),
+    defis: defisDuJour()
   }
 }
 
@@ -266,7 +437,7 @@ export function recapSession(s: Session): RecapSession {
     pomodoros,
     score: scoreFocus(creation, Math.max(total, creation), pomodoros, { bonusParPomodoro: r.bonusParPomodoro ?? 2, bonusMax: r.bonusMax ?? 10 }),
     xp: totalXp(s.debut),
-    defiReussi: defiDuJour().reussi
+    defiReussi: defisDuJour().some((d) => d.reussi)
   }
 }
 
@@ -286,6 +457,7 @@ export function enregistrerIpcStats() {
   gerer('stats:resume', () => resume())
   gerer('stats:completes', (p?: 'jour' | 'semaine' | 'mois') => statsCompletes(p))
   gerer('stats:defi', () => defiDuJour())
+  gerer('stats:defis', () => defisDuJour())
   gerer('stats:niveau', () => niveauDepuisXp(totalXp()))
   gerer('stats:journee', () => {
     fermerSegment() // inclut le morceau de temps en cours

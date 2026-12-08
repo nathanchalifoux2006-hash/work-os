@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Modale } from './Modale'
 import { Anneau } from './Verre'
+import { Fermeture } from './Fermeture'
 import { api } from '../lib/api'
 import { jouer } from '../lib/sons'
 import { useMagasin, toast } from '../lib/store'
@@ -17,14 +18,23 @@ export function Quitter({ jeton, fermer }: { jeton: string; fermer: () => void }
     return () => clearInterval(t)
   }, [])
 
-  async function confirmer() {
+  const [fermeture, setFermeture] = useState(false)
+
+  async function quitterVraiment() {
     try {
       await api('quitter', jeton)
     } catch {
+      setFermeture(false)
       toast('Le mot de passe a expiré, recommence.', 'erreur')
       fermer()
     }
   }
+
+  function confirmer() {
+    setFermeture(true) // l'animation de fermeture se joue, puis l'app se ferme
+  }
+
+  if (fermeture) return <Fermeture fin={quitterVraiment} />
 
   return (
     <Modale titre="Tu veux vraiment quitter ?" fermer={fermer} largeur={460}>

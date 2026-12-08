@@ -22,6 +22,7 @@ import './suivi'
 import './stats'
 import './kiosque'
 import './dock'
+import './github'
 
 // --- Modes ---
 // MODE_DEV=1 : verrouillage toujours désactivé (développement).
