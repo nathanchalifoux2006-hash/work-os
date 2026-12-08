@@ -249,6 +249,17 @@ La cause : les taches de couleur du fond bougeaient en continu, et chaque pannea
 
 Corrigé aussi : cadre visible sur les bords des fenêtres en verre (taille de la déformation calculée pendant l’animation d’ouverture), fausses barres de défilement sur les panneaux, Centre de contrôle et fenêtres trop transparents.
 
+**Finition façon Apple** (ta demande : « plus de satisfaction, comme un produit Apple »). Recherche dans `RECHERCHE.md` (guides d’Apple, Raycast, Linear, guides d’interaction) :
+
+- Boutons qui s’enfoncent dès l’appui et rebondissent ; pages qui arrivent du côté de l’onglet choisi.
+- Compteurs qui roulent jusqu’à leur valeur, anneaux qui se remplissent, notifications en capsule avec icône.
+- Cocher une tâche : instantané, la coche se dessine et un trait glisse sur le texte.
+- Infobulles en verre à la place des bulles grises de Windows, barres de défilement fines façon macOS, champ « Échéance » propre.
+- **Coup d’œil** (comme Quick Look sur Mac) : barre d’espace sur un fichier dans Fichiers → aperçu en grand, flèches pour le suivant.
+- **Activité en direct** : pendant un Pomodoro, le temps restant s’affiche dans la capsule en haut à droite.
+- Squelettes de chargement dans Fichiers ; Échap ferme d’abord la fenêtre ouverte ; « Réduire les animations » de Windows respecté.
+- Processeur après la finition : 0,1 % au repos, 1,0 % en activité (inchangé).
+
 Installateur : `dist\WorkOS-Installation-1.2.0.exe` (installe par-dessus, tes données sont gardées).
 
 ## Version 1.1 — tes modifications du 8 décembre

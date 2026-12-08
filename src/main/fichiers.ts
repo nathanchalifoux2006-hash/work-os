@@ -1,7 +1,7 @@
 // Appli « Fichiers » de WorkOS : un explorateur de fichiers intégré (WorkOS remplace le bureau Windows).
 
 import { app, ipcMain, nativeImage, shell } from 'electron'
-import { existsSync, readdirSync, statSync, statfsSync, mkdirSync, renameSync, cpSync } from 'fs'
+import { existsSync, readdirSync, statSync, statfsSync, mkdirSync, renameSync, cpSync, openSync, readSync, closeSync } from 'fs'
 import { basename, dirname, extname, join } from 'path'
 import { gerer } from './ipc'
 import { modules } from './modules'
@@ -164,6 +164,19 @@ modules.push({
         return img.isEmpty() ? null : img.toDataURL()
       } catch {
         return null
+      }
+    })
+    // Coup d'œil (barre d'espace) : début d'un fichier texte, 48 Ko au plus
+    gerer('fichiers:texte', (chemin: string) => {
+      const fd = openSync(chemin, 'r')
+      try {
+        const buf = Buffer.alloc(48 * 1024)
+        const n = readSync(fd, buf, 0, buf.length, 0)
+        const t = buf.subarray(0, n)
+        if (t.includes(0)) return null // fichier binaire
+        return t.toString('utf8')
+      } finally {
+        closeSync(fd)
       }
     })
     gerer('fichiers:icone', async (chemin: string) => {

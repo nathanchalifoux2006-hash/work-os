@@ -40,3 +40,26 @@ Le guide officiel d’[Electron](https://www.electronjs.org/docs/latest/tutorial
 | La récompense visuelle de Forest | Une **plante** pousse pendant chaque pomodoro et fane si tu pars te distraire ; ton **jardin** est dans Stats. |
 | Opal gagne par le design ; plainte n° 1 = abonnements | WorkOS reste gratuit et local, sans compte ni abonnement. |
 | Freedom : CPU élevé | Optimisations mesurées (voir PROGRESSION.md). |
+
+## Interface : ce qui donne la sensation « produit Apple »
+
+| Source | Ce qui marche |
+| --- | --- |
+| [Apple, Human Interface Guidelines : Motion](https://developer.apple.com/design/human-interface-guidelines/motion) et [WWDC23 « Animate with springs »](https://developer.apple.com/videos/play/wwdc2023/10158/) | Le mouvement suit le geste et reste bref et précis. Peu d’animation sur les actions fréquentes. Des ressorts (pas forcément rebondissants) qui imitent les objets réels et qu’on peut interrompre. Respecter « Réduire les animations ». |
+| [Apple, Liquid Glass (WWDC25)](https://developer.apple.com/videos/play/wwdc2025/219/) et [communiqué](https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/) | Effet de lentille, reflets qui bougent, matière qui s’adapte à ce qui est derrière pour rester lisible, éléments qui « se soulèvent » au toucher. |
+| [Raycast, « A fresh look and feel »](https://www.raycast.com/blog/a-fresh-look-and-feel) et [Linear, refonte](https://linear.app/now/behind-the-latest-design-refresh) | Rapide, simple, agréable jusque dans les petits détails ; contraste adouci, bords arrondis. |
+| Guides d’interaction ([liste de micro-interactions](https://dev.to/raxxostudios/the-micro-interactions-i-add-last-that-make-a-ui-feel-fast-1eo4), [ux au-delà de la vitesse brute](https://virtuslab.com/blog/software-development/ux-patterns-beyond-raw-performance)) | Réagir dès l’appui, pas au relâchement. Montrer le résultat tout de suite (interface optimiste). Des squelettes plutôt que des roues qui tournent. ~150 ms pour un survol, 250–300 ms pour un panneau. |
+
+## Ce que WorkOS en tire (finition)
+
+| Leçon | Dans WorkOS |
+| --- | --- |
+| Réagir dès l’appui | Tous les boutons s’enfoncent légèrement à l’appui et rebondissent au relâchement. |
+| Mouvement qui suit le geste | Les pages arrivent du côté de l’onglet choisi (à droite si tu vas vers la droite), avec un ressort. |
+| Interface optimiste | Cocher une tâche est instantané : la coche se dessine, un trait glisse sur le texte, le son part tout de suite. |
+| Squelettes | Fichiers montre la forme des éléments pendant le chargement. |
+| Détails agréables | Les compteurs (score, temps, série) roulent jusqu’à leur valeur, les anneaux se remplissent. Les notifications arrivent en capsule avec une icône qui pivote. |
+| Matière en verre lisible | Infobulles en verre (au lieu des bulles grises de Windows), barres de défilement fines façon macOS, Centre de contrôle et fenêtres en vrai verre dépoli. |
+| Quick Look | **Coup d’œil** : barre d’espace sur un fichier dans Fichiers pour le voir en grand (image, vidéo, texte, code), flèches pour passer au suivant. |
+| Activités en direct | Pendant un Pomodoro, le temps restant et un petit anneau apparaissent dans la capsule d’état, en haut à droite. |
+| Respect de « Réduire les animations » | WorkOS suit le réglage d’accessibilité de Windows. |

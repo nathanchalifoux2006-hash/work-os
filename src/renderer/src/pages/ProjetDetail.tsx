@@ -42,8 +42,8 @@ export function ProjetDetail({ p, retour }: { p: Projet; retour: () => void }) {
   }
 
   async function cocher(t: Tache) {
+    jouer(t.fait ? 'tick' : 'coche') // son immédiat : la case se coche avant même la réponse de la base
     const r = await api('taches:cocher', t.id, !t.fait)
-    jouer(t.fait ? 'tick' : 'coche')
     await rechargerProjets()
     if (r?.projetTermine && !t.fait) {
       jouer('succes')
@@ -269,13 +269,24 @@ function BlocSection({ s, couleur, cocher }: { s: Section; couleur: string; coch
               whileTap={{ scale: 0.75 }}
               animate={t.fait ? { scale: [1, 1.25, 1] } : { scale: 1 }}
               transition={{ duration: 0.35 }}
-              onClick={() => cocher(t)}
+              onClick={() => {
+                setOrdre((o) => o.map((x) => (x.id === t.id ? { ...x, fait: !x.fait } : x)))
+                cocher(t)
+              }}
               aria-label={t.fait ? 'Décocher' : 'Cocher'}
             >
-              {t.fait && <Icone nom="coche" taille={13} couleur="#fff" epaisseur={3} />}
+              {t.fait && (
+                <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
+                  <motion.path d="M5 12l5 5L20 7" fill="none" stroke="#fff" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.28, ease: [0.3, 0.8, 0.4, 1], delay: 0.05 }} />
+                </svg>
+              )}
             </motion.button>
-            <span className="flex-1 text-[14px] min-w-0" style={{ color: t.fait ? 'var(--texte2)' : 'var(--texte)', textDecoration: t.fait ? 'line-through' : 'none', transition: 'color .3s' }}>
-              {t.texte}
+            <span className="flex-1 text-[14px] min-w-0" style={{ color: t.fait ? 'var(--texte2)' : 'var(--texte)', transition: 'color .3s' }}>
+              {/* trait qui glisse sur le texte au lieu d'un barré qui apparaît d'un coup */}
+              <span className="relative">
+                {t.texte}
+                <motion.span aria-hidden="true" className="absolute left-0 right-0 top-1/2 h-[1.5px] rounded-full" style={{ background: 'currentColor', originX: 0 }} initial={false} animate={{ scaleX: t.fait ? 1 : 0 }} transition={{ type: 'spring', stiffness: 260, damping: 30 }} />
+              </span>
             </span>
             {t.echeance && (
               <span className="text-[11px] rounded-full px-2 py-[2px] whitespace-nowrap" style={{ background: new Date(t.echeance) < new Date() && !t.fait ? 'rgba(232,54,79,.12)' : 'var(--piste)', color: new Date(t.echeance) < new Date() && !t.fait ? '#C2334D' : 'var(--texte2)' }}>
@@ -290,7 +301,15 @@ function BlocSection({ s, couleur, cocher }: { s: Section; couleur: string; coch
       </Reorder.Group>
       <div className="flex gap-2">
         <input className="champ flex-1 min-w-0 text-[13px] py-2" value={texte} onChange={(e) => setTexte(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && ajouter()} placeholder="Ajouter une tâche…" aria-label="Nouvelle tâche" />
-        <input className="champ text-[12px] py-2 w-[130px]" type="date" value={echeance} onChange={(e) => setEcheance(e.target.value)} aria-label="Échéance (optionnelle)" title="Échéance (optionnelle)" />
+        {/* Champ date vide : « Échéance » au lieu du « aaaa-mm-jj » tronqué de Windows */}
+        <span className="relative flex-none">
+          <input className={"champ text-[12px] py-2 w-[130px]" + (echeance ? "" : " date-vide")} type="date" value={echeance} onChange={(e) => setEcheance(e.target.value)} aria-label="Échéance (optionnelle)" title="Échéance (optionnelle)" />
+          {!echeance && (
+            <span className="absolute left-[14px] top-1/2 -translate-y-1/2 text-[12px] pointer-events-none" style={{ color: "var(--texte2)" }}>
+              Échéance
+            </span>
+          )}
+        </span>
       </div>
     </Verre>
   )

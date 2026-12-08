@@ -2,7 +2,7 @@
 // batterie, heure) qui ouvre le Centre de contrôle. Plus de rangée de boutons ronds.
 
 import { useEffect, useState } from 'react'
-import { AnimatePresence } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Verre } from './Verre'
 import { Icone, LogoWorkOS } from './Icone'
 import { CentreControle } from './CentreControle'
@@ -42,6 +42,45 @@ export function useEtatSysteme() {
     return () => clearInterval(t)
   }, [])
   return { s, setS, batterie }
+}
+
+/** « Activité en direct » : pendant un Pomodoro, la capsule d'état montre le temps restant et un petit anneau. */
+function ActiviteDirecte() {
+  const p = useMagasin((e) => e.etat?.pomodoro)
+  const actif = !!p?.enCours
+  return (
+    <AnimatePresence initial={false}>
+      {actif && p && (
+        <motion.span
+          key="pomo"
+          className="flex items-center gap-[6px] overflow-hidden"
+          initial={{ width: 0, opacity: 0 }}
+          animate={{ width: 'auto', opacity: 1, transition: { type: 'spring', stiffness: 420, damping: 34 } }}
+          exit={{ width: 0, opacity: 0, transition: { duration: 0.18 } }}
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" className="flex-none">
+            <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeOpacity=".2" strokeWidth="2.4" />
+            <circle
+              cx="8"
+              cy="8"
+              r="6"
+              fill="none"
+              stroke={p.phase === 'travail' ? '#F2701F' : '#10B981'}
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeDasharray={`${37.7 * (1 - p.restant / Math.max(1, p.total))} 37.7`}
+              transform="rotate(-90 8 8)"
+              style={{ transition: 'stroke-dasharray 1s linear' }}
+            />
+          </svg>
+          <span className="chiffres text-[13px] font-semibold whitespace-nowrap">
+            {Math.floor(p.restant / 60)}:{String(p.restant % 60).padStart(2, '0')}
+          </span>
+          <span className="w-px h-4 flex-none" style={{ background: 'currentColor', opacity: 0.2 }} />
+        </motion.span>
+      )}
+    </AnimatePresence>
+  )
 }
 
 function Horloge() {
@@ -146,6 +185,7 @@ export function BarreHaut({ quitter, ouvrirReglages, basculerNuit }: { quitter: 
           title="Centre de contrôle : son, réseau, thème, alimentation"
           onClick={() => (jouer('pop'), setCentre((c) => !c))}
         >
+          <ActiviteDirecte />
           <Icone nom={reseau?.type === 'wifi' ? 'wifi' : 'reseau'} taille={16} couleur={reseau && !reseau.internet ? '#E8364F' : 'currentColor'} />
           <Icone nom={son?.muet || son?.volume === 0 ? 'muet' : 'volume'} taille={16} />
           {sys.batterie && (

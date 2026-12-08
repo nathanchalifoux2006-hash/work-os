@@ -89,6 +89,8 @@ export function Fichiers() {
   const [renommer, setRenommer] = useState<string | null>(null)
   const [menu, setMenu] = useState<{ x: number; y: number; e: Element | null } | null>(null)
   const [pressePapiers, setPressePapiers] = useState<{ chemins: string[]; couper: boolean } | null>(null)
+  const [coupDOeil, setCoupDOeil] = useState<Element | null>(null)
+  const [chargement, setChargement] = useState(true)
 
   // recherche demandée depuis la palette de commandes
   useEffect(() => {
@@ -112,6 +114,7 @@ export function Fichiers() {
 
   const charger = (d = dossier) =>
     api('fichiers:lister', d)
+      .finally(() => setChargement(false))
       .then((l) => {
         setElements(l)
         setErreur('')
@@ -122,6 +125,7 @@ export function Fichiers() {
     if (!dossier) return
     localStorage.setItem('fichiers:dossier', dossier)
     setSelection([])
+    setChargement(true)
     setResultats(null)
     setRecherche('')
     charger(dossier)
@@ -199,7 +203,31 @@ export function Fichiers() {
   useEffect(() => {
     const k = (ev: KeyboardEvent) => {
       if ((ev.target as HTMLElement)?.tagName === 'INPUT') return
-      const e = elements.find((x) => x.chemin === selection[selection.length - 1])
+      const e = liste.find((x) => x.chemin === selection[selection.length - 1])
+      // Barre d'espace : coup d'œil ; flèches gauche / droite pour passer au fichier voisin pendant l'aperçu
+      if (ev.key === ' ' && !ev.altKey && !ev.ctrlKey) {
+        ev.preventDefault()
+        if (coupDOeil) return setCoupDOeil(null)
+        if (e && !e.dossier) return (jouer('pop'), setCoupDOeil(e))
+        return
+      }
+      if (coupDOeil) {
+        if (ev.key === 'Escape') setCoupDOeil(null)
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+          const fichiers = liste.filter((x) => !x.dossier)
+          const i = fichiers.findIndex((x) => x.chemin === coupDOeil.chemin)
+          const suivant = fichiers[(i + (ev.key === 'ArrowRight' ? 1 : -1) + fichiers.length) % fichiers.length]
+          if (suivant) {
+            setCoupDOeil(suivant)
+            setSelection([suivant.chemin])
+          }
+        }
+        if (ev.key === 'Enter') {
+          setCoupDOeil(null)
+          ouvrir(coupDOeil)
+        }
+        return
+      }
       if (ev.key === 'Enter' && e) ouvrir(e)
       if (ev.key === 'Delete' && selection.length) action('corbeille', null)
       if (ev.key === 'F2' && e) setRenommer(e.chemin)
@@ -303,7 +331,17 @@ export function Fichiers() {
           onClick={(ev) => !(ev.target as HTMLElement).closest('[data-element]') && setSelection([])}
         >
           {erreur && <div className="p-6 text-[14px]" style={{ color: '#C2334D' }}>{erreur}</div>}
-          {!erreur && liste.length === 0 && <div className="p-6 text-[14px]" style={{ color: 'var(--texte2)' }}>{resultats ? 'Aucun résultat.' : 'Dossier vide.'}</div>}
+          {!erreur && chargement && liste.length === 0 && (
+            <div className="grid gap-4 p-1" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(124px, 1fr))' }} aria-hidden="true">
+              {Array.from({ length: 14 }, (_, i) => (
+                <div key={i} className="flex flex-col items-center gap-2" style={{ animationDelay: i * 40 + 'ms' }}>
+                  <div className="squelette rounded-2xl" style={{ width: 112, height: 86, animationDelay: i * 40 + 'ms' }} />
+                  <div className="squelette rounded-md" style={{ width: 70, height: 10, animationDelay: i * 40 + 'ms' }} />
+                </div>
+              ))}
+            </div>
+          )}
+          {!erreur && !chargement && liste.length === 0 && <div className="p-6 text-[14px]" style={{ color: 'var(--texte2)' }}>{resultats ? 'Aucun résultat.' : 'Dossier vide.'}</div>}
           <div className={vue === 'grille' ? 'grid gap-2' : 'flex flex-col'} style={vue === 'grille' ? { gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))' } : undefined}>
             {liste.map((e) => {
               const choisi = selection.includes(e.chemin)
@@ -359,7 +397,7 @@ export function Fichiers() {
             {liste.length} élément{liste.length > 1 ? 's' : ''}
             {selection.length > 0 && ` · ${selection.length} sélectionné${selection.length > 1 ? 's' : ''}`}
           </span>
-          <span>Glisse un fichier vers un logiciel pour l’y déposer · F2 renommer · Suppr corbeille</span>
+          <span>Espace coup d’œil · Glisse un fichier vers un logiciel pour l’y déposer · F2 renommer · Suppr corbeille</span>
         </div>
       </Verre>
 
@@ -395,6 +433,74 @@ export function Fichiers() {
           </motion.div>
         )}
       </AnimatePresence>
+      <AnimatePresence>{coupDOeil && <CoupDOeil key="coup" e={coupDOeil} fermer={() => setCoupDOeil(null)} ouvrir={() => (setCoupDOeil(null), ouvrir(coupDOeil))} />}</AnimatePresence>
     </div>
+  )
+}
+
+const TEXTES = /\.(txt|md|json|jsonc|ini|cfg|log|csv|xml|yml|yaml|js|ts|tsx|jsx|py|cs|cpp|c|h|hpp|lua|glsl|hlsl|usf|ush|html|css|bat|ps1|sh|toml)$/i
+
+/** Coup d'œil (comme Quick Look sur Mac) : barre d'espace sur un fichier pour le voir en grand sans l'ouvrir. */
+function CoupDOeil({ e, fermer, ouvrir }: { e: Element; fermer: () => void; ouvrir: () => void }) {
+  const [image, setImage] = useState<string | null | undefined>(undefined)
+  const [texte, setTexte] = useState<string | null | undefined>(undefined)
+  useEffect(() => {
+    setImage(undefined)
+    setTexte(undefined)
+    if (TEXTES.test(e.nom)) api('fichiers:texte', e.chemin).then(setTexte).catch(() => setTexte(null))
+    else api('fichiers:apercu', e.chemin, 1400).then(setImage).catch(() => setImage(null))
+  }, [e.chemin])
+  const visuel = image && (IMAGES.test(e.nom) || VIDEOS.test(e.nom) || /\.(pdf|blend)$/i.test(e.nom))
+  return (
+    <motion.div
+      className="fixed inset-0 z-[90] flex items-center justify-center"
+      style={{ background: 'rgba(15,20,36,.22)', backdropFilter: 'blur(10px)' }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.15 } }}
+      onMouseDown={(ev) => ev.target === ev.currentTarget && fermer()}
+    >
+      <motion.div
+        className="flex flex-col overflow-hidden"
+        style={{ width: 'min(1100px, 86vw)', height: 'min(760px, 82vh)', borderRadius: 26, background: 'color-mix(in srgb, var(--fond) 88%, transparent)', border: '1px solid var(--verre-bord)', boxShadow: '0 40px 100px -30px rgba(0,0,0,.45)' }}
+        initial={{ scale: 0.9, y: 18, opacity: 0 }}
+        animate={{ scale: 1, y: 0, opacity: 1, transition: { type: 'spring', stiffness: 380, damping: 30 } }}
+        exit={{ scale: 0.95, opacity: 0, transition: { duration: 0.14 } }}
+        role="dialog"
+        aria-label={`Coup d’œil : ${e.nom}`}
+      >
+        <div className="flex items-center gap-3 px-5 h-14 flex-none" style={{ borderBottom: '1px solid var(--piste)' }}>
+          <Icone nom={iconeType(e)} taille={18} couleur="var(--accent)" />
+          <div className="min-w-0 flex-1">
+            <div className="text-[14px] font-semibold truncate">{e.nom}</div>
+            <div className="text-[11.5px]" style={{ color: 'var(--texte2)' }}>
+              {e.dossier ? 'Dossier' : taille(e.taille)} · modifié le {new Date(e.modifie).toLocaleString('fr-CA', { dateStyle: 'medium', timeStyle: 'short' })}
+            </div>
+          </div>
+          <button className="btn-noir h-9 px-4 text-[13px]" onClick={ouvrir}>
+            Ouvrir
+          </button>
+          <button className="w-9 h-9 rounded-full border-0 flex items-center justify-center" style={{ background: 'var(--piste)' }} onClick={fermer} aria-label="Fermer" title="Fermer (Espace ou Échap)">
+            <Icone nom="fermer" taille={15} />
+          </button>
+        </div>
+        <div className="flex-1 min-h-0 flex items-center justify-center p-6">
+          {texte !== undefined && texte !== null ? (
+            <pre className="m-0 w-full h-full overflow-auto text-[12.5px] leading-relaxed p-5 rounded-2xl" style={{ background: 'var(--piste)', fontFamily: 'Cascadia Code, Consolas, monospace', userSelect: 'text', whiteSpace: 'pre-wrap' }}>
+              {texte}
+            </pre>
+          ) : visuel ? (
+            <motion.img src={image!} alt="" className="max-w-full max-h-full rounded-xl" style={{ objectFit: 'contain', boxShadow: '0 20px 50px -20px rgba(0,0,0,.35)' }} initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} draggable={false} />
+          ) : image === undefined && texte === undefined ? (
+            <div className="squelette w-[60%] h-[70%] rounded-2xl" />
+          ) : (
+            <div className="flex flex-col items-center gap-3" style={{ color: 'var(--texte2)' }}>
+              {image ? <img src={image} alt="" style={{ width: 96 }} draggable={false} /> : <Icone nom={iconeType(e)} taille={96} epaisseur={1.2} couleur="var(--texte2)" />}
+              <span className="text-[13px]">Pas d’aperçu pour ce type de fichier. Entrée pour l’ouvrir.</span>
+            </div>
+          )}
+        </div>
+      </motion.div>
+    </motion.div>
   )
 }

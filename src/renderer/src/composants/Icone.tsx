@@ -35,6 +35,7 @@ export const ICONES: Record<string, string> = {
   dossier: 'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   fichier: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6',
   coche: 'M5 12l5 5L20 7',
+  info: 'M12 7.5v.5M12 11v6',
   poubelle: 'M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3',
   crayon: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
   archive: 'M3 4h18v4H3zM5 8v12h14V8M10 12h4',

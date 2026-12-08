@@ -1,0 +1,19 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 300, "js": "(async () => { const a = window.workos.appeler; const id = await a('projets:creer', { nom: 'Cinématique scène 3', couleur: '#2F6BFF', logiciel: 'unreal' }); const p = (await a('projets:liste')).find(x => x.id === id); for (const t of ['Lumière principale', 'Volumetric fog', 'Réflexions']) await a('taches:creer', p.sections[1].id, t, null); return 'ok' })()" },
+  { "attente": 300, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Démarrer')?.click(); 'ok'" },
+  { "attente": 1800, "nom": "d1-accueil-pomodoro" },
+  { "attente": 200, "js": "document.querySelector('[aria-label=\"Musique\"]').dispatchEvent(new PointerEvent('pointerover', { bubbles: true })); 'ok'" },
+  { "attente": 900, "nom": "d2-infobulle" },
+  { "attente": 200, "js": "document.body.dispatchEvent(new PointerEvent('pointerover', { bubbles: true })); [...document.querySelectorAll('nav button')].find(b => b.textContent === 'Fichiers').click(); 'ok'" },
+  { "attente": 1500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.trim().startsWith('Documents'))?.click(); 'ok'" },
+  { "attente": 1800, "js": "const img = [...document.querySelectorAll('img')].find(i => i.closest('[data-element]') && i.naturalWidth > 100); img.closest('[data-element]').click(); 'ok'" },
+  { "attente": 300, "js": "window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' })); 'ok'" },
+  { "attente": 1500, "nom": "d3-coup-doeil" },
+  { "attente": 200, "js": "window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); 'ok'" },
+  { "attente": 500, "js": "[...document.querySelectorAll('nav button')].find(b => b.textContent === 'Projets').click(); 'ok'" },
+  { "attente": 1500, "js": "[...document.querySelectorAll('*')].find(x => x.children.length === 0 && x.textContent === 'Cinématique scène 3')?.click(); 'ok'" },
+  { "attente": 1500, "js": "document.querySelector('[aria-label=\"Cocher\"]').click(); 'ok'" },
+  { "attente": 900, "nom": "d4-tache" }
+]

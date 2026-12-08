@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Anneau, Verre } from '../composants/Verre'
+import { Compteur } from '../composants/Compteur'
 import { api, formatDuree, salutation } from '../lib/api'
 import { useMagasin } from '../lib/store'
 import { jouer } from '../lib/sons'
@@ -43,9 +44,9 @@ export function Entete({ changerObjectif }: { changerObjectif: () => void }) {
   }, [])
 
   const pastilles = [
-    { val: `${r?.score ?? 0} %`, label: 'Focus', couleur: COULEURS[r?.couleurScore ?? 'rouge'], v: (r?.score ?? 0) / 100 },
-    { val: formatDuree(r?.secondesCreation ?? 0), label: 'Création', couleur: '#2F6BFF', v: (r?.secondesCreation ?? 0) / ((r?.objectifMinutes || 240) * 60) },
-    { val: `${r?.serie ?? 0} jour${(r?.serie ?? 0) > 1 ? 's' : ''}`, label: 'Série', couleur: '#F2701F', v: r ? r.serie / Math.max(7, r.record || 1) : 0 }
+    { val: <><Compteur valeur={r?.score ?? 0} /> %</>, label: 'Focus', couleur: COULEURS[r?.couleurScore ?? 'rouge'], v: (r?.score ?? 0) / 100 },
+    { val: <Compteur valeur={r?.secondesCreation ?? 0} format={(n) => formatDuree(Math.round(n))} />, label: 'Création', couleur: '#2F6BFF', v: (r?.secondesCreation ?? 0) / ((r?.objectifMinutes || 240) * 60) },
+    { val: <><Compteur valeur={r?.serie ?? 0} /> jour{(r?.serie ?? 0) > 1 ? 's' : ''}</>, label: 'Série', couleur: '#F2701F', v: r ? r.serie / Math.max(7, r.record || 1) : 0 }
   ]
 
   return (

@@ -62,7 +62,10 @@ body {
   background: var(--fond);
   color: var(--texte);
   font-family: Inter, system-ui, sans-serif;
+  /* Inter réglée façon SF : a et l plus lisibles */
+  font-feature-settings: 'cv11', 'ss01', 'calt';
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   user-select: none;
 }
 
@@ -76,6 +79,31 @@ button {
   font: inherit;
   color: inherit;
   cursor: pointer;
+}
+
+/* Retour tactile dès l'appui (pas au relâchement), comme sur iOS / macOS : léger enfoncement, rebond au relâchement.
+   :where() = priorité nulle, les boutons qui ont leur propre transition (classes Tailwind) la gardent. */
+:where(button:not(:disabled)) {
+  transition: transform 0.32s cubic-bezier(0.3, 1.5, 0.45, 1);
+}
+:where(button:not(:disabled):active) {
+  transform: scale(0.965);
+  transition-duration: 0.08s;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.018em;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+/* Chiffres qui changent (minuteurs, compteurs) : largeur fixe, rien ne bouge autour */
+.chiffres {
+  font-variant-numeric: tabular-nums;
 }
 
 a {
@@ -276,18 +304,29 @@ a {
   transition-duration: 0.001ms !important;
 }
 
-/* barres de défilement discrètes */
+/* Barres de défilement façon macOS : fines, presque invisibles, plus marquées au survol */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(15, 20, 36, 0.15);
+  background: rgba(15, 20, 36, 0.1);
   border-radius: 99px;
   border: 3px solid transparent;
   background-clip: content-box;
 }
-::-webkit-scrollbar-track {
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 20, 36, 0.28);
+  border-width: 2px;
+}
+.sombre ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+}
+.sombre ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
   background: transparent;
 }
 
@@ -442,4 +481,28 @@ webview {
 .en-pause *::before,
 .en-pause *::after {
   animation-play-state: paused !important;
+}
+
+/* Squelette de chargement : la forme du contenu, avec un reflet qui passe (plutôt qu'une roue qui tourne) */
+.squelette {
+  background: linear-gradient(100deg, var(--piste) 30%, color-mix(in srgb, var(--piste) 40%, rgba(255, 255, 255, 0.55)) 50%, var(--piste) 70%);
+  background-size: 300% 100%;
+  animation: reflet-squelette 1.4s ease-in-out infinite;
+}
+
+@keyframes reflet-squelette {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.date-vide:not(:focus)::-webkit-datetime-edit {
+  opacity: 0;
+}
+input[type='date']::-webkit-calendar-picker-indicator {
+  opacity: 0.45;
+  cursor: pointer;
 }

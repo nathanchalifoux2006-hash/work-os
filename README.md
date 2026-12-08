@@ -74,6 +74,7 @@ Raccourcis clavier :
 | **Ctrl+Maj+A** | ouvrir / fermer l’assistant IA |
 | **Ctrl+K** ou **Alt+Espace** | palette : lancer un logiciel, un projet, une action en tapant son nom |
 | Flèches, Entrée, Échap | naviguer entre les tuiles, lancer, revenir |
+| **Espace** (dans Fichiers) | coup d’œil : voir un fichier en grand sans l’ouvrir (flèches pour le suivant) |
 
 ### La barre des tâches de Windows et la barre WorkOS
 

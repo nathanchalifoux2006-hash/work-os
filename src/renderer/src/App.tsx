@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { Fond } from './composants/Fond'
 import { Intro } from './composants/Intro'
 import { BarreHaut } from './composants/BarreHaut'
+import { InfoBulles } from './composants/InfoBulles'
 import { EcranObjectif } from './composants/Objectif'
 import { CreationMotDePasse, DemandeMotDePasse } from './composants/MotDePasse'
 import { Quitter } from './composants/Quitter'
@@ -215,7 +216,7 @@ export function App() {
     const k = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || lire().demandeMdp) return
       const a = document.activeElement as HTMLElement
-      if (a?.tagName === 'INPUT') return
+      if (a?.tagName === 'INPUT' || document.querySelector('[role="dialog"]')) return // Échap ferme d'abord la fenêtre ouverte
       if (lire().onglet !== 'accueil') maj({ onglet: 'accueil' })
     }
     window.addEventListener('keydown', k)
@@ -229,13 +230,21 @@ export function App() {
     if (j) setQuitter(j)
   }
 
+  // Sens de la transition : la page arrive du côté de l'onglet choisi (comme le glissement entre écrans sur iOS).
+  const ORDRE = ['accueil', 'projets', 'fichiers', 'stats', 'tutos', 'navigateur', 'reglages']
+  const precedent = useRef(onglet)
+  const sens = Math.sign(ORDRE.indexOf(onglet) - ORDRE.indexOf(precedent.current)) || 1
+  useEffect(() => {
+    precedent.current = onglet
+  }, [onglet])
+
   async function ouvrirReglages() {
     const j = await demanderJeton('Entre ton mot de passe pour ouvrir les réglages.')
     if (j) maj({ onglet: 'reglages' })
   }
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <Fond />
       <div className="filtre-nuit" aria-hidden />
 
@@ -250,8 +259,19 @@ export function App() {
                 <Icone nom="cible" taille={14} /> Objectif : <b style={{ color: 'var(--texte)' }}>{objectifTexte}</b>
               </button>
             )}
-            <AnimatePresence mode="wait">
-              <motion.div key={onglet} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }}>
+            <AnimatePresence mode="wait" custom={sens}>
+              <motion.div
+                key={onglet}
+                custom={sens}
+                variants={{
+                  avant: (d: number) => ({ opacity: 0, x: d * 28, scale: 0.992 }),
+                  ici: { opacity: 1, x: 0, scale: 1, transition: { type: 'spring', stiffness: 520, damping: 42, mass: 0.8 } },
+                  apres: (d: number) => ({ opacity: 0, x: d * -18, transition: { duration: 0.11, ease: [0.4, 0, 1, 1] } })
+                }}
+                initial="avant"
+                animate="ici"
+                exit="apres"
+              >
                 {onglet === 'accueil' ? <Accueil changerObjectif={() => setObjectifOuvert(true)} /> : <Pages onglet={onglet} />}
               </motion.div>
             </AnimatePresence>
@@ -288,18 +308,26 @@ export function App() {
         {toast && (
           <motion.div
             key={toast.id}
-            className="verre fixed z-[120] left-1/2 bottom-8 px-5 py-3 text-[14px] font-medium flex items-center gap-2"
-            style={{ borderRadius: 999, x: '-50%', background: 'linear-gradient(165deg, var(--verre-haut), var(--verre-haut))' }}
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10 }}
+            className="verre fixed z-[120] left-1/2 bottom-8 pl-2 pr-5 py-2 text-[14px] font-medium flex items-center gap-3"
+            style={{ borderRadius: 999, x: '-50%', background: 'linear-gradient(165deg, color-mix(in srgb, var(--fond) 72%, transparent), color-mix(in srgb, var(--fond) 84%, transparent))', backdropFilter: 'blur(30px) saturate(190%)' }}
+            initial={{ opacity: 0, y: 26, scale: 0.86 }}
+            animate={{ opacity: 1, y: 0, scale: 1, transition: { type: 'spring', stiffness: 460, damping: 30 } }}
+            exit={{ opacity: 0, y: 14, scale: 0.94, transition: { duration: 0.16 } }}
             role="status"
           >
-            <span className="w-2 h-2 rounded-full" style={{ background: toast.type === 'erreur' ? '#E8364F' : toast.type === 'succes' ? '#10B981' : '#2F6BFF' }} />
+            <motion.span
+              className="w-7 h-7 rounded-full flex items-center justify-center flex-none text-white"
+              style={{ background: toast.type === 'erreur' ? '#E8364F' : toast.type === 'succes' ? '#10B981' : 'var(--accent)' }}
+              initial={{ scale: 0.4, rotate: -30 }}
+              animate={{ scale: 1, rotate: 0, transition: { type: 'spring', stiffness: 600, damping: 18, delay: 0.06 } }}
+            >
+              <Icone nom={toast.type === 'erreur' ? 'fermer' : toast.type === 'succes' ? 'coche' : 'info'} taille={14} epaisseur={2.6} couleur="#fff" />
+            </motion.span>
             {toast.texte}
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+      <InfoBulles />
+    </MotionConfig>
   )
 }

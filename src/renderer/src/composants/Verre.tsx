@@ -54,7 +54,13 @@ export function Curseur({ valeur, couleur, onChange, label, className = '' }: { 
 export function Anneau({ valeur, couleur, taille = 40, epaisseur = 4, fond = 'var(--piste)', children }: { valeur: number; couleur: string; taille?: number; epaisseur?: number; fond?: string; children?: React.ReactNode }) {
   const r = (taille - epaisseur) / 2 - 1
   const c = 2 * Math.PI * r
-  const v = Math.max(0, Math.min(1, valeur))
+  // L'anneau se remplit depuis zéro à l'affichage (au lieu d'apparaître déjà plein)
+  const [pret, setPret] = useState(false)
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setPret(true))
+    return () => cancelAnimationFrame(id)
+  }, [])
+  const v = pret ? Math.max(0, Math.min(1, valeur)) : 0
   return (
     <div style={{ position: 'relative', width: taille, height: taille }} className="flex-none">
       <svg aria-hidden="true" width={taille} height={taille} viewBox={`0 0 ${taille} ${taille}`}>
@@ -70,7 +76,7 @@ export function Anneau({ valeur, couleur, taille = 40, epaisseur = 4, fond = 'va
           strokeLinecap="round"
           strokeDasharray={`${c * v} ${c}`}
           transform={`rotate(-90 ${taille / 2} ${taille / 2})`}
-          style={{ transition: 'stroke-dasharray .8s cubic-bezier(.3,1.2,.45,1)' }}
+          style={{ transition: 'stroke-dasharray 1.1s cubic-bezier(.25,1.1,.4,1), opacity .2s' }}
         />
       </svg>
       {children && <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>}
