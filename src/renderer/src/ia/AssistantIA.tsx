@@ -43,19 +43,7 @@ export function AssistantIA() {
 
   return (
     <>
-      <motion.button
-        className="verre souleve fixed z-[60] w-16 h-16 rounded-full flex items-center justify-center p-0"
-        style={{ right: 32, bottom: 28 }}
-        aria-label="Ouvrir l’assistant IA (Ctrl+Maj+A)"
-        title="Assistant IA (Ctrl+Maj+A)"
-        onMouseMove={reflet}
-        onMouseEnter={() => jouer('tick')}
-        onClick={() => basculer()}
-        animate={{ rotate: ouvert ? 45 : 0 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 18 }}
-      >
-        <Icone nom={ouvert ? 'plus' : 'etincelle'} taille={26} couleur="#5B47E0" epaisseur={1.8} />
-      </motion.button>
+      {/* Plus de bulle en bas à droite (elle passait sous la barre) : l'IA s'ouvre depuis la barre du bas ou Ctrl+Maj+A */}
 
       {monte && (
         <AnimatePresence>
@@ -64,7 +52,7 @@ export function AssistantIA() {
             className="verre fixed z-[59] flex flex-col"
             style={{
               right: 32,
-              bottom: 104,
+              bottom: 24,
               width: largeur,
               height: 'min(760px, calc(100vh - 150px))',
               borderRadius: 28,

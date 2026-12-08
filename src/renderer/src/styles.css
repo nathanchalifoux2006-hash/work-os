@@ -577,3 +577,48 @@ input[type='date']::-webkit-calendar-picker-indicator {
     transform: rotate(0.35deg);
   }
 }
+
+/* Écran de veille : aurore (taches de couleur très floues qui dérivent lentement) */
+.aurore {
+  position: absolute;
+  width: 70vw;
+  height: 70vw;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.75;
+  will-change: transform;
+}
+.aurore.a1 {
+  background: #4f7cff;
+  left: -15vw;
+  top: -30vw;
+  animation: aurore1 38s ease-in-out infinite alternate;
+}
+.aurore.a2 {
+  background: #8b5cf6;
+  right: -20vw;
+  top: -10vw;
+  animation: aurore2 46s ease-in-out infinite alternate;
+}
+.aurore.a3 {
+  background: #ec4899;
+  left: 15vw;
+  bottom: -45vw;
+  opacity: 0.55;
+  animation: aurore3 52s ease-in-out infinite alternate;
+}
+@keyframes aurore1 {
+  to {
+    transform: translate(18vw, 12vw) scale(1.15);
+  }
+}
+@keyframes aurore2 {
+  to {
+    transform: translate(-14vw, 16vw) scale(0.9);
+  }
+}
+@keyframes aurore3 {
+  to {
+    transform: translate(10vw, -14vw) scale(1.1);
+  }
+}

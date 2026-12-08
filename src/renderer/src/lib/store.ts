@@ -31,6 +31,8 @@ export interface EtatUI {
   ongletPanneau: Record<string, string>
   /** demande d'ouvrir le choix des applis d'un panneau (depuis les Réglages) */
   choisirApps?: 'musique' | 'messages' | null
+  /** fenêtre « au début d'un Pomodoro » : demandée au 1er Pomodoro ('demarrer') ou depuis les Réglages */
+  choixPomodoro?: 'demarrer' | 'reglages' | null
 }
 
 let etat: EtatUI = {

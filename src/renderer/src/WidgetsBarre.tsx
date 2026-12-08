@@ -122,7 +122,7 @@ function Ressources({ c }: { c: Couleurs }) {
     </span>
   )
   return (
-    <div className="flex flex-col justify-center gap-[5px] flex-none px-2 text-[10.5px]" style={{ color: c.texte2 }}>
+    <button className="border-0 bg-transparent flex flex-col justify-center gap-[5px] flex-none px-2 text-[10.5px] text-left" style={{ color: c.texte2 }} aria-label="Ouvrir le moniteur du PC" onClick={() => (jouer('pop'), api('dock:moniteur'))}>
       <span className="flex items-center gap-2">
         <span className="w-8">CPU</span>
         {barre(r?.cpu ?? 0, (r?.cpu ?? 0) > 85 ? '#E8364F' : '#4F7CFF')}
@@ -137,7 +137,7 @@ function Ressources({ c }: { c: Couleurs }) {
           {r?.ram ?? 0}%
         </span>
       </span>
-    </div>
+    </button>
   )
 }
 

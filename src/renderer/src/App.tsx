@@ -5,6 +5,7 @@ import { Intro } from './composants/Intro'
 import { BarreHaut } from './composants/BarreHaut'
 import { InfoBulles } from './composants/InfoBulles'
 import { Etagere } from './composants/Etagere'
+import { ChoixPomodoro } from './composants/ChoixPomodoro'
 import { brancherFondEcran } from './lib/fondEcran'
 import { brancherInclinaison } from './lib/inclinaison'
 import { EcranObjectif } from './composants/Objectif'
@@ -167,6 +168,7 @@ export function App() {
       // X ou Alt+F4 sur la fenêtre : même chemin que le bouton Quitter (verrou, mot de passe, confirmation)
       ecouter('demander-quitter', () => demanderQuitter()),
       ecouter('ouvrir-reglages', () => ouvrirReglages()),
+      ecouter('ouvrir-onglet', (o: any) => maj({ onglet: o, panneau: null })),
       ecouter('ouvrir-panneau', (p: 'musique' | 'messages') => ouvrirPanneau(p)),
       brancherFondEcran(),
       brancherInclinaison(),
@@ -339,6 +341,7 @@ export function App() {
         )}
       </AnimatePresence>
       <Etagere />
+      <ChoixPomodoro />
       <InfoBulles />
     </MotionConfig>
   )

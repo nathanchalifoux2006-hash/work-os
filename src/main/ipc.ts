@@ -19,8 +19,10 @@ import {
   pomodoroPause,
   pomodoroPasser,
   pomodoroReinitialiser,
-  definirProjetActif
+  definirProjetActif,
+  diffuser
 } from './etat'
+import { toucheMedia } from './helper'
 import {
   infosMotDePasse,
   definirMotDePasse,
@@ -166,7 +168,27 @@ export function enregistrerIpcBase(opts: { modeDev: boolean; verrouillage: boole
   gerer('session:objectif', (o) => modifierObjectif(o))
   gerer('session:terminer', (resultat: string | null) => terminerSession(resultat))
   gerer('projet:actif', (id: number | null) => definirProjetActif(id))
-  gerer('pomo:demarrer', () => pomodoroDemarrer())
+  // Démarrer un Pomodoro : la première fois, on demande ce qui doit se lancer avec (musique, ambiance, son, rien)
+  gerer('pomo:demarrer', () => {
+    const p = etatPartage().pomodoro
+    const nouveau = !!p && !p.enCours && p.phase === 'travail' && p.restant >= p.total
+    const choix = reglages().pomodoroDemarrage as { mode: 'musique' | 'ambiance' | 'son' | 'rien'; ambiance?: string } | undefined
+    if (nouveau && !choix) {
+      montrerAccueil()
+      diffuser('pomodoro:question')
+      return false
+    }
+    pomodoroDemarrer()
+    if (nouveau && choix) {
+      if (choix.mode === 'musique') {
+        // reprend ta musique (Spotify, Apple Music… via les touches média) ; rien ne joue : le panneau Musique s'ouvre
+        if (!etatPartage().morceau?.lecture) toucheMedia('play').catch(() => {})
+        setTimeout(() => !etatPartage().morceau && diffuser('ouvrir-panneau', 'musique'), 2500)
+      } else if (choix.mode === 'ambiance') diffuser('pomodoro:ambiance', choix.ambiance ?? 'pluie')
+      else if (choix.mode === 'son') diffuser('pomodoro:son')
+    }
+    return true
+  })
   gerer('pomo:pause', () => pomodoroPause())
   gerer('pomo:passer', () => pomodoroPasser())
   gerer('pomo:reinitialiser', () => pomodoroReinitialiser())

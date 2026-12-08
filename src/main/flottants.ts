@@ -135,6 +135,11 @@ modules.push({
     gerer('dock:messages', () => basculerFlottant('messages'))
     gerer('dock:reglages', () => basculerFlottant('centre'))
     gerer('dock:musique', () => basculerFlottant('musique'))
+    gerer('dock:moniteur', () => {
+      for (const v of fenetres.keys()) fermer(v)
+      montrerAccueil()
+      diffuser('ouvrir-onglet', 'moniteur')
+    })
     gerer('flottant:panneau', (vue: 'musique' | 'messages', service?: string) => {
       ouvrirFlottant(vue)
       if (service) setTimeout(() => fenetres.get(vue)?.webContents.send('panneau:service', service), 300)

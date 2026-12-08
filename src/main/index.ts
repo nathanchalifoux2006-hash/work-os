@@ -31,6 +31,7 @@ import './navigateurExterne'
 import './flottants'
 import './demarrer'
 import './apercus'
+import './veille'
 
 // --- Modes ---
 // MODE_DEV=1 : verrouillage toujours désactivé (développement).

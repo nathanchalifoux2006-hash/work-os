@@ -1,0 +1,19 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 1200, "js": "'bulle IA : ' + !!document.querySelector('[aria-label^=\"Ouvrir l’assistant IA\"]'); " },
+  { "attente": 300, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Démarrer')?.click(); 'ok'" },
+  { "attente": 1200, "nom": "n1-choix-pomodoro" },
+  { "attente": 200, "js": "[...document.querySelectorAll('[role=dialog] button')].find(b => b.textContent.includes('Une ambiance'))?.click(); 'ok'" },
+  { "attente": 400, "js": "[...document.querySelectorAll('[role=dialog] button')].find(b => b.textContent.trim() === 'Lofi')?.click(); [...document.querySelectorAll('[role=dialog] button')].find(b => b.textContent.trim() === 'Valider')?.click(); 'ok'" },
+  { "attente": 2500, "js": "(async () => { const r = await window.workos.appeler('reglages'); const e = await window.workos.appeler('init'); return 'choix=' + JSON.stringify(r.pomodoroDemarrage) + ' pomodoro en cours=' + e.etat.pomodoro.enCours })()" },
+  { "attente": 300, "nom": "n2-pomodoro-lance" },
+  { "attente": 300, "js": "(async () => { await window.workos.appeler('pomo:reinitialiser'); return 'ok' })()" },
+  { "attente": 300, "js": "window.workos.appeler('debug:diffuser', 'ouvrir-onglet', 'moniteur'); 'ok'" },
+  { "attente": 7000, "nom": "n3-moniteur" },
+  { "attente": 300, "js": "(async () => { await window.workos.appeler('veille:tester'); return 'ok' })()" },
+  { "attente": 3500, "nom": "n4-veille", "ecran": [0, 0, 1920, 1080] },
+  { "attente": 200, "js": "(async () => { await window.workos.appeler('veille:fin'); await window.workos.appeler('reglages:modifier', { veille: { style: 'noir' } }); await window.workos.appeler('veille:tester'); return 'ok' })()" },
+  { "attente": 2500, "nom": "n5-veille-noir", "ecran": [0, 0, 1920, 1080] },
+  { "attente": 200, "js": "(async () => { await window.workos.appeler('veille:fin'); return 'ok' })()" }
+]

@@ -154,6 +154,29 @@ export function Reglages() {
           <Ligne label="Navigateur" aide="Intégré, ou ton vrai navigateur (profil « WorkOS » : tes mots de passe y sont gardés), surveillé par WorkOS avec les mêmes sites autorisés.">
             <ChoixNavigateur valeur={r.navigateurExterne ?? ''} changer={(v) => sauver({ navigateurExterne: v || null })} />
           </Ligne>
+          <Ligne label="Écran de veille" aide="Après quelques minutes sans souris ni clavier (pas pendant une vidéo, de la musique ou un plein écran). Disparaît au moindre geste.">
+            <span className="flex flex-wrap gap-1 justify-end items-center">
+              <Interrupteur label="Écran de veille" valeur={r.veille?.actif !== false} changer={(v) => sauver({ veille: { actif: v } })} />
+              {([1, 3, 5, 10, 15] as const).map((m) => (
+                <button key={m} className="border-0 rounded-full h-8 px-3 text-[12.5px]" style={{ background: (r.veille?.minutes ?? 5) === m ? 'var(--bouton)' : 'var(--piste)', color: (r.veille?.minutes ?? 5) === m ? 'var(--bouton-texte)' : 'var(--texte)' }} onClick={() => (jouer('tick'), sauver({ veille: { minutes: m } }))}>
+                  {m} min
+                </button>
+              ))}
+              {(
+                [
+                  ['horloge', 'Horloge animée'],
+                  ['noir', 'Noir']
+                ] as const
+              ).map(([id, nom]) => (
+                <button key={id} className="border-0 rounded-full h-8 px-3 text-[12.5px]" style={{ background: (r.veille?.style ?? 'horloge') === id ? 'var(--bouton)' : 'var(--piste)', color: (r.veille?.style ?? 'horloge') === id ? 'var(--bouton-texte)' : 'var(--texte)' }} onClick={() => (jouer('tick'), sauver({ veille: { style: id } }))}>
+                  {nom}
+                </button>
+              ))}
+              <button className="btn-verre h-8 px-3 text-[12.5px]" onClick={() => api('veille:tester')}>
+                Essayer
+              </button>
+            </span>
+          </Ligne>
           <Ligne label="Moniteur du PC" aide="Processeur, mémoire et disque en direct, et les applis qui consomment le plus.">
             <button className="btn-noir h-9 px-4 text-[13px] flex items-center gap-2" onClick={() => (jouer('onglet'), maj({ onglet: 'moniteur' }))}>
               <Icone nom="etincelle" taille={13} couleur="currentColor" /> Ouvrir le moniteur
@@ -203,6 +226,11 @@ export function Reglages() {
         </Section>
 
         <Section titre="Pomodoro" icone="horloge">
+          <Ligne label="Au début d’un Pomodoro" aide="Ta musique, une ambiance, un son de départ ou rien.">
+            <button className="btn-verre h-9 px-4 text-[13px]" onClick={() => (jouer('pop'), maj({ choixPomodoro: 'reglages' }))}>
+              {({ musique: 'Ma musique', ambiance: 'Une ambiance', son: 'Un son de départ', rien: 'Rien' } as Record<string, string>)[r.pomodoroDemarrage?.mode ?? ''] ?? 'Choisir'} · changer
+            </button>
+          </Ligne>
           <Ligne label="Travail">
             <Nombre valeur={p.travail ?? 25} min={5} max={120} suffixe="min" changer={(v) => sauver({ pomodoro: { travail: v } })} />
           </Ligne>
