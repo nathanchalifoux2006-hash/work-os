@@ -4,6 +4,7 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { api } from './api'
 import { toast } from './store'
 import { jouer } from './sons'
+import { annoncerLancement } from '../composants/Lancement'
 import type { Projet } from '../../../shared/types'
 
 let projets: Projet[] = []
@@ -33,9 +34,10 @@ export function useProjets(): Projet[] {
 
 export async function lancerProjet(p: Projet, fichier?: string) {
   jouer('pop')
+  if (p.logiciel || p.fichiers.some((f) => /\.(uproject|uefnproject)$/i.test(f))) annoncerLancement(p.logiciel ?? (p.fichiers.some((f) => /\.uefnproject$/i.test(f)) ? 'uefn' : 'unreal'))
   const r = await api('projets:lancer', p.id, fichier).catch((e: Error) => ({ ok: false, raison: e.message }))
   if (r && !r.ok) toast(r.raison ?? 'Impossible de lancer', 'erreur')
-  else toast(`${p.nom} : c’est parti !`, 'succes')
+
 }
 
 export const COULEURS_PROJET = ['#2F6BFF', '#0E9AAE', '#F2701F', '#E8364F', '#8B5CF6', '#E0408F', '#1F9D55', '#C98A00', '#5B6B86']

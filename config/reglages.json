@@ -23,7 +23,7 @@
   "finDeJournee": { "actif": true, "heure": "23:00" },
   "raccourcis": { "accueil": "Ctrl+Shift+Space", "assistant": "Ctrl+Shift+A" },
   "cacherBarreWindows": true,
-  "miniBarre": { "active": true, "masquerEnPleinEcran": true },
+  "miniBarre": { "_aide": "Ancienne barre du haut, remplacée par la barre WorkOS en bas de l'écran", "active": false, "masquerEnPleinEcran": true },
   "antiImpulsionSecondes": 30,
   "tentativesAvantDelai": 5,
   "demarrage": { "animation": true, "objectif": true }

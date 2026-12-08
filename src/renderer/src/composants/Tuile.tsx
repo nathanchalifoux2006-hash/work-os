@@ -4,6 +4,7 @@ import { api, initiales, rgba } from '../lib/api'
 import { jouer } from '../lib/sons'
 import { maj, ouvrirNavigateur, toast, useMagasin } from '../lib/store'
 import { Icone } from './Icone'
+import { annoncerLancement } from './Lancement'
 import type { LogicielDetecte } from '../../../shared/types'
 
 export function IconeLogiciel({ l, couleur, taille = 60, grise }: { l: LogicielDetecte; couleur: string; taille?: number; grise?: boolean }) {
@@ -62,6 +63,7 @@ export function IconeLogiciel({ l, couleur, taille = 60, grise }: { l: LogicielD
 }
 
 export async function lancer(l: LogicielDetecte, version?: string) {
+  if (l.typeCible !== 'web') annoncerLancement(l.aliasDe ?? l.id)
   const r = await api('lancer', l.id, version).catch((e: Error) => ({ ok: false, raison: e.message }))
   if (r?.ok && r.web) ouvrirNavigateur(r.web)
   else if (r && !r.ok) toast(r.raison ?? 'Impossible de lancer', 'erreur')

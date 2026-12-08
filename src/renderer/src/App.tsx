@@ -14,6 +14,7 @@ import { definirFichiersAmbiance, restaurer as restaurerAmbiance } from './lib/a
 import { Icone } from './composants/Icone'
 import { Navigateur } from './pages/Navigateur'
 import { PanneauxLateraux } from './composants/PanneauLateral'
+import { EcranLancement } from './composants/Lancement'
 import { api, dansPlage, ecouter } from './lib/api'
 import { definirSonsPersos, jouer, reglerSons } from './lib/sons'
 import { demanderJeton, lire, maj, ouvrirNavigateur, useMagasin, toast as afficherToast } from './lib/store'
@@ -243,6 +244,7 @@ export function App() {
       </AnimatePresence>
       <AnimatePresence>{quitter && <Quitter key="quitter" jeton={quitter} fermer={() => setQuitter(null)} />}</AnimatePresence>
       <PanneauxLateraux />
+      <EcranLancement />
       <FenetreInstallation />
       <DemandeMotDePasse />
 

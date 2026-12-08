@@ -1,9 +1,12 @@
-// Barre WorkOS : logiciels ouverts en ce moment. Cachée sous le bord de l'écran, elle glisse quand la souris touche le bas.
+// Barre WorkOS (bas de l'écran) : vraie fenêtre en verre acrylique de Windows 11.
+// Gauche : retour à WorkOS. Milieu : logiciels ouverts en ce moment. Droite : minuteur et musique.
+// Elle reste sous le bord de l'écran et monte quand la souris touche le bas.
 
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { api, ecouter, initiales, rgba } from './lib/api'
-import { jouer } from './lib/sons'
+import { api, ecouter, formatMinuteur, initiales, rgba } from './lib/api'
+import { jouer, reglerSons } from './lib/sons'
+import { maj, useMagasin } from './lib/store'
 import { Icone, LogoWorkOS } from './composants/Icone'
 
 interface AppOuverte {
@@ -18,84 +21,123 @@ interface AppOuverte {
 
 export function Dock() {
   const [apps, setApps] = useState<AppOuverte[]>([])
-  const [visible, setVisible] = useState(false)
   const [survol, setSurvol] = useState<number | null>(null)
+  const p = useMagasin((e) => e.etat?.pomodoro)
+  const morceau = useMagasin((e) => e.etat?.morceau)
+  const sombre = useMagasin((e) => !!e.theme?.palettes?.[e.reglages.palette ?? 'verre']?.sombre)
 
   useEffect(() => {
-    const off = [ecouter('dock-apps', setApps), ecouter('dock-visible', setVisible)]
+    document.documentElement.style.background = 'transparent'
+    document.body.style.background = 'transparent'
+    api('init').then((i) => i && maj({ etat: i.etat, reglages: i.reglages, theme: i.theme }))
+    const off = [ecouter('dock-apps', setApps), ecouter('etat', (e) => maj({ etat: e })), ecouter('reglages', (r) => (maj({ reglages: r }), reglerSons(r.sons?.volumeInterface ?? 0.35, !!r.sons?.muet)))]
     return () => off.forEach((f) => f())
   }, [])
 
+  const texte = sombre ? '#EEF1F7' : '#0F1424'
+  const texte2 = sombre ? 'rgba(238,241,247,.65)' : 'rgba(15,20,36,.55)'
+  const pastille = sombre ? 'rgba(255,255,255,.10)' : 'rgba(255,255,255,.55)'
+  const couleurPomo = p?.phase === 'travail' ? '#4F7CFF' : '#10B981'
+
   return (
-    <div className="h-screen flex items-end justify-center pb-2 overflow-hidden">
-      <motion.div
-        className="flex items-center gap-2 px-3"
-        style={{
-          height: 76,
-          borderRadius: 26,
-          background: 'linear-gradient(165deg, rgba(255,255,255,.82), rgba(255,255,255,.55))',
-          border: '1px solid rgba(255,255,255,.9)',
-          boxShadow: 'inset 0 1px 0 #fff, 0 16px 40px -12px rgba(30,45,90,.45)',
-          backdropFilter: 'blur(18px) saturate(190%)'
-        }}
-        initial={false}
-        animate={{ y: visible ? 0 : 110, opacity: visible ? 1 : 0 }}
-        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-      >
-        <button className="border-0 bg-transparent p-1 rounded-2xl flex-none" title="Accueil WorkOS (Ctrl+Maj+Espace)" aria-label="Accueil WorkOS" onClick={() => (jouer('pop'), api('dock:accueil'))}>
-          <LogoWorkOS taille={50} />
-        </button>
-        <span className="w-px h-10 mx-1" style={{ background: 'rgba(15,20,36,.12)' }} />
+    <div
+      className="h-screen w-screen flex items-center gap-2 px-2 select-none"
+      style={{ background: sombre ? 'rgba(14,18,32,.35)' : 'rgba(255,255,255,.32)', color: texte, fontFamily: 'Inter, system-ui, sans-serif' }}
+    >
+      <button className="border-0 bg-transparent p-1 rounded-2xl flex-none" title="Revenir à WorkOS (Ctrl+Maj+Espace)" aria-label="Revenir à WorkOS" onClick={() => (jouer('pop'), api('dock:accueil'))}>
+        <LogoWorkOS taille={44} />
+      </button>
+      <span className="w-px h-8 mx-1 flex-none" style={{ background: texte2, opacity: 0.35 }} />
+
+      <div className="flex items-center gap-2 flex-1 min-w-0 overflow-hidden">
+        {apps.length === 0 && (
+          <span className="text-[12px] px-2" style={{ color: texte2 }}>
+            Aucun logiciel ouvert
+          </span>
+        )}
         <AnimatePresence>
           {apps.map((a) => (
             <motion.div
               key={a.hwnd}
               layout
-              initial={{ scale: 0.4, opacity: 0 }}
+              initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.4, opacity: 0 }}
-              className="relative flex flex-col items-center"
+              exit={{ scale: 0.5, opacity: 0 }}
+              className="relative flex flex-col items-center flex-none"
               onMouseEnter={() => (setSurvol(a.hwnd), jouer('tick'))}
               onMouseLeave={() => setSurvol(null)}
             >
               <motion.button
-                className="border-0 p-0 rounded-[16px] flex items-center justify-center overflow-hidden"
-                style={{ width: 54, height: 54, background: a.icone ? 'rgba(255,255,255,.95)' : `linear-gradient(150deg, ${rgba(a.couleur, 0.75)}, ${a.couleur})`, boxShadow: `0 8px 18px -8px ${rgba(a.couleur, 0.7)}` }}
-                whileHover={{ y: -6, scale: 1.08 }}
+                className="border-0 p-0 rounded-[13px] flex items-center justify-center overflow-hidden"
+                style={{ width: 44, height: 44, background: a.icone ? pastille : `linear-gradient(150deg, ${rgba(a.couleur, 0.75)}, ${a.couleur})` }}
+                whileHover={{ y: -3, scale: 1.08 }}
                 whileTap={{ scale: 0.9 }}
                 title={`${a.nom} — ${a.titre}`}
                 aria-label={a.nom}
                 onClick={() => (jouer('pop'), api('dock:aller', a.hwnd))}
               >
                 {a.icone ? (
-                  <img src={a.icone} alt="" className="w-9 h-9" draggable={false} />
+                  <img src={a.icone} alt="" className="w-8 h-8 object-contain" draggable={false} />
                 ) : a.logo ? (
-                  <img src={a.logo} alt="" className="w-7 h-7" style={{ filter: 'brightness(0) invert(1)' }} draggable={false} />
+                  <img src={a.logo} alt="" className="w-6 h-6" style={{ filter: 'brightness(0) invert(1)' }} draggable={false} />
                 ) : (
-                  <span className="text-white font-bold text-[15px]">{initiales(a.nom)}</span>
+                  <span className="text-white font-bold text-[13px]">{initiales(a.nom)}</span>
                 )}
               </motion.button>
-              <span className="mt-1 w-1.5 h-1.5 rounded-full" style={{ background: a.actif ? '#0F1424' : 'rgba(15,20,36,.25)' }} />
+              <span className="absolute -bottom-[5px] w-1 h-1 rounded-full" style={{ background: a.actif ? texte : texte2, opacity: a.actif ? 1 : 0.5 }} />
               <AnimatePresence>
                 {survol === a.hwnd && (
                   <motion.button
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     exit={{ scale: 0 }}
-                    className="absolute -top-1 -right-1 w-5 h-5 rounded-full border-0 p-0 flex items-center justify-center"
+                    className="absolute -top-1 -right-1 w-[18px] h-[18px] rounded-full border-0 p-0 flex items-center justify-center"
                     style={{ background: '#0F1424' }}
                     aria-label={`Fermer ${a.nom}`}
                     title={`Fermer ${a.nom}`}
                     onClick={() => (jouer('whoosh'), api('dock:fermer', a.hwnd))}
                   >
-                    <Icone nom="fermer" taille={10} couleur="#fff" epaisseur={3} />
+                    <Icone nom="fermer" taille={9} couleur="#fff" epaisseur={3} />
                   </motion.button>
                 )}
               </AnimatePresence>
             </motion.div>
           ))}
         </AnimatePresence>
-      </motion.div>
+      </div>
+
+      <span className="w-px h-8 mx-1 flex-none" style={{ background: texte2, opacity: 0.35 }} />
+      {p && (
+        <button
+          className="border-0 rounded-full flex items-center gap-2 h-10 px-3 flex-none"
+          style={{ background: pastille, color: texte }}
+          title={p.enCours ? 'Mettre le pomodoro en pause' : 'Démarrer le pomodoro'}
+          onClick={() => (jouer('pop'), api(p.enCours ? 'pomo:pause' : 'pomo:demarrer'))}
+        >
+          <Icone nom={p.enCours ? 'pause' : 'lecture'} taille={12} couleur={couleurPomo} epaisseur={2.6} />
+          <span className="text-[15px] font-bold" style={{ fontVariantNumeric: 'tabular-nums', color: couleurPomo }}>
+            {formatMinuteur(p.restant)}
+          </span>
+        </button>
+      )}
+      <div className="flex items-center gap-1 flex-none pr-1">
+        {morceau?.titre && (
+          <span className="text-[11px] max-w-[120px] truncate mr-1" style={{ color: texte2 }} title={`${morceau.titre} — ${morceau.artiste}`}>
+            {morceau.titre}
+          </span>
+        )}
+        {(
+          [
+            ['precedent', 'prev', 'Précédent'],
+            [morceau?.lecture ? 'pause' : 'lecture', 'play', 'Lecture / pause'],
+            ['suivant', 'next', 'Suivant']
+          ] as const
+        ).map(([ic, a, label]) => (
+          <button key={a} className="border-0 rounded-full w-9 h-9 flex items-center justify-center p-0" style={{ background: a === 'play' ? texte : 'transparent' }} aria-label={label} title={label} onClick={() => (jouer('pop'), api('media', a))}>
+            <Icone nom={ic} taille={13} couleur={a === 'play' ? (sombre ? '#0F1424' : '#fff') : texte} epaisseur={2.4} />
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

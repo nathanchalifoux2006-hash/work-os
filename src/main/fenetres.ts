@@ -47,6 +47,8 @@ export function creerFenetrePrincipale(opts: { pleinEcran: boolean; kiosque: boo
   securiserLiens(fenetrePrincipale)
   fenetrePrincipale.once('ready-to-show', () => {
     fenetrePrincipale?.show()
+    // WorkOS est le fond de l'écran, jamais « toujours au-dessus » : les logiciels lancés passent devant.
+    fenetrePrincipale?.setAlwaysOnTop(false)
     if (!opts.pleinEcran) fenetrePrincipale?.maximize()
   })
   charger(fenetrePrincipale, '')

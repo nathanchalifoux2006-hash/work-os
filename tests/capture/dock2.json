@@ -1,0 +1,9 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 300, "js": "(async () => { await window.workos.appeler('pomo:demarrer'); await window.workos.appeler('reduire'); return (await window.workos.appeler('ouverts')).map(o => o.exe) })()" },
+  { "attente": 8000, "js": "(async () => { await window.workos.appeler('dock:test-visible', true); return 'ok' })()" },
+  { "attente": 1200, "fenetre": "dock", "js": "[...document.querySelectorAll('button[aria-label]')].map(b => b.getAttribute('aria-label'))" },
+  { "attente": 300, "nom": "d1-barre-acrylique", "ecran": [0, -110, 1920, 110] },
+  { "attente": 200, "js": "(async () => { await window.workos.appeler('dock:test-visible', false); return 'ok' })()" }
+]

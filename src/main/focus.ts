@@ -59,7 +59,7 @@ function majFiltreNuit(f: InfoFenetre | null) {
 
 function majMiniBarre(f: InfoFenetre | null) {
   const r = reglages()
-  if (r.miniBarre?.active === false || !f) {
+  if (r.miniBarre?.active !== true || !f) {
     miniBarre?.hide()
     return
   }

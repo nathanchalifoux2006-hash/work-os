@@ -4,7 +4,8 @@
 // - elle n'existe pas quand rien n'est ouvert ;
 // - elle reste cachée sous le bord de l'écran et ne glisse vers le haut que quand la souris touche le bas de l'écran.
 
-import { BrowserWindow, screen, app } from 'electron'
+import { BrowserWindow, screen, app, nativeTheme } from 'electron'
+import { lireConfig } from './config'
 import { join } from 'path'
 import { gerer } from './ipc'
 import { modules } from './modules'
@@ -24,7 +25,10 @@ let derniereProximite = 0
 let ouverts: FenetreOuverte[] = []
 let barreCachee = false
 let tic = 0
-const HAUTEUR = 96
+let animation: NodeJS.Timeout | null = null
+let testForce = false
+const HAUTEUR = 64
+const MARGE = 10
 
 function charger(w: BrowserWindow) {
   const url = process.env['ELECTRON_RENDERER_URL']
@@ -33,77 +37,105 @@ function charger(w: BrowserWindow) {
 }
 
 function largeurDock() {
-  return Math.min(1200, 120 + ouverts.length * 68)
+  // logo + séparateurs + apps + minuteur et musique
+  return Math.min(1400, 520 + Math.max(1, ouverts.length) * 54)
 }
 
-function creerDock() {
-  if (dock && !dock.isDestroyed()) return dock
+function positions() {
   const zone = screen.getPrimaryDisplay().bounds
   const l = largeurDock()
+  const x = Math.round(zone.x + (zone.width - l) / 2)
+  return { l, x, yVisible: zone.y + zone.height - HAUTEUR - MARGE, yCache: zone.y + zone.height + 4 }
+}
+
+/**
+ * La barre est une vraie fenêtre en verre acrylique de Windows 11 : elle floute ce qui est derrière
+ * (ton logiciel), ce qu'aucun effet CSS ne peut faire dans une fenêtre séparée.
+ */
+function creerDock() {
+  if (dock && !dock.isDestroyed()) return dock
+  const p = positions()
   dock = new BrowserWindow({
-    width: l,
+    width: p.l,
     height: HAUTEUR,
-    x: Math.round(zone.x + (zone.width - l) / 2),
-    y: zone.y + zone.height - HAUTEUR,
+    x: p.x,
+    y: p.yCache,
     frame: false,
-    transparent: true,
     resizable: false,
+    movable: false,
     skipTaskbar: true,
     alwaysOnTop: true,
     focusable: false, // cliquer dans la barre ne vole pas le focus au logiciel
     show: false,
-    hasShadow: false,
+    backgroundMaterial: 'acrylic',
+    backgroundColor: '#00000000',
     webPreferences: { preload: join(__dirname, '../preload/index.js'), contextIsolation: true, sandbox: false }
   })
   dock.setAlwaysOnTop(true, 'screen-saver')
-  dock.setIgnoreMouseEvents(true) // cachée = la souris passe à travers
   charger(dock)
   dock.on('closed', () => (dock = null))
   return dock
 }
 
+/** Glisse la fenêtre vers le haut (visible) ou sous le bord de l'écran (cachée). */
+function glisser(versVisible: boolean) {
+  if (!dock) return
+  if (animation) clearInterval(animation)
+  const p = positions()
+  const depart = dock.getBounds().y
+  const arrivee = versVisible ? p.yVisible : p.yCache
+  const debut = Date.now()
+  const duree = versVisible ? 200 : 160
+  animation = setInterval(() => {
+    if (!dock || dock.isDestroyed()) return clearInterval(animation!)
+    const t = Math.min(1, (Date.now() - debut) / duree)
+    const e = 1 - Math.pow(1 - t, 3)
+    dock.setBounds({ x: p.x, y: Math.round(depart + (arrivee - depart) * e), width: p.l, height: HAUTEUR })
+    if (t >= 1) {
+      clearInterval(animation!)
+      animation = null
+    }
+  }, 12)
+}
+
 function placer() {
   if (!dock) return
-  const zone = screen.getPrimaryDisplay().bounds
-  const l = largeurDock()
-  dock.setBounds({ x: Math.round(zone.x + (zone.width - l) / 2), y: zone.y + zone.height - HAUTEUR, width: l, height: HAUTEUR })
+  const p = positions()
+  dock.setBounds({ x: p.x, y: visible ? p.yVisible : p.yCache, width: p.l, height: HAUTEUR })
 }
 
 function definirVisible(v: boolean) {
   if (!dock || visible === v) return
   visible = v
-  dock.setIgnoreMouseEvents(!v)
   dock.webContents.send('dock-visible', v)
+  glisser(v)
 }
 
-/** Toutes les 120 ms : la souris touche-t-elle le bas de l'écran ? */
+/** Toutes les 100 ms : la souris touche-t-elle le bas de l'écran ? (pas quand WorkOS est devant : il a déjà tout) */
 function suivreSouris() {
-  if (!dock || ouverts.length === 0) return
+  if (!dock || testForce) return
   const p = screen.getCursorScreenPoint()
-  const d = screen.getDisplayNearestPoint(p).bounds
   const principal = screen.getPrimaryDisplay().bounds
+  const d = screen.getDisplayNearestPoint(p).bounds
   if (d.x !== principal.x || d.y !== principal.y) return definirVisible(false)
+  if (fenetrePrincipale?.isFocused()) return definirVisible(false)
   const bas = principal.y + principal.height
-  const b = dock.getBounds()
-  const dansLaBarre = visible && p.y >= bas - HAUTEUR && p.x >= b.x - 20 && p.x <= b.x + b.width + 20
+  const pos = positions()
+  const dansLaBarre = visible && p.y >= bas - HAUTEUR - MARGE - 6 && p.x >= pos.x - 20 && p.x <= pos.x + pos.l + 20
   if (p.y >= bas - 2 || dansLaBarre) {
     derniereProximite = Date.now()
     definirVisible(true)
-  } else if (visible && Date.now() - derniereProximite > 700) definirVisible(false)
+  } else if (visible && Date.now() - derniereProximite > 600) definirVisible(false)
 }
 
 async function majOuverts() {
   const liste = await fenetresOuvertes().catch(() => [] as FenetreOuverte[])
   const avant = JSON.stringify(ouverts.map((o) => o.hwnd))
   ouverts = liste
-  if (ouverts.length === 0) {
-    definirVisible(false)
-    dock?.hide()
-  } else {
-    const d = creerDock()
-    if (JSON.stringify(ouverts.map((o) => o.hwnd)) !== avant) placer()
-    if (!d.isVisible()) d.showInactive()
-  }
+  // la barre existe dès que WorkOS tourne (minuteur, musique, retour à l'accueil) ; elle reste cachée sous l'écran
+  const d = creerDock()
+  if (JSON.stringify(ouverts.map((o) => o.hwnd)) !== avant) placer()
+  if (!d.isVisible()) d.showInactive()
   envoyer()
 }
 
@@ -151,7 +183,15 @@ modules.push({
     })
     gerer('dock:accueil', () => montrerAccueil())
     gerer('barre:restaurer', () => restaurerBarreWindows())
+    if (process.env.WORKOS_CAPTURE) gerer('dock:test-visible', (v: boolean) => (testForce = v, definirVisible(v)))
     // En mode kiosque il n'y a pas de barre Windows (le bureau est remplacé) ; dans les tests automatiques on n'y touche pas.
+    // Verre acrylique clair pour les thèmes clairs, foncé pour les thèmes sombres
+    const majTheme = () => {
+      const pal = lireConfig<any>('theme').palettes?.[reglages().palette ?? 'verre']
+      nativeTheme.themeSource = pal?.sombre ? 'dark' : 'light'
+    }
+    majTheme()
+    setInterval(majTheme, 5000)
     const cacher = !kiosque && !process.env.WORKOS_CAPTURE && reglages().cacherBarreWindows !== false
     if (cacher) cacherBarreWindows()
     // Filets de sécurité : la barre revient même si WorkOS s'arrête brutalement.
@@ -161,7 +201,7 @@ modules.push({
       console.error(e)
       restaurerBarreWindows()
     })
-    setInterval(suivreSouris, 120)
+    setInterval(suivreSouris, 100)
   },
   seconde() {
     tic++

@@ -68,15 +68,27 @@ export function Icone({ nom, taille = 20, couleur = 'currentColor', epaisseur = 
   )
 }
 
+/** Logo WorkOS : une goutte de verre liquide sur un dégradé indigo → violet → rose. */
 export function LogoWorkOS({ taille = 34 }: { taille?: number }) {
+  const id = 'lg' + taille
   return (
-    <div
-      style={{ width: taille, height: taille, borderRadius: taille / 3, background: 'linear-gradient(150deg,#4C82FF,#8B5CF6)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.5)' }}
-      className="flex items-center justify-center flex-none"
-    >
-      <svg aria-hidden="true" width={taille * 0.53} height={taille * 0.53} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 6l4.5 12L12 8l4.5 10L21 6" />
-      </svg>
-    </div>
+    <svg width={taille} height={taille} viewBox="0 0 48 48" aria-hidden="true" className="flex-none" style={{ filter: 'drop-shadow(0 4px 10px rgba(124,58,237,.35))' }}>
+      <defs>
+        <linearGradient id={id + 'f'} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#4F7CFF" />
+          <stop offset="0.55" stopColor="#8B5CF6" />
+          <stop offset="1" stopColor="#EC4899" />
+        </linearGradient>
+        <linearGradient id={id + 'g'} x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0" stopColor="#FFFFFF" stopOpacity="1" />
+          <stop offset="1" stopColor="#FFFFFF" stopOpacity="0.72" />
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="46" height="46" rx="14" fill={`url(#${id}f)`} />
+      <rect x="1" y="1" width="46" height="46" rx="14" fill="none" stroke="#fff" strokeOpacity=".35" />
+      <path d="M24 9.5c5.2 7 10.5 12.6 10.5 18.9a10.5 10.5 0 0 1-21 0C13.5 22.1 18.8 16.5 24 9.5z" fill={`url(#${id}g)`} />
+      <path d="M19.2 27.6a5.2 5.2 0 0 0 4.4 5.6" fill="none" stroke="#8B5CF6" strokeOpacity=".55" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="33.5" cy="12.5" r="2.3" fill="#fff" fillOpacity=".85" />
+    </svg>
   )
 }
