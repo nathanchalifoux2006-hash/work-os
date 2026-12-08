@@ -16,7 +16,7 @@ Rien pour l’instant. Si une action est bloquée (droits administrateur, contr�
 | 2b | Installer un logiciel manquant d’un clic (ta demande du 7 décembre) | Terminée |
 | 3 | Focus : objectif de session, Pomodoro, mini-barre, raccourci global, musique, sons d’ambiance | Terminée |
 | 4 | Navigateur et IA : navigateur intégré, sites autorisés, école, YouTube « tutos seulement », assistant IA | Terminée |
-| 5 | Suivi : temps par logiciel/projet/site, tableau de bord, score Focus, XP, défis, séries, badges | À faire |
+| 5 | Suivi : temps par logiciel/projet/site, tableau de bord, score Focus, XP, défis, séries, badges | Terminée |
 | 6 | Mot de passe : création, hash, code de secours, réglages protégés, anti-impulsion | À faire |
 | 7 | Verrouillage : scripts du mode kiosque (prêts mais jamais exécutés par Claude), blocage des touches, surveillance | À faire |
 | 8 | Finitions : installateur .exe, README, performances | À faire |
@@ -141,6 +141,21 @@ Fait :
 
 - Connexion Google dans les fenêtres intégrées : WorkOS se présente comme un Chrome normal (sans la mention « Electron »), ce qui suffit en général. Si Google refuse quand même (« navigateur non sécurisé ») : pour Claude et ChatGPT, utilise « Continuer avec l’e-mail » ; pour Gemini, connecte-toi une fois depuis ton compte principal Windows n’aidera pas (sessions séparées) → l’alternative fiable est de te connecter avec un **mot de passe d’application** ou une clé d’accès (passkey) Google. Noté pour test de ton côté.
 - La liste des sites autorisés n’accepte que des noms de domaine valides (ex. `docs.unrealengine.com`).
+
+## Phase 5 — Suivi et motivation
+
+Fait :
+
+- **Suivi du temps** chaque seconde : fenêtre au premier plan → logiciel du catalogue, catégorie, projet actif ; dans le navigateur de WorkOS → temps par site. Pause automatique après **5 min** sans souris ni clavier (`inactiviteMinutes`) et quand l’écran est verrouillé. Écriture en base toutes les 15 s (`data/suivi.db`), export **CSV** (onglet Stats).
+- **Onglet Stats** (inspiré de ta maquette « Tableau de performance ») : temps aujourd’hui / 7 jours / 30 jours, score Focus en anneau, série et record, niveau avec barre d’XP, « Ta journée » (frise de 6 h à minuit colorée par catégorie), « Ta semaine » (barres + ligne d’objectif), répartition par logiciel, catégorie, projet et site (barres animées), calendrier de chaleur sur 26 semaines façon GitHub, badges, historique des sessions.
+- **Score Focus** (0 à 100 %) = temps dans les logiciels de création (et sur les sites autorisés du navigateur) ÷ temps de session, + 2 points par pomodoro terminé (bonus max 10). Vert à partir de 67 %, jaune de 34 à 66 %, rouge en dessous. Réglable dans `config/reglages.json` → `scoreFocus`.
+- **XP et niveaux** : 1 XP par minute de création, 25 par pomodoro, 10 par tâche cochée, 200 par projet terminé, 50 par badge, + XP du défi. Niveaux avec titres (Apprenti, Bricoleur, Artisan, Créateur, Maître artisan, Virtuose, Grand maître, Légende), animation + son à chaque niveau.
+- **Défi du jour** (accueil) : tiré parmi 6 modèles selon la date, et **adapté à tes habitudes** (ex. le défi « heures de création » vise 115 % de ta moyenne des 7 derniers jours, entre 30 min et 4 h). XP et confettis quand il est réussi.
+- **Série** : jours d’affilée avec au moins 60 min de création (`serieSeuilMinutes`), + record.
+- **23 badges** (Premier pas, Architecte irréel = 1 h sur Unreal, Bâtisseur d’îles = 1 h sur UEFN, Marathon = 10 pomodoros en un jour, Semaine en feu = série de 7 jours, Centurion = 100 h de création, Lève-tôt, Laser = 90 % de focus sur 2 h, Élève studieux = 5 h de tutos, Touche-à-tout…), débloqués avec animation et son.
+- **Fin de session** : bouton « Terminer la session » → récap (durée, logiciels utilisés, pomodoros, score, XP, défi) + « Objectif atteint ? Oui / En partie / Non », enregistré dans l’historique.
+- **Fin de journée** (23 h par défaut, `finDeJournee.heure`) : bilan (temps, score, XP, défi, série) et rappel doux d’aller dormir.
+- Ton toujours bienveillant : jamais de reproche, l’app célèbre ce qui est fait.
 
 ## Bugs connus
 

@@ -4,6 +4,9 @@ import { useEffect, useState } from 'react'
 import { Anneau, Verre } from '../composants/Verre'
 import { api, formatDuree, salutation } from '../lib/api'
 import { useMagasin } from '../lib/store'
+import { jouer } from '../lib/sons'
+import { AnimatePresence } from 'framer-motion'
+import { RecapSession } from '../composants/RecapSession'
 
 export interface Resume {
   score: number
@@ -30,6 +33,8 @@ export function useResume() {
 export function Entete({ changerObjectif }: { changerObjectif: () => void }) {
   const prenom = useMagasin((e) => e.reglages.prenom ?? 'Nathan')
   const objectif = useMagasin((e) => e.etat?.session?.objectif)
+  const session = useMagasin((e) => e.etat?.session)
+  const [recap, setRecap] = useState(false)
   const r = useResume()
   const [, f] = useState(0)
   useEffect(() => {
@@ -62,7 +67,13 @@ export function Entete({ changerObjectif }: { changerObjectif: () => void }) {
               Fixer un objectif pour cette session
             </button>
           )}
+          {session && (
+            <button className="ml-3 border-0 rounded-full px-3 py-1 text-[12px] font-semibold align-middle" style={{ background: 'var(--piste)', color: 'var(--texte2)' }} onClick={() => (jouer('pop'), setRecap(true))}>
+              Terminer la session
+            </button>
+          )}
         </p>
+        <AnimatePresence>{recap && <RecapSession fermer={() => setRecap(false)} />}</AnimatePresence>
       </div>
       <div className="flex gap-[10px] flex-wrap">
         {pastilles.map((s) => (

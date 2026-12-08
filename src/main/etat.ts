@@ -122,9 +122,10 @@ function finDePhase(naturelle: boolean) {
     let termines = p.terminesAujourdhui
     if (naturelle) {
       const jour = jourLocal()
-      bd().prepare('INSERT INTO pomodoros (ts, jour, minutes, projet_id, sans_distraction) VALUES (?, ?, ?, ?, ?)').run(Date.now(), jour, Math.round(p.total / 60), etat.projetActifId, distractions === 0 ? 1 : 0)
+      bd().prepare('INSERT INTO pomodoros (ts, jour, minutes, projet_id, sans_distraction) VALUES (?, ?, ?, ?, ?)').run(Date.now(), jour, Math.round(p.total / 60), etat.projetActifId, distractions < 60 ? 1 : 0)
       termines++
-      bus.emit('pomodoro-termine', { sansDistraction: distractions === 0 })
+      // « sans distraction » = moins d'une minute passée hors des logiciels de création pendant le pomodoro
+      bus.emit('pomodoro-termine', { sansDistraction: distractions < 60 })
     }
     const longue = p.numero >= r.sessionsAvantLonguePause
     const phase = longue ? 'longuePause' : 'pause'

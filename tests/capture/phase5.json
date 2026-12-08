@@ -1,0 +1,14 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 600, "js": "(() => { const i = document.querySelector('input[aria-label=\"Objectif de la session\"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'Éclairage scène 3'); i.dispatchEvent(new Event('input', { bubbles: true })); return 'ok' })()" },
+  { "attente": 300, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('parti'))?.click(); 'ok'" },
+  { "attente": 12000, "js": "(async () => { const a = window.workos.appeler; return [await a('stats:resume'), await a('stats:defi')] })()" },
+  { "attente": 300, "nom": "60-accueil-defi" },
+  { "attente": 300, "js": "[...document.querySelectorAll('nav button')].find(b => b.textContent === 'Stats').click(); 'ok'" },
+  { "attente": 2500, "nom": "61-stats" },
+  { "attente": 200, "js": "document.getElementById('defilement').scrollTo(0, 1100); 'ok'" },
+  { "attente": 900, "nom": "62-stats-bas" },
+  { "attente": 200, "js": "[...document.querySelectorAll('nav button')].find(b => b.textContent === 'Accueil').click(); 'ok'" },
+  { "attente": 900, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Terminer la session'))?.click(); 'ok'" },
+  { "attente": 1500, "nom": "63-recap" }
+]

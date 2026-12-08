@@ -10,6 +10,7 @@ import { jouer } from '../lib/sons'
 import { useMagasin } from '../lib/store'
 import { AssistantIA } from '../ia/AssistantIA'
 import { FinDeJournee } from './FinDeJournee'
+import { Celebrations } from './Celebrations'
 
 const CONSEILS = [
   { icone: 'goutte', texte: 'Bois un grand verre d’eau.' },
@@ -117,6 +118,7 @@ export function Superpositions() {
       <RappelYeux />
       <AssistantIA />
       <FinDeJournee />
+      <Celebrations />
     </>
   )
 }
