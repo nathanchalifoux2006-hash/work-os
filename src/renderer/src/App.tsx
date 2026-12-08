@@ -9,6 +9,7 @@ import { Quitter } from './composants/Quitter'
 import { Accueil } from './pages/Accueil'
 import { Pages } from './pages/Pages'
 import { Superpositions } from './composants/Superpositions'
+import { FenetreInstallation } from './composants/Installation'
 import { api, dansPlage, ecouter } from './lib/api'
 import { definirSonsPersos, jouer, reglerSons } from './lib/sons'
 import { demanderJeton, lire, maj, ouvrirNavigateur, useMagasin } from './lib/store'
@@ -113,7 +114,10 @@ export function App() {
       ecouter('ouvrir-web', (u: string) => ouvrirNavigateur(u)),
       ecouter('aller', (o) => maj({ onglet: o })),
       ecouter('pomodoro-fin', () => jouer('cloche')),
-      ecouter('reglages', (r) => maj({ reglages: r }))
+      ecouter('reglages', (r) => maj({ reglages: r })),
+      ecouter('installation', (d) =>
+        maj((e) => ({ installations: { ...e.installations, [d.id]: { ...e.installations[d.id], ...d, pourcent: d.pourcent ?? e.installations[d.id]?.pourcent } } }))
+      )
     ]
     return () => off.forEach((f) => f())
   }, [])
@@ -222,6 +226,7 @@ export function App() {
         )}
       </AnimatePresence>
       <AnimatePresence>{quitter && <Quitter key="quitter" jeton={quitter} fermer={() => setQuitter(null)} />}</AnimatePresence>
+      <FenetreInstallation />
       <DemandeMotDePasse />
 
       <AnimatePresence>
@@ -229,7 +234,7 @@ export function App() {
           <motion.div
             key={toast.id}
             className="verre fixed z-[120] left-1/2 bottom-8 px-5 py-3 text-[14px] font-medium flex items-center gap-2"
-            style={{ borderRadius: 999, translateX: '-50%', background: 'linear-gradient(165deg, var(--verre-haut), var(--verre-haut))' }}
+            style={{ borderRadius: 999, x: '-50%', background: 'linear-gradient(165deg, var(--verre-haut), var(--verre-haut))' }}
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10 }}

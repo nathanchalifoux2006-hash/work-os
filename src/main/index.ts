@@ -15,6 +15,7 @@ import { dossierSons } from './chemins'
 import { modules } from './modules'
 import { lancerCapture } from './capture'
 import { enregistrerIpcProjets } from './projets'
+import { enregistrerIpcInstallation } from './installation'
 
 // --- Modes ---
 // MODE_DEV=1 : verrouillage toujours désactivé (développement).
@@ -61,6 +62,7 @@ app.whenReady().then(async () => {
 
   enregistrerIpcBase({ modeDev: MODE_DEV, verrouillage: KIOSQUE, quitter: quitterApp })
   enregistrerIpcProjets()
+  enregistrerIpcInstallation()
 
   const w = creerFenetrePrincipale({ pleinEcran: !MODE_DEV || process.env.WORKOS_PLEIN_ECRAN === '1', kiosque: KIOSQUE })
 

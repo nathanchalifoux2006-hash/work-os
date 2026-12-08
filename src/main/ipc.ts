@@ -119,7 +119,7 @@ export function enregistrerIpcBase(opts: { modeDev: boolean; verrouillage: boole
   })
   gerer('logo', (nom: string) => logoLocal(nom))
   gerer('config', (nom: string) => {
-    if (!['theme', 'catalogue', 'sites', 'ecole', 'ia', 'youtube', 'musique', 'reglages'].includes(nom)) throw new Error('Config inconnue')
+    if (!['theme', 'catalogue', 'sites', 'ecole', 'ia', 'youtube', 'musique', 'reglages', 'installation'].includes(nom)) throw new Error('Config inconnue')
     return lireConfig(nom)
   })
 

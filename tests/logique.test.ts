@@ -5,6 +5,7 @@ import { scoreFocus, couleurScore, niveauDepuisXp, calculerSerie, jourPrecedent,
 import { correspondJoker, nomCorrespond, exeCorrespond, developperVariables, lireBibliothequesSteam, versionUnreal, initiales } from '../src/main/logique/correspondance'
 import regles from '../config/youtube.json'
 import catalogue from '../config/catalogue.json'
+import installation from '../config/installation.json'
 import type { LogicielCatalogue } from '../src/shared/types'
 
 const L = (id: string) => (catalogue.logiciels as LogicielCatalogue[]).find((l) => l.id === id)!
@@ -127,6 +128,16 @@ describe('détection des logiciels', () => {
     expect(initiales('DaVinci Resolve')).toBe('DR')
     expect(initiales('Blender')).toBe('Bl')
     expect(initiales('UEFN')).toBe('UEFN')
+  })
+  it('chaque logiciel du catalogue a une façon officielle de s’installer', () => {
+    const inst = installation.logiciels as Record<string, { winget?: string; page?: string }>
+    for (const l of catalogue.logiciels as LogicielCatalogue[]) {
+      if (l.web || l.webEcole) continue // outils web : toujours disponibles dans le navigateur
+      const i = inst[l.id]
+      expect(i, l.id).toBeTruthy()
+      expect(i.winget || i.page, l.id).toBeTruthy()
+      if (i.page) expect(i.page.startsWith('https://'), l.id).toBe(true)
+    }
   })
   it('catalogue : 10 logiciels max par catégorie, ids uniques', () => {
     const ids = new Set<string>()

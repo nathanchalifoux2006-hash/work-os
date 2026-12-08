@@ -1,0 +1,10 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 1500, "js": "[...document.querySelectorAll('button[aria-label]')].find(b => b.getAttribute('aria-label') === 'Houdini, pas installé')?.click() ?? 'pas trouvé'" },
+  { "attente": 1200, "nom": "20-installer-page" },
+  { "attente": 200, "js": "document.querySelector('[aria-label=\"Fermer\"]')?.click(); 'ok'" },
+  { "attente": 600, "js": "(() => { const b = [...document.querySelectorAll('[aria-pressed]')].find(x => x.textContent.includes('Dessin')); b?.click(); return !!b })()" },
+  { "attente": 900, "js": "[...document.querySelectorAll('button[aria-label]')].find(b => b.getAttribute('aria-label') === 'MediBang Paint, pas installé' || b.getAttribute('aria-label') === 'Krita, pas installé')?.click() ?? 'pas trouvé'" },
+  { "attente": 1200, "nom": "21-installer-winget" }
+]

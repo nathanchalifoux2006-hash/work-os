@@ -13,7 +13,7 @@ Rien pour l’instant. Si une action est bloquée (droits administrateur, contr�
 | 0 | Préparation : outils, structure du projet, plan | Terminée |
 | 1 | Lanceur : animation, écran principal, catalogue, détection, logos, sons, recherche, favoris, ajout manuel | Terminée |
 | 2 | Projets : espace Projets, lancement des fichiers, sections, tâches, % de complétion, projets récents | Terminée |
-| 2b | Installer un logiciel manquant d’un clic (ta demande du 7 décembre) | À faire |
+| 2b | Installer un logiciel manquant d’un clic (ta demande du 7 décembre) | Terminée |
 | 3 | Focus : objectif de session, Pomodoro, mini-barre, raccourci global, musique, sons d’ambiance | À faire |
 | 4 | Navigateur et IA : navigateur intégré, sites autorisés, école, YouTube « tutos seulement », assistant IA | À faire |
 | 5 | Suivi : temps par logiciel/projet/site, tableau de bord, score Focus, XP, défis, séries, badges | À faire |
@@ -86,6 +86,21 @@ Décisions :
 
 - Les couvertures sont redimensionnées (960 px de large) et stockées dans la base SQLite : pas de fichiers éparpillés.
 - Supprimer un projet efface seulement ses données dans WorkOS, jamais tes fichiers.
+
+## Phase 2b — Installer un logiciel manquant (ta demande)
+
+Fait :
+
+- Clic sur un logiciel grisé : petite secousse, puis une fenêtre « Installer … » s’ouvre.
+- Si un paquet officiel **winget** existe (55 logiciels, identifiants vérifiés un par un le 7 décembre 2026) : bouton **Installer**, barre de progression, bouton Annuler, nouveau scan automatique à la fin et bouton « Lancer ».
+- Sinon (logiciels payants ou avec compte : Adobe, Autodesk, Maxon, DaVinci Resolve, FL Studio…) : bouton **Page officielle**, ouverte dans le navigateur de WorkOS (le site est autorisé pendant 1 h).
+- Unreal Engine et UEFN : installe le lanceur Epic Games, avec une note qui explique où cliquer ensuite.
+- La liste est dans `config/installation.json` (modifiable). Un test vérifie que chaque logiciel du catalogue a une façon officielle de s’installer.
+
+À savoir :
+
+- winget peut ouvrir la fenêtre Windows « Contrôle de compte d’utilisateur » : accepte-la. Sur le compte « Création » (mode verrouillé), elle demandera le mot de passe d’un compte administrateur : c’est voulu, ça empêche d’installer n’importe quoi en douce.
+- Aucun logiciel n’a été installé pendant les tests : seules les fenêtres ont été vérifiées.
 
 ## Bugs connus
 

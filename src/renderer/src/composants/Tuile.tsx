@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { api, initiales, rgba } from '../lib/api'
 import { jouer } from '../lib/sons'
-import { ouvrirNavigateur, toast, useMagasin } from '../lib/store'
+import { maj, ouvrirNavigateur, toast, useMagasin } from '../lib/store'
 import { Icone } from './Icone'
 import type { LogicielDetecte } from '../../../shared/types'
 
@@ -73,8 +73,10 @@ export function Tuile({ l, couleur, delai = 0, taille = 60, apparition = true }:
     if (!l.installe && l.typeCible !== 'web') {
       jouer('erreur')
       setSecoue(true)
-      setTimeout(() => setSecoue(false), 450)
-      toast(`${l.nom} : pas installé`, 'info')
+      setTimeout(() => {
+        setSecoue(false)
+        maj({ aInstaller: l.id })
+      }, 380)
       return
     }
     if (l.versions && l.versions.length > 1) {
@@ -143,7 +145,7 @@ export function Tuile({ l, couleur, delai = 0, taille = 60, apparition = true }:
         {menu && l.versions && (
           <motion.div
             className="verre absolute z-30 left-1/2 top-[70px] p-2 flex flex-col gap-1 min-w-[170px]"
-            style={{ borderRadius: 18, translateX: '-50%', background: 'linear-gradient(165deg, var(--verre-haut), var(--verre-haut))' }}
+            style={{ borderRadius: 18, x: '-50%', background: 'linear-gradient(165deg, var(--verre-haut), var(--verre-haut))' }}
             initial={{ opacity: 0, y: -6, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.95 }}

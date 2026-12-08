@@ -25,6 +25,8 @@ export interface EtatUI {
   toast: { id: number; texte: string; type?: 'info' | 'succes' | 'erreur' } | null
   demandeMdp: { raison: string; resoudre: (jeton: string | null) => void } | null
   projetOuvert: number | null
+  installations: Record<string, { ligne?: string; pourcent?: number; fini?: boolean; ok?: boolean; installe?: boolean }>
+  aInstaller: string | null
 }
 
 let etat: EtatUI = {
@@ -46,7 +48,9 @@ let etat: EtatUI = {
   dernierObjectif: null,
   toast: null,
   demandeMdp: null,
-  projetOuvert: null
+  projetOuvert: null,
+  installations: {},
+  aInstaller: null
 }
 
 const abonnes = new Set<() => void>()
