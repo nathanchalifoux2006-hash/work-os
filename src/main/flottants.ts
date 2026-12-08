@@ -135,6 +135,10 @@ modules.push({
     gerer('dock:messages', () => basculerFlottant('messages'))
     gerer('dock:reglages', () => basculerFlottant('centre'))
     gerer('dock:musique', () => basculerFlottant('musique'))
+    gerer('flottant:panneau', (vue: 'musique' | 'messages', service?: string) => {
+      ouvrirFlottant(vue)
+      if (service) setTimeout(() => fenetres.get(vue)?.webContents.send('panneau:service', service), 300)
+    })
     // clic droit sur les widgets de la barre : on ouvre les Réglages de WorkOS (section Widgets de la barre)
     gerer('dock:choisir-widgets', () => {
       for (const v of fenetres.keys()) fermer(v)

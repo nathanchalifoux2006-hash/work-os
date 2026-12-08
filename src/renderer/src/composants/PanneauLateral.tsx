@@ -132,6 +132,9 @@ export function Panneau({ type, ouvert, integre }: { type: 'musique' | 'messages
     if (ouvert && actif && actifs?.length) setCharges((x) => (x.has(actif) ? x : new Set([...x, actif])))
   }, [ouvert, actif, actifs])
 
+  // Service demandé (ex. un logo de la carte Musique de l'accueil)
+  useEffect(() => ecouter('panneau:service', (s: string) => maj((e) => ({ ongletPanneau: { ...e.ongletPanneau, [type]: s } }))), [])
+
   // Conversation épinglée ouverte depuis la barre du bas
   useEffect(
     () =>

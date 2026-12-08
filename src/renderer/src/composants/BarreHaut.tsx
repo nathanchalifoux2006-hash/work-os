@@ -8,7 +8,7 @@ import { Icone, LogoWorkOS } from './Icone'
 import { CentreControle } from './CentreControle'
 import { api, ecouter } from '../lib/api'
 import { jouer } from '../lib/sons'
-import { lire, maj, ouvrirNavigateur, useMagasin, type Onglet } from '../lib/store'
+import { lire, maj, ouvrirNavigateur, ouvrirPanneau, useMagasin, type Onglet } from '../lib/store'
 
 const ONGLETS: { id: Onglet; nom: string }[] = [
   { id: 'accueil', nom: 'Accueil' },
@@ -169,7 +169,7 @@ export function BarreHaut({ quitter, ouvrirReglages, basculerNuit }: { quitter: 
               onClick={() => {
                 jouer('whoosh')
                 if (id === 'navigateur') (lire().reglages as any)?.navigateurExterne ? ouvrirNavigateur('') : maj({ onglet: 'navigateur', panneau: null })
-                else maj({ panneau: panneau === id ? null : id })
+                else ouvrirPanneau(id)
               }}
             >
               <Icone nom={ic} taille={17} epaisseur={1.9} />

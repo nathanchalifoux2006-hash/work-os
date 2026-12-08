@@ -25,6 +25,7 @@ public static class WosFen {
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+  [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr h);
   [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);
   [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
   [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int c);
@@ -60,7 +61,9 @@ public static class WosFen {
     RECT r; if (!GetWindowRect(h, out r)) return false;
     var mi = new MONITORINFO(); mi.cbSize = Marshal.SizeOf(typeof(MONITORINFO));
     if (!GetMonitorInfo(MonitorFromWindow(h, 2), ref mi)) return false;
-    return r.L <= mi.rcMonitor.L && r.T <= mi.rcMonitor.T && r.R >= mi.rcMonitor.R && r.B >= mi.rcMonitor.B;
+    // vrai plein ecran (video, jeu) : la fenetre couvre exactement l ecran sans etre simplement agrandie
+    if (IsZoomed(h)) return false;
+    return r.L == mi.rcMonitor.L && r.T == mi.rcMonitor.T && r.R == mi.rcMonitor.R && r.B == mi.rcMonitor.B;
   }
 
   public static Info Decrire(IntPtr h) {
@@ -131,6 +134,38 @@ public static class WosFen {
     var d = new APPBARDATA(); d.cbSize = Marshal.SizeOf(typeof(APPBARDATA)); d.hWnd = new IntPtr(hwnd);
     SHAppBarMessage(1, ref d);
     return true;
+  }
+
+  // Moniteur du PC : processeur et memoire par appli (processus regroupes par nom)
+  public class Proc { public string nom; public string desc; public int nb; public double cpu; public long ram; }
+  static Dictionary<int, TimeSpan> cpuAvant = new Dictionary<int, TimeSpan>();
+  static DateTime tAvant = DateTime.MinValue;
+  static Dictionary<string, string> descriptions = new Dictionary<string, string>();
+  public static List<Proc> Processus() {
+    var maintenant = DateTime.UtcNow;
+    double ecoule = tAvant == DateTime.MinValue ? 0 : (maintenant - tAvant).TotalMilliseconds;
+    var nouveau = new Dictionary<int, TimeSpan>();
+    var groupes = new Dictionary<string, Proc>();
+    int coeurs = Environment.ProcessorCount;
+    foreach (var p in System.Diagnostics.Process.GetProcesses()) {
+      try {
+        TimeSpan t = TimeSpan.Zero; try { t = p.TotalProcessorTime; } catch { }
+        nouveau[p.Id] = t;
+        double cpu = 0; TimeSpan av;
+        if (ecoule > 0 && t > TimeSpan.Zero && cpuAvant.TryGetValue(p.Id, out av)) cpu = (t - av).TotalMilliseconds / ecoule / coeurs * 100;
+        Proc g;
+        if (!groupes.TryGetValue(p.ProcessName, out g)) {
+          string d;
+          if (!descriptions.TryGetValue(p.ProcessName, out d)) { d = ""; try { d = p.MainModule.FileVersionInfo.FileDescription ?? ""; } catch { } descriptions[p.ProcessName] = d; }
+          g = new Proc(); g.nom = p.ProcessName; g.desc = d; groupes[p.ProcessName] = g;
+        }
+        g.nb++; g.cpu += Math.Max(0, cpu); g.ram += p.WorkingSet64;
+      } catch { } finally { p.Dispose(); }
+    }
+    cpuAvant = nouveau; tAvant = maintenant;
+    var l = new List<Proc>(groupes.Values);
+    l.Sort((x, y) => y.ram.CompareTo(x.ram));
+    return l.GetRange(0, Math.Min(60, l.Count));
   }
 
   public static int EtatBarre() {
@@ -242,6 +277,7 @@ while ($true) {
       'fond-definir' { Repondre $id ([WosFen]::FondDefinir($arg)) }
       'appbar-poser' { $p = $arg.Split(' '); Repondre $id ([WosFen]::AppBarPoser([long]$p[0], [int]$p[1])) }
       'appbar-retirer' { Repondre $id ([WosFen]::AppBarRetirer([long]$arg)) }
+      'processus' { Repondre $id @([WosFen]::Processus()) }
       'barre-etat' { Repondre $id ([WosFen]::EtatBarre()) }
       'barre-definir' { [WosFen]::DefinirEtatBarre([int]$arg); Repondre $id $true }
       'barre-cacher' { Repondre $id ([WosFen]::AfficherBarre($false)) }

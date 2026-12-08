@@ -154,6 +154,32 @@ export function Reglages() {
           <Ligne label="Navigateur" aide="Intégré, ou ton vrai navigateur (profil « WorkOS » : tes mots de passe y sont gardés), surveillé par WorkOS avec les mêmes sites autorisés.">
             <ChoixNavigateur valeur={r.navigateurExterne ?? ''} changer={(v) => sauver({ navigateurExterne: v || null })} />
           </Ligne>
+          <Ligne label="Moniteur du PC" aide="Processeur, mémoire et disque en direct, et les applis qui consomment le plus.">
+            <button className="btn-noir h-9 px-4 text-[13px] flex items-center gap-2" onClick={() => (jouer('onglet'), maj({ onglet: 'moniteur' }))}>
+              <Icone nom="etincelle" taille={13} couleur="currentColor" /> Ouvrir le moniteur
+            </button>
+          </Ligne>
+          <Ligne label="Éléments de la barre" aide="Ce que tu veux voir dans la barre du bas (le logo WorkOS et tes applis ouvertes restent toujours).">
+            <span className="flex flex-wrap gap-1 justify-end max-w-[420px]">
+              {(
+                [
+                  ['objectif', 'Projet / objectif'],
+                  ['demarrer', 'Menu Démarrer'],
+                  ['ia', 'Assistant IA'],
+                  ['messages', 'Messages'],
+                  ['reglages', 'Centre de contrôle'],
+                  ['conversations', 'Conversations épinglées']
+                ] as const
+              ).map(([id, nom]) => {
+                const actif = (r.barreElements ?? {})[id] !== false
+                return (
+                  <button key={id} className="border-0 rounded-full h-8 px-3 text-[12.5px] flex items-center gap-1" style={{ background: actif ? 'var(--bouton)' : 'var(--piste)', color: actif ? 'var(--bouton-texte)' : 'var(--texte)' }} onClick={() => (jouer('tick'), sauver({ barreElements: { ...(r.barreElements ?? {}), [id]: !actif } }))}>
+                    <Icone nom={actif ? 'coche' : 'plus'} taille={11} couleur="currentColor" epaisseur={2.6} /> {nom}
+                  </button>
+                )
+              })}
+            </span>
+          </Ligne>
           <Ligne label="Widgets de la barre" aide="Ce qui s’affiche à droite de la barre du bas (clic droit sur la barre pour revenir ici). Flèches pour changer l’ordre.">
             <WidgetsBarreChoix valeur={r.barreWidgets ?? WIDGETS_BARRE_DEFAUT} changer={(v) => sauver({ barreWidgets: v })} />
           </Ligne>

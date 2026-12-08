@@ -48,7 +48,10 @@ function largeurDock() {
   // largeur des widgets choisis (doit correspondre à WidgetsBarre.tsx)
   const L: Record<string, number> = { pomodoro: 110, musique: 330, horloge: 96, serie: 100, ressources: 128, volume: 84 }
   const widgets = ((reglages().barreWidgets as string[] | undefined) ?? ['pomodoro', 'musique', 'horloge']).reduce((s, id) => s + (L[id] ?? 0) + 8, 0)
-  return Math.min(1800, 150 + 48 + 150 + widgets + conversations * 42 + (avecObjectif ? 210 : 0) + Math.max(1, new Set(toutes.map((o) => (o.chemin || o.exe).toLowerCase())).size) * 54)
+  const el = (reglages().barreElements ?? {}) as Record<string, boolean>
+  const m = (id: string) => el[id] !== false
+  const boutons = ['ia', 'messages', 'reglages'].filter(m).length * 44
+  return Math.min(1800, 110 + (m('demarrer') ? 48 : 0) + boutons + widgets + (m('conversations') ? conversations * 42 : 0) + (avecObjectif && m('objectif') ? 210 : 0) + Math.max(1, new Set(toutes.map((o) => (o.chemin || o.exe).toLowerCase())).size) * 54)
 }
 
 /** Barre « verrouillée » (réglage barreFixe) : toute la largeur, toujours visible, place réservée comme la barre de Windows. */
@@ -177,6 +180,9 @@ function definirVisible(v: boolean) {
 /** Toutes les 100 ms : la souris touche-t-elle le bas de l'écran ? (pas quand WorkOS est devant : il a déjà tout) */
 function suivreSouris() {
   if (!dock || testForce) return
+  // Logiciel ou vidéo en plein écran (YouTube, jeu, présentation) : la barre s'efface, comme celle de Windows
+  const f = fenetreCourante()
+  if (f?.pleinEcran && !/^(workos|electron).exe$/i.test(f.exe ?? '') && !gardes.size) return definirVisible(false)
   if (gardes.size || barreFixe()) return definirVisible(true)
   const p = screen.getCursorScreenPoint()
   const principal = screen.getPrimaryDisplay().bounds
@@ -293,7 +299,7 @@ modules.push({
     setInterval(() => {
       const a = !!etatPartage().session?.objectif?.texte
       const n = (reglages().conversations ?? []).length
-      const w = JSON.stringify(reglages().barreWidgets ?? null)
+      const w = JSON.stringify([reglages().barreWidgets ?? null, reglages().barreElements ?? null])
       if (a !== avecObjectif || n !== nbConversations || w !== widgetsSignature) {
         avecObjectif = a
         nbConversations = n

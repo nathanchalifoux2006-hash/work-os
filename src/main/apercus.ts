@@ -1,7 +1,7 @@
 // Aperçus des fenêtres au survol d'une icône de la barre du bas (comme la barre des tâches de Windows) :
 // une miniature en direct de chaque fenêtre de l'appli ; clic = y aller, ✕ = la fermer.
 
-import { BrowserWindow, desktopCapturer, screen } from 'electron'
+import { BrowserWindow, desktopCapturer, nativeTheme, screen } from 'electron'
 import { join } from 'path'
 import { gerer } from './ipc'
 import { modules } from './modules'
@@ -10,7 +10,7 @@ import { allerA } from './premierPlan'
 import { fermerFenetre } from './helper'
 
 const L = 248 // largeur d'une miniature
-const H = 196
+const H = 206
 let fen: BrowserWindow | null = null
 let survolApercu = false
 let minuterie: NodeJS.Timeout | null = null
@@ -28,7 +28,9 @@ function creer() {
     skipTaskbar: true,
     alwaysOnTop: true,
     show: false,
-    backgroundMaterial: 'acrylic',
+    // fenêtre transparente : la carte est dessinée par WorkOS (coins, couleurs du thème), sans le cadre gris de Windows
+    transparent: true,
+    hasShadow: false,
     backgroundColor: '#00000000',
     webPreferences: { preload: join(__dirname, '../preload/index.js'), contextIsolation: true, sandbox: false }
   })
@@ -59,7 +61,7 @@ async function montrer(hwnds: number[], centreX: number) {
   const largeur = donnees.length * L + 24
   const x = Math.round(Math.max(ecran.bounds.x + 8, Math.min(d.x + centreX - largeur / 2, ecran.bounds.x + ecran.bounds.width - largeur - 8)))
   w.setBounds({ x, y: Math.round(d.yHaut - H - 8), width: largeur, height: H })
-  w.webContents.send('apercu:donnees', donnees)
+  w.webContents.send('apercu:donnees', { fenetres: donnees, sombre: nativeTheme.shouldUseDarkColors })
   garderDock(true, 'apercu')
   w.showInactive()
 }

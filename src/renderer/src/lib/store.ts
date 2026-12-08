@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react'
 import type { EtatPartage, InfoMotDePasse, ResultatScan, Reglages, FenetreOuverte, ObjectifSession } from '../../../shared/types'
 
-export type Onglet = 'accueil' | 'projets' | 'stats' | 'tutos' | 'navigateur' | 'reglages' | 'fichiers'
+export type Onglet = 'accueil' | 'projets' | 'stats' | 'tutos' | 'navigateur' | 'reglages' | 'fichiers' | 'moniteur'
 
 export interface EtatUI {
   pret: boolean
@@ -123,7 +123,8 @@ export function oublierJeton() {
 
 /** Ouvre le panneau Musique ou Messages, éventuellement sur un service précis. */
 export function ouvrirPanneau(p: 'musique' | 'messages', service?: string) {
-  maj((e) => ({ panneau: p, ongletPanneau: service ? { ...e.ongletPanneau, [p]: service } : e.ongletPanneau }))
+  // Une seule copie de Musique et Messages : la fenêtre flottante (par-dessus tout, même hors de WorkOS)
+  window.workos.appeler('flottant:panneau', p, service).catch(() => maj((e) => ({ panneau: p, ongletPanneau: service ? { ...e.ongletPanneau, [p]: service } : e.ongletPanneau })))
 }
 
 export function ouvrirNavigateur(url: string) {

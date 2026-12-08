@@ -3,10 +3,11 @@
 
 import { execFile, spawn } from 'child_process'
 import { net, shell } from 'electron'
-import { cpus, freemem, totalmem } from 'os'
+import { cpus, freemem, totalmem, uptime } from 'os'
+import { statfsSync } from 'fs'
 import { gerer } from './ipc'
 import { modules } from './modules'
-import { definirMuet, definirVolume, lireVolume } from './helper'
+import { definirMuet, definirVolume, lireVolume, processus } from './helper'
 import { kiosqueActif } from './kiosque'
 
 interface Reseau {
@@ -41,6 +42,18 @@ modules.push({
     setInterval(lireReseau, 30_000)
     gerer('systeme:etat', async () => ({ reseau, son: (await lireVolume()) ?? { volume: 0, muet: false } }))
     gerer('systeme:volume', (v: number) => definirVolume(v))
+    // Moniteur du PC : applis qui consomment le plus, et infos de la machine
+    gerer('moniteur:processus', () => processus())
+    gerer('moniteur:machine', () => {
+      let disque: { libre: number; total: number } | null = null
+      try {
+        const s = statfsSync('C:/')
+        disque = { libre: s.bavail * s.bsize, total: s.blocks * s.bsize }
+      } catch {
+        /* ignore */
+      }
+      return { processeur: cpus()[0]?.model?.trim(), coeurs: cpus().length, ramTotale: totalmem(), ramLibre: freemem(), disque, demarreDepuis: uptime() }
+    })
     // Widget « Ressources » de la barre : processeur (moyenne depuis la dernière mesure) et mémoire
     let avant = cpus().map((c) => c.times)
     gerer('systeme:ressources', () => {

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { api, ecouter, formatMinuteur, initiales, rgba } from './lib/api'
 import { jouer, reglerSons } from './lib/sons'
-import { maj, useMagasin, VIDE } from './lib/store'
+import { maj, useMagasin, VIDE, VIDE_OBJ } from './lib/store'
 import { Icone, LogoWorkOS } from './composants/Icone'
 import { WidgetsBarre, WIDGETS_BARRE_DEFAUT } from './WidgetsBarre'
 
@@ -36,6 +36,9 @@ export function Dock() {
   const morceau = useMagasin((e) => e.etat?.morceau)
   const objectif = useMagasin((e) => e.etat?.session?.objectif?.texte)
   const widgets: string[] = useMagasin((e) => e.reglages.barreWidgets ?? WIDGETS_BARRE_DEFAUT)
+  // éléments de la barre que tu peux retirer (Réglages → Éléments de la barre)
+  const el: Record<string, boolean> = useMagasin((e) => e.reglages.barreElements ?? VIDE_OBJ)
+  const montre = (id: string) => el[id] !== false
   const conversations: { id: string; nom: string; service: string; url: string }[] = useMagasin((e) => e.reglages.conversations ?? VIDE)
   const sombre = useMagasin((e) => !!e.theme?.palettes?.[e.reglages.palette ?? 'verre']?.sombre)
 
@@ -71,10 +74,10 @@ export function Dock() {
       <button className="border-0 bg-transparent p-1 rounded-2xl flex-none" aria-label="Revenir à WorkOS" onClick={() => (jouer('pop'), api('dock:accueil'))}>
         <LogoWorkOS taille={44} />
       </button>
-      <motion.button className="border-0 rounded-full w-10 h-10 flex items-center justify-center p-0 flex-none" style={{ background: pastille }} whileHover={{ y: -2, scale: 1.06 }} whileTap={{ scale: 0.9 }} aria-label="Menu Démarrer (toutes les applis)" onClick={() => api('flottant:basculer', 'demarrer')}>
+      {montre('demarrer') && <motion.button className="border-0 rounded-full w-10 h-10 flex items-center justify-center p-0 flex-none" style={{ background: pastille }} whileHover={{ y: -2, scale: 1.06 }} whileTap={{ scale: 0.9 }} aria-label="Menu Démarrer (toutes les applis)" onClick={() => api('flottant:basculer', 'demarrer')}>
         <Icone nom="grille" taille={16} couleur={texte} epaisseur={2} />
-      </motion.button>
-      {objectif && (
+      </motion.button>}
+      {objectif && montre('objectif') && (
         <button
           className="border-0 rounded-full flex items-center gap-2 h-10 pl-3 pr-4 flex-none text-left"
           style={{ background: pastille, color: texte, maxWidth: 200 }}
@@ -93,7 +96,9 @@ export function Dock() {
             ['dock:messages', 'message', 'Messages'],
             ['dock:reglages', 'reglages', 'Centre de contrôle et réglages']
           ] as const
-        ).map(([canal, ic, label]) => (
+        )
+          .filter(([canal]) => montre(canal.replace('dock:', '')))
+          .map(([canal, ic, label]) => (
           <motion.button
             key={canal}
             className="border-0 rounded-full w-10 h-10 flex items-center justify-center p-0"
@@ -106,7 +111,7 @@ export function Dock() {
             <Icone nom={ic} taille={17} couleur={canal === 'dock:ia' ? '#8B5CF6' : texte} epaisseur={2} />
           </motion.button>
         ))}
-        {conversations.slice(0, 4).map((cv) => (
+        {montre('conversations') && conversations.slice(0, 4).map((cv) => (
           <motion.button
             key={cv.id}
             className="border-0 rounded-full w-9 h-9 flex items-center justify-center p-0 text-[12px] font-bold text-white"

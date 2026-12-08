@@ -91,6 +91,7 @@ export function retirerAppBarSynchrone(hwnd: number) {
     /* ignore */
   }
 }
+export const processus = () => demander<{ nom: string; desc: string; nb: number; cpu: number; ram: number }[]>('processus', 10000)
 export const lireFondEcran = () => demander<string>('fond-lire')
 export const definirFondEcran = (chemin: string) => demander<boolean>('fond-definir ' + chemin)
 export const cacherBarre = () => demander<boolean>('barre-cacher')
