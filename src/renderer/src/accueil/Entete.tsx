@@ -1,0 +1,82 @@
+// Message d'accueil selon l'heure, objectif du jour et trois pastilles (score Focus, création, série).
+
+import { useEffect, useState } from 'react'
+import { Anneau, Verre } from '../composants/Verre'
+import { api, formatDuree, salutation } from '../lib/api'
+import { useMagasin } from '../lib/store'
+
+export interface Resume {
+  score: number
+  couleurScore: 'vert' | 'jaune' | 'rouge'
+  secondesCreation: number
+  serie: number
+  record: number
+  objectifMinutes: number
+}
+
+const COULEURS = { vert: '#10B981', jaune: '#E5A50A', rouge: '#E8364F' }
+
+export function useResume() {
+  const [r, setR] = useState<Resume | null>(null)
+  useEffect(() => {
+    const charger = () => api('stats:resume').then((x) => x && setR(x)).catch(() => {})
+    charger()
+    const t = setInterval(charger, 30_000)
+    return () => clearInterval(t)
+  }, [])
+  return r
+}
+
+export function Entete({ changerObjectif }: { changerObjectif: () => void }) {
+  const prenom = useMagasin((e) => e.reglages.prenom ?? 'Nathan')
+  const objectif = useMagasin((e) => e.etat?.session?.objectif)
+  const r = useResume()
+  const [, f] = useState(0)
+  useEffect(() => {
+    const t = setInterval(() => f((x) => x + 1), 60_000)
+    return () => clearInterval(t)
+  }, [])
+
+  const pastilles = [
+    { val: `${r?.score ?? 0} %`, label: 'Focus', couleur: COULEURS[r?.couleurScore ?? 'rouge'], v: (r?.score ?? 0) / 100 },
+    { val: formatDuree(r?.secondesCreation ?? 0), label: 'Création', couleur: '#2F6BFF', v: (r?.secondesCreation ?? 0) / ((r?.objectifMinutes || 240) * 60) },
+    { val: `${r?.serie ?? 0} jour${(r?.serie ?? 0) > 1 ? 's' : ''}`, label: 'Série', couleur: '#F2701F', v: r ? r.serie / Math.max(7, r.record || 1) : 0 }
+  ]
+
+  return (
+    <div className="flex items-end justify-between gap-5 flex-wrap">
+      <div>
+        <h1 className="m-0 text-[48px] font-bold leading-[1.1]" style={{ letterSpacing: '-0.035em' }}>
+          {salutation(prenom)}
+        </h1>
+        <p className="mt-[6px] mb-0 text-[17px]" style={{ color: 'var(--texte2)' }}>
+          {objectif?.texte ? (
+            <>
+              Objectif du jour :{' '}
+              <button className="border-0 bg-transparent p-0 font-semibold text-[17px]" style={{ color: 'var(--texte)' }} onClick={changerObjectif} title="Changer l’objectif">
+                {objectif.texte}
+              </button>
+            </>
+          ) : (
+            <button className="border-0 bg-transparent p-0 text-[17px]" style={{ color: 'var(--accent)' }} onClick={changerObjectif}>
+              Fixer un objectif pour cette session
+            </button>
+          )}
+        </p>
+      </div>
+      <div className="flex gap-[10px] flex-wrap">
+        {pastilles.map((s) => (
+          <Verre key={s.label} rayon={999} className="flex items-center gap-[10px]" style={{ padding: '8px 16px 8px 8px' }}>
+            <Anneau valeur={s.v} couleur={s.couleur} />
+            <div className="flex flex-col">
+              <span className="text-[17px] font-bold tracking-tight">{s.val}</span>
+              <span className="text-[12px]" style={{ color: 'var(--texte2)' }}>
+                {s.label}
+              </span>
+            </div>
+          </Verre>
+        ))}
+      </div>
+    </div>
+  )
+}

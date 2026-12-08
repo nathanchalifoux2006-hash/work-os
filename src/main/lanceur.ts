@@ -1,0 +1,98 @@
+// Lance les logiciels et les fichiers de projet.
+
+import { spawn } from 'child_process'
+import { dirname, extname } from 'path'
+import { existsSync } from 'fs'
+import { shell } from 'electron'
+import { resultatScan, exeVersLogiciel } from './detection'
+import { listerFenetres, focusFenetre } from './helper'
+import { evenement } from './db'
+import { jourLocal } from './logique/score'
+import type { FenetreOuverte, LogicielDetecte } from '../shared/types'
+
+export type ResultatLancement = { ok: true; web?: string } | { ok: false; raison: string }
+
+let ouvrirWeb: (url: string) => void = () => {}
+export function surOuvrirWeb(f: (url: string) => void) {
+  ouvrirWeb = f
+}
+
+function lancerExe(exe: string, args: string[] = []): ResultatLancement {
+  if (!existsSync(exe)) return { ok: false, raison: 'Fichier introuvable : ' + exe }
+  try {
+    const p = spawn(exe, args, { cwd: dirname(exe), detached: true, stdio: 'ignore', windowsHide: false })
+    p.on('error', (e) => console.error('[lanceur]', exe, e.message))
+    p.unref()
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, raison: (e as Error).message }
+  }
+}
+
+function lancerAppx(appId: string): ResultatLancement {
+  try {
+    const p = spawn('explorer.exe', [`shell:AppsFolder\\${appId}`], { detached: true, stdio: 'ignore' })
+    p.unref()
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, raison: (e as Error).message }
+  }
+}
+
+export function trouverLogiciel(id: string): LogicielDetecte | undefined {
+  return resultatScan()?.logiciels.find((l) => l.id === id)
+}
+
+export function lancerLogiciel(id: string, version?: string): ResultatLancement {
+  const l = trouverLogiciel(id)
+  if (!l) return { ok: false, raison: 'Logiciel inconnu' }
+  if (!l.cible) return { ok: false, raison: 'Pas installé' }
+  evenement(jourLocal(), 'lancement', { id, version })
+  if (l.typeCible === 'web') {
+    ouvrirWeb(l.cible)
+    return { ok: true, web: l.cible }
+  }
+  if (l.typeCible === 'appx') return lancerAppx(l.cible)
+  let exe = l.cible
+  if (version && l.versions) exe = l.versions.find((v) => v.version === version)?.exe ?? exe
+  return lancerExe(exe)
+}
+
+/** Ouvre un fichier de projet (.uproject, .blend, dossier…) dans le bon logiciel. */
+export function lancerFichier(fichier: string, logicielId?: string | null, versionUnreal?: string | null): ResultatLancement {
+  if (!existsSync(fichier)) return { ok: false, raison: 'Fichier introuvable : ' + fichier }
+  const ext = extname(fichier).toLowerCase()
+  const l = logicielId ? trouverLogiciel(logicielId) : undefined
+
+  if (ext === '.uproject') {
+    const ue = trouverLogiciel('unreal')
+    const versions = ue?.versions ?? []
+    const v = (versionUnreal && versions.find((x) => x.version === versionUnreal)) || versions[0]
+    if (v) return lancerExe(v.exe, [fichier])
+  }
+  if (ext === '.uefnproject') {
+    const u = trouverLogiciel('uefn')
+    if (u?.cible) return lancerExe(u.cible, [fichier])
+  }
+  if (l?.installe && l.typeCible === 'exe' && l.cible) return lancerExe(l.cible, [fichier])
+  // sinon : programme associé par Windows
+  shell.openPath(fichier).then((err) => err && console.error('[lanceur] openPath', err))
+  return { ok: true }
+}
+
+/** Fenêtres ouvertes des logiciels du catalogue (rangée « Ouverts en ce moment »). */
+export async function fenetresOuvertes(): Promise<FenetreOuverte[]> {
+  const liste = await listerFenetres()
+  const res: FenetreOuverte[] = []
+  for (const f of liste) {
+    if (!f || !f.exe) continue
+    if (/^(workos|electron)\.exe$/i.test(f.exe)) continue
+    const l = exeVersLogiciel(f.exe, f.chemin)
+    if (l) res.push({ hwnd: f.hwnd, pid: f.pid, exe: f.exe, titre: f.titre, logicielId: l.id })
+  }
+  return res
+}
+
+export async function revenirA(hwnd: number) {
+  return focusFenetre(hwnd)
+}

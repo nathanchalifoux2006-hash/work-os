@@ -1,0 +1,112 @@
+// Petit magasin d'état global de l'interface (sans bibliothèque externe).
+
+import { useSyncExternalStore } from 'react'
+import type { EtatPartage, InfoMotDePasse, ResultatScan, Reglages, FenetreOuverte, ObjectifSession } from '../../../shared/types'
+
+export type Onglet = 'accueil' | 'projets' | 'stats' | 'tutos' | 'navigateur' | 'reglages'
+
+export interface EtatUI {
+  pret: boolean
+  etat: EtatPartage | null
+  scan: ResultatScan | null
+  reglages: Reglages
+  theme: any
+  mdp: InfoMotDePasse
+  modeDev: boolean
+  verrouillage: boolean
+  onglet: Onglet
+  recherche: string
+  categorie: string
+  ouverts: FenetreOuverte[]
+  sombre: boolean
+  urlNavigateur: string | null
+  iaOuvert: boolean
+  dernierObjectif: ObjectifSession | null
+  toast: { id: number; texte: string; type?: 'info' | 'succes' | 'erreur' } | null
+  demandeMdp: { raison: string; resoudre: (jeton: string | null) => void } | null
+}
+
+let etat: EtatUI = {
+  pret: false,
+  etat: null,
+  scan: null,
+  reglages: {},
+  theme: {},
+  mdp: { defini: false, bloqueJusqua: 0, tentatives: 0 },
+  modeDev: true,
+  verrouillage: false,
+  onglet: 'accueil',
+  recherche: '',
+  categorie: '3d',
+  ouverts: [],
+  sombre: false,
+  urlNavigateur: null,
+  iaOuvert: false,
+  dernierObjectif: null,
+  toast: null,
+  demandeMdp: null
+}
+
+const abonnes = new Set<() => void>()
+
+/** Tableau vide stable : un sélecteur ne doit jamais renvoyer un nouveau [] à chaque appel (boucle de rendu). */
+export const VIDE: any[] = Object.freeze([]) as any
+
+export function lire() {
+  return etat
+}
+
+export function maj(p: Partial<EtatUI> | ((e: EtatUI) => Partial<EtatUI>)) {
+  const partiel = typeof p === 'function' ? p(etat) : p
+  etat = { ...etat, ...partiel }
+  abonnes.forEach((f) => f())
+}
+
+export function useMagasin<T>(sel: (e: EtatUI) => T): T {
+  return useSyncExternalStore(
+    (f) => {
+      abonnes.add(f)
+      return () => abonnes.delete(f)
+    },
+    () => sel(etat)
+  )
+}
+
+let idToast = 0
+export function toast(texte: string, type: 'info' | 'succes' | 'erreur' = 'info') {
+  const id = ++idToast
+  maj({ toast: { id, texte, type } })
+  setTimeout(() => {
+    if (lire().toast?.id === id) maj({ toast: null })
+  }, 3200)
+}
+
+/**
+ * Demande le mot de passe et renvoie un jeton valable 3 minutes (null si annulé).
+ * Si aucun mot de passe n'est encore défini, renvoie directement un jeton.
+ */
+let jetonCache: { j: string; exp: number } | null = null
+export function demanderJeton(raison: string, frais = false): Promise<string | null> {
+  if (!lire().mdp.defini) return Promise.resolve('libre')
+  if (!frais && jetonCache && Date.now() < jetonCache.exp) return Promise.resolve(jetonCache.j)
+  return new Promise((ok) =>
+    maj({
+      demandeMdp: {
+        raison,
+        resoudre: (j) => {
+          if (j) jetonCache = { j, exp: Date.now() + 150_000 }
+          maj({ demandeMdp: null })
+          ok(j)
+        }
+      }
+    })
+  )
+}
+
+export function oublierJeton() {
+  jetonCache = null
+}
+
+export function ouvrirNavigateur(url: string) {
+  maj({ onglet: 'navigateur', urlNavigateur: url })
+}

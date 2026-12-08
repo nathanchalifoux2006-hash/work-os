@@ -1,0 +1,269 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --fond: #eef1f7;
+  --texte: #0f1424;
+  --texte2: #5b6478;
+  --texte3: #3a4256;
+  --accent: #2f6bff;
+  --bleu: #a9c4ff;
+  --rose: #ffc7dd;
+  --peche: #ffd9b8;
+  --menthe: #bff0de;
+  --verre-haut: rgba(255, 255, 255, 0.72);
+  --verre-bas: rgba(255, 255, 255, 0.42);
+  --verre-bord: rgba(255, 255, 255, 0.85);
+  --verre-reflet: #fff;
+  --ombre: rgba(30, 45, 90, 0.18);
+  --piste: rgba(15, 20, 36, 0.07);
+  --bouton: #0f1424;
+  --bouton-texte: #fff;
+  --flou: 30px;
+  --chaleur: 0;
+  color-scheme: light;
+}
+
+.sombre {
+  --fond: #11141c;
+  --texte: #eef1f7;
+  --texte2: #9aa3b8;
+  --texte3: #c3cadb;
+  --verre-haut: rgba(40, 46, 62, 0.72);
+  --verre-bas: rgba(24, 28, 40, 0.5);
+  --verre-bord: rgba(255, 255, 255, 0.12);
+  --verre-reflet: rgba(255, 255, 255, 0.18);
+  --ombre: rgba(0, 0, 0, 0.45);
+  --piste: rgba(255, 255, 255, 0.09);
+  --bouton: #eef1f7;
+  --bouton-texte: #0f1424;
+  color-scheme: dark;
+}
+
+.leger {
+  --flou: 10px;
+}
+
+html,
+body,
+#racine {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  background: var(--fond);
+  color: var(--texte);
+  font-family: Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+input,
+textarea,
+[contenteditable] {
+  user-select: text;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------- Verre liquide ---------- */
+.verre {
+  position: relative;
+  background: linear-gradient(165deg, var(--verre-haut), var(--verre-bas));
+  border: 1px solid var(--verre-bord);
+  box-shadow:
+    inset 0 1px 0 var(--verre-reflet),
+    inset 0 -1px 0 rgba(20, 30, 60, 0.04),
+    0 12px 40px -12px var(--ombre);
+  backdrop-filter: blur(var(--flou)) saturate(190%);
+}
+
+.verre::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, -40%), rgba(255, 255, 255, 0.9), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.sombre .verre::before {
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, -40%), rgba(255, 255, 255, 0.14), transparent 60%);
+}
+
+.verre:hover::before {
+  opacity: 1;
+}
+
+.souleve {
+  transition:
+    transform 0.5s cubic-bezier(0.3, 1.5, 0.45, 1),
+    box-shadow 0.4s;
+}
+
+.souleve:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow:
+    inset 0 1px 0 var(--verre-reflet),
+    0 22px 50px -16px var(--ombre);
+}
+
+.souleve:active {
+  transform: scale(0.96);
+  transition-duration: 0.12s;
+}
+
+.btn-noir {
+  background: var(--bouton);
+  color: var(--bouton-texte);
+  border: 0;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.btn-verre {
+  background: var(--verre-haut);
+  border: 1px solid var(--verre-bord);
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.champ {
+  background: var(--verre-haut);
+  border: 1px solid var(--verre-bord);
+  border-radius: 14px;
+  padding: 10px 14px;
+  outline: none;
+  color: var(--texte);
+  font: inherit;
+}
+
+.champ:focus {
+  border-color: var(--accent);
+}
+
+/* ---------- Fond animé ---------- */
+.tache {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  animation: deriver 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes deriver {
+  to {
+    transform: translate(50px, -40px) scale(1.1);
+  }
+}
+
+.apparait {
+  animation: monter 0.55s cubic-bezier(0.3, 1.5, 0.45, 1) backwards;
+}
+
+@keyframes monter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.9);
+  }
+}
+
+@keyframes secouer {
+  10%,
+  90% {
+    transform: translateX(-2px);
+  }
+  20%,
+  80% {
+    transform: translateX(4px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-6px);
+  }
+  40%,
+  60% {
+    transform: translateX(6px);
+  }
+}
+
+.secoue {
+  animation: secouer 0.45s both;
+}
+
+/* filtre de nuit (tons chauds) sur l'interface */
+.filtre-nuit {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: rgba(255, 150, 60, calc(var(--chaleur) * 0.18));
+  mix-blend-mode: multiply;
+  transition: background 2s;
+}
+
+.reduit *,
+.reduit *::before,
+.reduit *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+/* barres de défilement discrètes */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(15, 20, 36, 0.15);
+  border-radius: 99px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+input[type='range'] {
+  height: 4px;
+}
+
+.masque-lecteur {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+webview {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}

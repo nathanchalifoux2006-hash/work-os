@@ -1,0 +1,86 @@
+// Pilote le script PowerShell scripts/fenetres.ps1 (fenêtre active, liste des fenêtres, focus, médias).
+
+import { spawn, ChildProcessWithoutNullStreams } from 'child_process'
+import { join } from 'path'
+import { dossierScripts } from './chemins'
+import type { MorceauEnCours } from '../shared/types'
+
+export interface InfoFenetre {
+  hwnd: number
+  pid: number
+  exe: string
+  chemin: string
+  titre: string
+  pleinEcran: boolean
+  reduit: boolean
+}
+
+let proc: ChildProcessWithoutNullStreams | null = null
+let tampon = ''
+let compteur = 0
+const attentes = new Map<string, { ok: (v: any) => void; minuteur: NodeJS.Timeout }>()
+
+function demarrer() {
+  if (proc) return
+  const script = join(dossierScripts(), 'fenetres.ps1')
+  proc = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', script], { windowsHide: true })
+  proc.stdout.setEncoding('utf8')
+  proc.stdout.on('data', (d: string) => {
+    tampon += d
+    let i: number
+    while ((i = tampon.indexOf('\n')) >= 0) {
+      const ligne = tampon.slice(0, i).trim()
+      tampon = tampon.slice(i + 1)
+      if (!ligne.startsWith('{')) continue
+      try {
+        const m = JSON.parse(ligne)
+        const a = attentes.get(String(m.id))
+        if (a) {
+          clearTimeout(a.minuteur)
+          attentes.delete(String(m.id))
+          a.ok(m.r)
+        }
+      } catch {
+        /* ligne incomplète ou bruit */
+      }
+    }
+  })
+  proc.stderr.on('data', (d) => console.error('[fenetres.ps1]', String(d).trim()))
+  proc.on('exit', () => {
+    proc = null
+    for (const [, a] of attentes) a.ok(null)
+    attentes.clear()
+  })
+}
+
+function demander<T>(cmd: string, delai = 4000): Promise<T | null> {
+  demarrer()
+  if (!proc) return Promise.resolve(null)
+  const id = String(++compteur)
+  return new Promise((ok) => {
+    const minuteur = setTimeout(() => {
+      attentes.delete(id)
+      ok(null)
+    }, delai)
+    attentes.set(id, { ok, minuteur })
+    proc!.stdin.write(`${id} ${cmd}\n`)
+  })
+}
+
+export const fenetreActive = () => demander<InfoFenetre>('fg', 2500)
+export const listerFenetres = async () => (await demander<InfoFenetre[]>('list', 5000)) ?? []
+export const focusFenetre = (hwnd: number) => demander<boolean>(`focus ${hwnd}`)
+export const fermerFenetre = (hwnd: number) => demander<boolean>(`close ${hwnd}`)
+export const reduireFenetre = (hwnd: number) => demander<boolean>(`min ${hwnd}`)
+export const toucheMedia = (a: 'play' | 'next' | 'prev') => demander<boolean>(`media ${a}`)
+export const morceauEnCours = () => demander<MorceauEnCours>('nowplaying', 5000)
+
+export function arreterHelper() {
+  try {
+    proc?.stdin.write('0 quit\n')
+    proc?.kill()
+  } catch {
+    /* déjà arrêté */
+  }
+  proc = null
+}

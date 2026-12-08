@@ -1,0 +1,14 @@
+[
+  { "attente": 1200, "nom": "01-intro" },
+  { "attente": 2500, "nom": "02-mot-de-passe" },
+  { "attente": 300, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 900, "nom": "03-objectif" },
+  { "attente": 300, "js": "(() => { const i = document.querySelector('input[aria-label=\"Objectif de la session\"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'Finir l’éclairage de la scène 3'); i.dispatchEvent(new Event('input', { bubbles: true })); return 'ok' })()" },
+  { "attente": 300, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('parti'))?.click(); 'ok'" },
+  { "attente": 2500, "nom": "04-accueil" },
+  { "attente": 200, "js": "(() => { const b = [...document.querySelectorAll('[aria-pressed]')].find(x => x.textContent.includes('Moteurs')); b?.click(); return !!b })()" },
+  { "attente": 900, "nom": "05-moteurs" },
+  { "attente": 200, "js": "document.getElementById('defilement').scrollTo(0, 700); 'ok'" },
+  { "attente": 700, "nom": "06-panneau" },
+  { "attente": 200, "js": "JSON.stringify(window.__scan = null) && 'ok'" }
+]

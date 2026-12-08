@@ -1,0 +1,163 @@
+// Canaux de communication entre l'interface (React) et le processus principal.
+
+import { app, dialog, ipcMain, BrowserWindow } from 'electron'
+import { basename, join } from 'path'
+import { readdirSync } from 'fs'
+import { dossierSons } from './chemins'
+import { lireConfig } from './config'
+import { kvLire, kvEcrire } from './db'
+import { scanner, resultatScan, detecterMusique, logoLocal } from './detection'
+import { lancerLogiciel, lancerFichier, fenetresOuvertes, revenirA } from './lanceur'
+import { reglages, modifierReglages } from './reglages'
+import {
+  etatPartage,
+  majEtat,
+  demarrerSession,
+  modifierObjectif,
+  terminerSession,
+  pomodoroDemarrer,
+  pomodoroPause,
+  pomodoroPasser,
+  pomodoroReinitialiser,
+  definirProjetActif
+} from './etat'
+import {
+  infosMotDePasse,
+  definirMotDePasse,
+  verifierMotDePasse,
+  reinitialiserAvecCode,
+  changerMotDePasse,
+  exigerJeton
+} from './securite'
+import { fenetrePrincipale, montrerAccueil } from './fenetres'
+import type { LogicielCatalogue } from '../shared/types'
+
+type Gestionnaire = (...args: any[]) => any
+const handlers: Record<string, Gestionnaire> = {}
+
+export function gerer(canal: string, f: Gestionnaire) {
+  handlers[canal] = f
+  ipcMain.handle(canal, async (_e, ...args) => {
+    try {
+      return { ok: true, v: await f(...args) }
+    } catch (e) {
+      return { ok: false, erreur: (e as Error).message }
+    }
+  })
+}
+
+// Réglages modifiables sans mot de passe (confort, pas de contournement possible).
+const REGLAGES_LIBRES = new Set(['sons', 'animationsReduites', 'fondAnime', 'theme', 'nuit', 'miniBarre', 'prenom'])
+
+export function enregistrerIpcBase(opts: { modeDev: boolean; verrouillage: boolean; quitter: () => void }) {
+  gerer('init', () => ({
+    etat: etatPartage(),
+    reglages: reglages(),
+    theme: lireConfig('theme'),
+    mdp: infosMotDePasse(),
+    modeDev: opts.modeDev,
+    verrouillage: opts.verrouillage,
+    version: app.getVersion(),
+    scan: resultatScan(),
+    dernierObjectif: kvLire('dernierObjectif', null)
+  }))
+
+  // --- Logiciels ---
+  gerer('scan', async (forcer?: boolean) => (forcer || !resultatScan() ? scanner() : resultatScan()))
+  gerer('lancer', (id: string, version?: string) => lancerLogiciel(id, version))
+  gerer('lancer-fichier', (f: string, logicielId?: string, v?: string) => lancerFichier(f, logicielId, v))
+  gerer('ouverts', () => fenetresOuvertes())
+  gerer('revenir', (hwnd: number) => revenirA(hwnd))
+  gerer('favori', (id: string, oui: boolean) => {
+    const f = new Set(kvLire<string[]>('favoris', []))
+    oui ? f.add(id) : f.delete(id)
+    kvEcrire('favoris', [...f])
+    const l = resultatScan()?.logiciels.find((x) => x.id === id)
+    if (l) l.favori = oui
+    return [...f]
+  })
+  gerer('masquer', (id: string, oui: boolean, jeton: string) => {
+    exigerJeton(jeton)
+    const m = new Set(kvLire<string[]>('logicielsMasques', []))
+    oui ? m.add(id) : m.delete(id)
+    kvEcrire('logicielsMasques', [...m])
+    const l = resultatScan()?.logiciels.find((x) => x.id === id)
+    if (l) l.masque = oui
+    return [...m]
+  })
+  gerer('ajouter-logiciel', async (d: { nom: string; exe: string; categorie: string }, jeton: string) => {
+    exigerJeton(jeton)
+    if (!d?.exe?.toLowerCase().endsWith('.exe')) throw new Error('Choisis un fichier .exe')
+    const liste = kvLire<LogicielCatalogue[]>('logicielsManuels', [])
+    const id = 'manuel-' + Date.now().toString(36)
+    liste.push({ id, nom: d.nom || basename(d.exe, '.exe'), categories: [d.categorie], exe: [basename(d.exe)], motsCles: [], chemins: [d.exe], logo: '' })
+    kvEcrire('logicielsManuels', liste)
+    return scanner()
+  })
+  gerer('retirer-logiciel', async (id: string, jeton: string) => {
+    exigerJeton(jeton)
+    kvEcrire('logicielsManuels', kvLire<LogicielCatalogue[]>('logicielsManuels', []).filter((l) => l.id !== id))
+    return scanner()
+  })
+  gerer('choisir-fichier', async (o: { titre?: string; filtres?: { name: string; extensions: string[] }[]; dossier?: boolean; multiple?: boolean }) => {
+    const w = BrowserWindow.getFocusedWindow() ?? fenetrePrincipale!
+    const props: any[] = [o?.dossier ? 'openDirectory' : 'openFile']
+    if (o?.multiple) props.push('multiSelections')
+    const r = await dialog.showOpenDialog(w, { title: o?.titre, filters: o?.filtres, properties: props })
+    return r.canceled ? [] : r.filePaths
+  })
+  gerer('musique:services', () => detecterMusique())
+  gerer('sons:liste', () => {
+    const lister = (d: string) => {
+      try {
+        return readdirSync(join(dossierSons(), d)).filter((f) => /\.(mp3|wav|ogg|flac|m4a)$/i.test(f))
+      } catch {
+        return []
+      }
+    }
+    return { ui: lister('ui'), ambiance: lister('ambiance') }
+  })
+  gerer('logo', (nom: string) => logoLocal(nom))
+  gerer('config', (nom: string) => {
+    if (!['theme', 'catalogue', 'sites', 'ecole', 'ia', 'youtube', 'musique', 'reglages'].includes(nom)) throw new Error('Config inconnue')
+    return lireConfig(nom)
+  })
+
+  // --- Réglages ---
+  gerer('reglages', () => reglages())
+  gerer('reglages:modifier', (partiel: Record<string, any>, jeton?: string) => {
+    const libres = Object.keys(partiel).every((k) => REGLAGES_LIBRES.has(k))
+    if (!libres) exigerJeton(jeton)
+    return modifierReglages(partiel)
+  })
+
+  // --- Mot de passe ---
+  gerer('mdp:infos', () => infosMotDePasse())
+  gerer('mdp:definir', (mdp: string) => definirMotDePasse(mdp))
+  gerer('mdp:verifier', (mdp: string) => verifierMotDePasse(mdp))
+  gerer('mdp:reinitialiser', (code: string, nouveau: string) => reinitialiserAvecCode(code, nouveau))
+  gerer('mdp:changer', (jeton: string, nouveau: string) => changerMotDePasse(jeton, nouveau))
+
+  // --- Session et Pomodoro ---
+  gerer('etat', () => etatPartage())
+  gerer('session:demarrer', (o) => demarrerSession(o))
+  gerer('session:objectif', (o) => modifierObjectif(o))
+  gerer('session:terminer', (resultat: string | null) => terminerSession(resultat))
+  gerer('projet:actif', (id: number | null) => definirProjetActif(id))
+  gerer('pomo:demarrer', () => pomodoroDemarrer())
+  gerer('pomo:pause', () => pomodoroPause())
+  gerer('pomo:passer', () => pomodoroPasser())
+  gerer('pomo:reinitialiser', () => pomodoroReinitialiser())
+
+  // --- Fenêtres ---
+  gerer('accueil', () => montrerAccueil())
+  gerer('quitter', (jeton: string) => {
+    exigerJeton(jeton)
+    setTimeout(opts.quitter, 50)
+    return true
+  })
+  gerer('reduire', () => fenetrePrincipale?.minimize())
+  gerer('nuit:etat', (actif: boolean) => {
+    if (etatPartage().nuitActive !== !!actif) majEtat({ nuitActive: !!actif })
+  })
+}

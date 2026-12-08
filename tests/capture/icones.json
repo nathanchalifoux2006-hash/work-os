@@ -1,0 +1,4 @@
+[
+  { "attente": 300, "js": "localStorage.clear(); 'ok'" },
+  { "attente": 6000, "js": "(async () => { const s = await window.workos.appeler('scan'); const u = s.logiciels.filter(l => ['unreal','roblox','uefn','blender'].includes(l.id)).map(l => l.id + ':' + (l.icone ? 'icone' : 'pas-icone') + ':' + (l.logoFichier ? 'logo' : '-') + ':' + l.cible); return u })()" }
+]
