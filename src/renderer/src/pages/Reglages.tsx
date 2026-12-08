@@ -23,8 +23,9 @@ function Section({ titre, icone, children }: { titre: string; icone: string; chi
 
 function Ligne({ label, aide, children }: { label: string; aide?: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4">
-      <div className="flex flex-col">
+    // Le texte garde au moins 240 px ; si les contrôles ne tiennent pas à côté, ils passent dessous (alignés à droite)
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div className="flex flex-col flex-1 min-w-[240px]">
         <span className="text-[14px] font-medium">{label}</span>
         {aide && (
           <span className="text-[12px]" style={{ color: 'var(--texte2)' }}>
@@ -32,7 +33,7 @@ function Ligne({ label, aide, children }: { label: string; aide?: string; childr
           </span>
         )}
       </div>
-      <div className="flex-none flex items-center gap-2">{children}</div>
+      <div className="flex items-center gap-2 max-w-full ml-auto">{children}</div>
     </div>
   )
 }
