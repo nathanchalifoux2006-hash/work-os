@@ -5,7 +5,7 @@
 
 import { app } from 'electron'
 import { join } from 'path'
-import { existsSync, mkdirSync, readdirSync, copyFileSync, statSync } from 'fs'
+import { existsSync, mkdirSync, readdirSync, copyFileSync, statSync, readFileSync, writeFileSync } from 'fs'
 
 export const estInstalle = () => app.isPackaged
 
@@ -36,9 +36,45 @@ export function dossierConfig(): string {
   else {
     _config = join(app.getPath('userData'), 'config')
     copierSiAbsent(dossierRessources('config'), _config)
+    mettreAJourConfig(dossierRessources('config'), _config)
   }
   mkdirSync(_config, { recursive: true })
   return _config
+}
+
+/**
+ * Après une mise à jour de WorkOS : chaque fichier de config que tu n'as PAS modifié est remplacé par la nouvelle version.
+ * Un fichier que tu as modifié est gardé, et reçoit seulement les nouveaux réglages qui n'existaient pas.
+ * (config/.origine garde la version d'origine de chaque fichier pour savoir s'il a été modifié.)
+ */
+function mettreAJourConfig(src: string, dst: string) {
+  const origine = join(dst, '.origine')
+  mkdirSync(origine, { recursive: true })
+  for (const f of readdirSync(src)) {
+    if (!f.endsWith('.json')) continue
+    const neuf = readFileSync(join(src, f), 'utf8')
+    const fUtil = join(dst, f)
+    const fOrig = join(origine, f)
+    const orig = existsSync(fOrig) ? readFileSync(fOrig, 'utf8') : null
+    if (orig === neuf) continue
+    const util = existsSync(fUtil) ? readFileSync(fUtil, 'utf8') : null
+    // sites.json et ecole.json sont modifiés par l'app elle-même (Réglages) : on ne les écrase jamais.
+    const modifieParLApp = f === 'sites.json' || f === 'ecole.json'
+    if (util === null || util === orig || (orig === null && !modifieParLApp)) {
+      // jamais modifié par toi : nouvelle version
+      writeFileSync(fUtil, neuf)
+    } else {
+      try {
+        const a = JSON.parse(neuf)
+        const b = JSON.parse(util)
+        for (const k of Object.keys(a)) if (!(k in b)) b[k] = a[k]
+        writeFileSync(fUtil, JSON.stringify(b, null, 2) + '\n')
+      } catch {
+        /* fichier modifié illisible : on n'y touche pas */
+      }
+    }
+    writeFileSync(fOrig, neuf)
+  }
 }
 
 let _data: string | null = null

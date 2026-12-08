@@ -3,6 +3,7 @@ import { Verre } from './Verre'
 import { Icone, LogoWorkOS } from './Icone'
 import { jouer } from '../lib/sons'
 import { maj, useMagasin, type Onglet } from '../lib/store'
+import { SelecteurTheme } from './SelecteurTheme'
 
 const ONGLETS: { id: Onglet; nom: string }[] = [
   { id: 'accueil', nom: 'Accueil' },
@@ -87,6 +88,7 @@ export function BarreHaut({ quitter, ouvrirReglages, basculerNuit }: { quitter: 
           Mode nuit
         </button>
         <Horloge />
+        <SelecteurTheme />
         <button
           className="souleve w-11 h-11 rounded-full flex items-center justify-center p-0"
           style={{ border: '1px solid var(--verre-bord)', background: onglet === 'navigateur' ? 'var(--bouton)' : 'var(--verre-haut)', color: onglet === 'navigateur' ? 'var(--bouton-texte)' : undefined }}

@@ -3,7 +3,8 @@
 # programmes, ni ramener une fenetre au premier plan, ni lire le morceau en cours.
 # Protocole : l'app envoie une ligne "ID commande arguments" sur l'entree standard,
 # le script repond une ligne JSON {"id":ID,"r":...} sur la sortie standard.
-# Commandes : fg, list, focus HWND, close HWND, min HWND, media play|next|prev, nowplaying, ping
+# Commandes : fg, list, focus HWND, close HWND, min HWND, media play|next|prev, nowplaying, ping,
+#             barre-etat, barre-definir N, barre-cacher, barre-montrer
 
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -102,6 +103,30 @@ public static class WosFen {
     return ok;
   }
 
+  // --- Barre des taches de Windows (cachee pendant que WorkOS tourne, remise a la fermeture) ---
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern IntPtr FindWindow(string c, string w);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr p, IntPtr apres, string c, string w);
+  [DllImport("shell32.dll")] static extern UIntPtr SHAppBarMessage(uint msg, ref APPBARDATA d);
+  [StructLayout(LayoutKind.Sequential)] public struct APPBARDATA { public int cbSize; public IntPtr hWnd; public uint uCallbackMessage; public uint uEdge; public RECT rc; public IntPtr lParam; }
+
+  public static int EtatBarre() {
+    var d = new APPBARDATA(); d.cbSize = Marshal.SizeOf(typeof(APPBARDATA));
+    return (int)SHAppBarMessage(4, ref d).ToUInt32(); // ABM_GETSTATE : 1 = masquage auto
+  }
+  public static void DefinirEtatBarre(int etat) {
+    var d = new APPBARDATA(); d.cbSize = Marshal.SizeOf(typeof(APPBARDATA));
+    d.hWnd = FindWindow("Shell_TrayWnd", null); d.lParam = new IntPtr(etat);
+    SHAppBarMessage(10, ref d); // ABM_SETSTATE
+  }
+  public static bool AfficherBarre(bool visible) {
+    IntPtr p = FindWindow("Shell_TrayWnd", null);
+    if (p == IntPtr.Zero) return false; // pas de barre (mode kiosque)
+    ShowWindow(p, visible ? 5 : 0);
+    IntPtr s = IntPtr.Zero;
+    while ((s = FindWindowEx(IntPtr.Zero, s, "Shell_SecondaryTrayWnd", null)) != IntPtr.Zero) ShowWindow(s, visible ? 5 : 0);
+    return true;
+  }
+
   public static void Fermer(long hw) { PostMessage(new IntPtr(hw), 0x0010, IntPtr.Zero, IntPtr.Zero); }
   public static void Reduire(long hw) { ShowWindow(new IntPtr(hw), 6); }
   public static void Touche(byte vk) { keybd_event(vk, 0, 1, UIntPtr.Zero); keybd_event(vk, 0, 3, UIntPtr.Zero); }
@@ -158,6 +183,10 @@ while ($true) {
         [WosFen]::Touche([byte]$vk); Repondre $id $true
       }
       'nowplaying' { Repondre $id (Morceau) }
+      'barre-etat' { Repondre $id ([WosFen]::EtatBarre()) }
+      'barre-definir' { [WosFen]::DefinirEtatBarre([int]$arg); Repondre $id $true }
+      'barre-cacher' { Repondre $id ([WosFen]::AfficherBarre($false)) }
+      'barre-montrer' { Repondre $id ([WosFen]::AfficherBarre($true)) }
       'quit' { exit 0 }
       default { Repondre $id $null }
     }

@@ -17,15 +17,15 @@
   --rose: #ffc7dd;
   --peche: #ffd9b8;
   --menthe: #bff0de;
-  --verre-haut: rgba(255, 255, 255, 0.72);
-  --verre-bas: rgba(255, 255, 255, 0.42);
+  --verre-haut: rgba(255, 255, 255, 0.42);
+  --verre-bas: rgba(255, 255, 255, 0.14);
   --verre-bord: rgba(255, 255, 255, 0.85);
   --verre-reflet: #fff;
   --ombre: rgba(30, 45, 90, 0.18);
   --piste: rgba(15, 20, 36, 0.07);
   --bouton: #0f1424;
   --bouton-texte: #fff;
-  --flou: 30px;
+  --flou: 14px;
   --chaleur: 0;
   color-scheme: light;
 }
@@ -35,8 +35,8 @@
   --texte: #eef1f7;
   --texte2: #9aa3b8;
   --texte3: #c3cadb;
-  --verre-haut: rgba(40, 46, 62, 0.72);
-  --verre-bas: rgba(24, 28, 40, 0.5);
+  --verre-haut: rgba(40, 46, 62, 0.55);
+  --verre-bas: rgba(24, 28, 40, 0.32);
   --verre-bord: rgba(255, 255, 255, 0.12);
   --verre-reflet: rgba(255, 255, 255, 0.18);
   --ombre: rgba(0, 0, 0, 0.45);
@@ -47,7 +47,7 @@
 }
 
 .leger {
-  --flou: 10px;
+  --flou: 8px;
 }
 
 html,
@@ -94,12 +94,33 @@ a {
 
 .verre {
   background: linear-gradient(165deg, var(--verre-haut), var(--verre-bas));
-  border: 1px solid var(--verre-bord);
+  border: 1px solid transparent;
   box-shadow:
-    inset 0 1px 0 var(--verre-reflet),
-    inset 0 -1px 0 rgba(20, 30, 60, 0.04),
+    inset 0 1px 1px var(--verre-reflet),
+    inset 0 -1px 1px rgba(20, 30, 60, 0.05),
+    inset 0 0 22px rgba(255, 255, 255, 0.22),
     0 12px 40px -12px var(--ombre);
   backdrop-filter: blur(var(--flou)) saturate(190%);
+}
+
+/* liseré lumineux du verre (plus brillant en haut à gauche, comme une goutte) */
+.verre::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.2px;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.25) 30%, rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.55) 100%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.sombre .verre::after {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.06) 35%, rgba(255, 255, 255, 0.02) 60%, rgba(255, 255, 255, 0.2));
 }
 
 .verre::before {
@@ -172,8 +193,19 @@ a {
 .tache {
   position: absolute;
   border-radius: 50%;
-  filter: blur(80px);
+  filter: blur(46px);
   animation: deriver 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes onduler {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(-60px, 18px); }
+  100% { transform: translate(0, 0); }
+}
+
+.vagues {
+  animation: onduler 40s ease-in-out infinite;
   will-change: transform;
 }
 

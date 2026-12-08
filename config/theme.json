@@ -35,5 +35,116 @@
       "peche": "#5C3E26",
       "menthe": "#234C40"
     }
+  },
+  "palettes": {
+    "_aide": "Thèmes de couleur choisis dans WorkOS (bouton palette en haut). fond = couleur de fond, taches = 4 couleurs des formes floues, accent = couleur principale, sombre = thème foncé.",
+    "verre": {
+      "nom": "Verre liquide",
+      "fond": "#EEF1F7",
+      "taches": [
+        "#A9C4FF",
+        "#FFC7DD",
+        "#FFD9B8",
+        "#BFF0DE"
+      ],
+      "accent": "#2F6BFF",
+      "sombre": false
+    },
+    "aurore": {
+      "nom": "Aurore",
+      "fond": "#F3EEFB",
+      "taches": [
+        "#C9B6FF",
+        "#FFB8E1",
+        "#A8E6FF",
+        "#FFE0A8"
+      ],
+      "accent": "#8B5CF6",
+      "sombre": false
+    },
+    "ocean": {
+      "nom": "Océan",
+      "fond": "#EAF4F8",
+      "taches": [
+        "#8FD3FE",
+        "#7FE5D6",
+        "#B7C8FF",
+        "#D6F6FF"
+      ],
+      "accent": "#0E9AAE",
+      "sombre": false
+    },
+    "foret": {
+      "nom": "Forêt",
+      "fond": "#EEF5EC",
+      "taches": [
+        "#B8E0A6",
+        "#E6F2B8",
+        "#9BD6C0",
+        "#FFE3B3"
+      ],
+      "accent": "#1F9D55",
+      "sombre": false
+    },
+    "coucher": {
+      "nom": "Coucher de soleil",
+      "fond": "#FFF1EA",
+      "taches": [
+        "#FFB38A",
+        "#FF9FB8",
+        "#FFD6A0",
+        "#C7B0FF"
+      ],
+      "accent": "#F2701F",
+      "sombre": false
+    },
+    "sakura": {
+      "nom": "Sakura",
+      "fond": "#FFF3F7",
+      "taches": [
+        "#FFC0D9",
+        "#FFDDE8",
+        "#E8C7FF",
+        "#FFE9C9"
+      ],
+      "accent": "#E0408F",
+      "sombre": false
+    },
+    "minuit": {
+      "nom": "Minuit",
+      "fond": "#0E1220",
+      "taches": [
+        "#3B2F8F",
+        "#1E4D8C",
+        "#6A2C70",
+        "#134E4A"
+      ],
+      "accent": "#7AA2FF",
+      "sombre": true
+    },
+    "neon": {
+      "nom": "Néon",
+      "fond": "#0A0A12",
+      "taches": [
+        "#B0129C",
+        "#0B7F9A",
+        "#5B33C7",
+        "#0A8F5B"
+      ],
+      "accent": "#22E1FF",
+      "sombre": true
+    },
+    "graphite": {
+      "nom": "Graphite",
+      "fond": "#15171C",
+      "taches": [
+        "#2F3542",
+        "#3D4454",
+        "#2A2F3A",
+        "#4A5162"
+      ],
+      "accent": "#A3B1C6",
+      "sombre": true
+    }
   }
 }

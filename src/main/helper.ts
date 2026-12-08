@@ -74,6 +74,25 @@ export const fermerFenetre = (hwnd: number) => demander<boolean>(`close ${hwnd}`
 export const reduireFenetre = (hwnd: number) => demander<boolean>(`min ${hwnd}`)
 export const toucheMedia = (a: 'play' | 'next' | 'prev') => demander<boolean>(`media ${a}`)
 export const morceauEnCours = () => demander<MorceauEnCours>('nowplaying', 5000)
+export const etatBarre = () => demander<number>('barre-etat')
+export const definirEtatBarre = (n: number) => demander<boolean>(`barre-definir ${n}`)
+export const cacherBarre = () => demander<boolean>('barre-cacher')
+export const montrerBarre = () => demander<boolean>('barre-montrer')
+
+/** Version synchrone pour la sortie de l'app (le script permanent est peut-être déjà arrêté). */
+export function restaurerBarreSynchrone(etat: number) {
+  const { execFileSync } = require('child_process') as typeof import('child_process')
+  const script = join(dossierScripts(), 'fenetres.ps1')
+  try {
+    execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', script], {
+      input: `1 barre-definir ${etat}\n2 barre-montrer\n`,
+      windowsHide: true,
+      timeout: 8000
+    })
+  } catch {
+    /* au pire : redémarrer l'Explorateur Windows remet la barre */
+  }
+}
 
 export function arreterHelper() {
   try {

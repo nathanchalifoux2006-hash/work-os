@@ -49,26 +49,39 @@ export function OuvertsEtFavoris() {
               const l = scan?.logiciels.find((x) => x.id === o.logicielId)
               if (!l) return null
               return (
-                <motion.button
-                  key={o.hwnd}
-                  data-nav
-                  layout
-                  className="btn-verre souleve flex items-center gap-2 pl-[6px] pr-4 h-12 text-[13px] max-w-[260px]"
-                  onMouseEnter={() => jouer('tick')}
-                  onClick={() => {
-                    jouer('pop')
-                    api('revenir', o.hwnd)
-                  }}
-                  title={o.titre}
-                >
-                  <IconeLogiciel l={l} couleur={couleurDe(l, cats)} taille={36} />
-                  <span className="truncate text-left">
-                    <span className="block font-semibold">{l.nom}</span>
-                    <span className="block truncate text-[11px] font-normal" style={{ color: 'var(--texte2)' }}>
-                      {o.titre}
+                <motion.div key={o.hwnd} layout className="btn-verre souleve flex items-center gap-1 pl-[6px] pr-1 h-12 text-[13px] max-w-[290px]" exit={{ opacity: 0, scale: 0.8 }}>
+                  <button
+                    data-nav
+                    className="border-0 bg-transparent p-0 flex items-center gap-2 min-w-0 pr-1"
+                    onMouseEnter={() => jouer('tick')}
+                    onClick={() => {
+                      jouer('pop')
+                      api('revenir', o.hwnd)
+                    }}
+                    title={o.titre}
+                  >
+                    <IconeLogiciel l={l} couleur={couleurDe(l, cats)} taille={36} />
+                    <span className="truncate text-left">
+                      <span className="block font-semibold">{l.nom}</span>
+                      <span className="block truncate text-[11px] font-normal" style={{ color: 'var(--texte2)' }}>
+                        {o.titre}
+                      </span>
                     </span>
-                  </span>
-                </motion.button>
+                  </button>
+                  <button
+                    className="flex-none w-7 h-7 rounded-full border-0 flex items-center justify-center"
+                    style={{ background: 'var(--piste)' }}
+                    aria-label={`Fermer ${l.nom}`}
+                    title={`Fermer ${l.nom} (il peut te demander d’enregistrer)`}
+                    onClick={async () => {
+                      jouer('whoosh')
+                      await api('dock:fermer', o.hwnd)
+                      maj((e) => ({ ouverts: e.ouverts.filter((x) => x.hwnd !== o.hwnd) }))
+                    }}
+                  >
+                    <Icone nom="fermer" taille={12} />
+                  </button>
+                </motion.div>
               )
             })}
           </div>

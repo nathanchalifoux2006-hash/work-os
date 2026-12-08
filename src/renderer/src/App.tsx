@@ -150,19 +150,17 @@ export function App() {
   useEffect(() => {
     const appliquer = () => {
       const t = reglages.theme ?? { mode: 'auto' }
-      const s = t.mode === 'sombre' || (t.mode === 'auto' && dansPlage(t.sombreDebut ?? '20:00', t.sombreFin ?? '07:00'))
-      document.documentElement.classList.toggle('sombre', s)
       const theme = lire().theme
-      const pal = s ? { ...theme, ...theme.sombre, taches: theme.sombre?.taches } : theme
+      const palette = theme?.palettes?.[reglages.palette ?? 'verre'] ?? theme?.palettes?.verre
+      const s = !!palette?.sombre || t.mode === 'sombre' || (t.mode === 'auto' && dansPlage(t.sombreDebut ?? '20:00', t.sombreFin ?? '07:00'))
+      document.documentElement.classList.toggle('sombre', s)
       const r = document.documentElement.style
-      if (pal?.taches) {
-        r.setProperty('--bleu', pal.taches.bleu)
-        r.setProperty('--rose', pal.taches.rose)
-        r.setProperty('--peche', pal.taches.peche)
-        r.setProperty('--menthe', pal.taches.menthe)
-      }
-      if (!s && theme?.fond) r.setProperty('--fond', theme.fond)
+      // Thème de couleur choisi (palette) ; en mode sombre automatique, les couleurs sombres de theme.json
+      const taches: string[] | undefined = palette?.sombre || !s ? palette?.taches : theme?.sombre?.taches && Object.values(theme.sombre.taches)
+      if (taches) ['--bleu', '--rose', '--peche', '--menthe'].forEach((v, i) => r.setProperty(v, taches[i]))
+      if (palette && (palette.sombre || !s)) r.setProperty('--fond', palette.fond)
       else r.removeProperty('--fond')
+      if (palette?.accent) r.setProperty('--accent', palette.accent)
       const n = reglages.nuit ?? {}
       const nuitAuto = n.actif !== false && dansPlage(n.debut ?? '21:00', reglages.theme?.sombreFin ?? '07:00')
       const nuit = forceNuit ?? nuitAuto

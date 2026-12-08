@@ -21,12 +21,19 @@ import './navigateur'
 import './suivi'
 import './stats'
 import './kiosque'
+import './dock'
 
 // --- Modes ---
 // MODE_DEV=1 : verrouillage toujours désactivé (développement).
 // --kiosque : lancé par le compte « Création » (voir scripts/installer-kiosque.ps1).
 export const MODE_DEV = process.env.MODE_DEV === '1' || !app.isPackaged
 export const KIOSQUE = !MODE_DEV && (process.argv.includes('--kiosque') || process.env.WORKOS_KIOSQUE === '1')
+
+// Profils séparés : la version de développement et les tests ne partagent jamais le profil de l'app installée.
+if (!app.isPackaged) {
+  if (process.env.WORKOS_CAPTURE && process.env.WORKOS_DATA) app.setPath('userData', join(process.env.WORKOS_DATA, 'profil'))
+  else app.setPath('userData', join(app.getPath('appData'), 'WorkOS-dev'))
+}
 
 // Une seule instance de WorkOS à la fois.
 if (!app.requestSingleInstanceLock()) {
@@ -38,8 +45,6 @@ if (!app.requestSingleInstanceLock()) {
 protocol.registerSchemesAsPrivileged([{ scheme: 'workos-son', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } }])
 
 app.setAppUserModelId('WorkOS')
-// Tests automatiques : profil navigateur séparé pour ne pas toucher aux vraies données.
-if (process.env.WORKOS_CAPTURE && process.env.WORKOS_DATA && !app.isPackaged) app.setPath('userData', join(process.env.WORKOS_DATA, 'profil'))
 app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling')
 
 let quitterAutorise = false

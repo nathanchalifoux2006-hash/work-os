@@ -1,14 +1,24 @@
-import { forwardRef, useState } from 'react'
+import { forwardRef, useEffect, useRef, useState } from 'react'
 import { reflet } from '../lib/api'
+import { brancherLiquide } from '../lib/liquide'
 
-type Props = React.HTMLAttributes<HTMLDivElement> & { rayon?: number; as?: 'div' | 'section' | 'article' | 'aside' | 'header' }
+type Props = React.HTMLAttributes<HTMLDivElement> & { rayon?: number; as?: 'div' | 'section' | 'article' | 'aside' | 'header'; liquide?: boolean }
 
-/** Panneau de verre liquide avec reflet qui suit la souris. */
-export const Verre = forwardRef<HTMLDivElement, Props>(function Verre({ rayon = 28, as = 'div', className = '', style, onMouseMove, ...rest }, ref) {
+/** Panneau de verre liquide (déforme ce qui est derrière) avec reflet qui suit la souris. */
+export const Verre = forwardRef<HTMLDivElement, Props>(function Verre({ rayon = 28, as = 'div', className = '', style, onMouseMove, liquide = true, ...rest }, ref) {
   const Tag = as as any
+  const local = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    if (!liquide || !local.current) return
+    return brancherLiquide(local.current, rayon)
+  }, [liquide, rayon])
   return (
     <Tag
-      ref={ref}
+      ref={(el: HTMLDivElement | null) => {
+        local.current = el
+        if (typeof ref === 'function') ref(el)
+        else if (ref) ref.current = el
+      }}
       className={`verre ${className}`}
       style={{ borderRadius: rayon, ...style }}
       onMouseMove={(e: React.MouseEvent<HTMLDivElement>) => {

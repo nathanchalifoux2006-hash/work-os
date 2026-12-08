@@ -1,0 +1,6 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 2500, "js": "[CSS.supports('backdrop-filter','url(#a) blur(2px)'), document.querySelectorAll('filter').length, getComputedStyle(document.querySelector('header.verre')).backdropFilter]" },
+  { "attente": 300, "nom": "90-liquide" }
+]

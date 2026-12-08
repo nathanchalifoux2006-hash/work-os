@@ -5,7 +5,8 @@ import { dirname, extname } from 'path'
 import { existsSync } from 'fs'
 import { shell } from 'electron'
 import { resultatScan, exeVersLogiciel } from './detection'
-import { listerFenetres, focusFenetre } from './helper'
+import { listerFenetres } from './helper'
+import { mettreDevantQuandPret, allerA } from './premierPlan'
 import { evenement } from './db'
 import { jourLocal } from './logique/score'
 import type { FenetreOuverte, LogicielDetecte } from '../shared/types'
@@ -52,10 +53,9 @@ export function lancerLogiciel(id: string, version?: string): ResultatLancement 
     ouvrirWeb(l.cible)
     return { ok: true, web: l.cible }
   }
-  if (l.typeCible === 'appx') return lancerAppx(l.cible)
-  let exe = l.cible
-  if (version && l.versions) exe = l.versions.find((v) => v.version === version)?.exe ?? exe
-  return lancerExe(exe)
+  const r = l.typeCible === 'appx' ? lancerAppx(l.cible) : lancerExe(version && l.versions ? (l.versions.find((v) => v.version === version)?.exe ?? l.cible) : l.cible)
+  if (r.ok) mettreDevantQuandPret(l.aliasDe ?? l.id)
+  return r
 }
 
 /** Ouvre un fichier de projet (.uproject, .blend, dossier…) dans le bon logiciel. */
@@ -64,17 +64,21 @@ export function lancerFichier(fichier: string, logicielId?: string | null, versi
   const ext = extname(fichier).toLowerCase()
   const l = logicielId ? trouverLogiciel(logicielId) : undefined
 
+  const devant = (r: ResultatLancement, id?: string) => {
+    if (r.ok) mettreDevantQuandPret(id)
+    return r
+  }
   if (ext === '.uproject') {
     const ue = trouverLogiciel('unreal')
     const versions = ue?.versions ?? []
     const v = (versionUnreal && versions.find((x) => x.version === versionUnreal)) || versions[0]
-    if (v) return lancerExe(v.exe, [fichier])
+    if (v) return devant(lancerExe(v.exe, [fichier]), 'unreal')
   }
   if (ext === '.uefnproject') {
     const u = trouverLogiciel('uefn')
-    if (u?.cible) return lancerExe(u.cible, [fichier])
+    if (u?.cible) return devant(lancerExe(u.cible, [fichier]), 'uefn')
   }
-  if (l?.installe && l.typeCible === 'exe' && l.cible) return lancerExe(l.cible, [fichier])
+  if (l?.installe && l.typeCible === 'exe' && l.cible) return devant(lancerExe(l.cible, [fichier]), l.id)
   // sinon : programme associé par Windows
   shell.openPath(fichier).then((err) => err && console.error('[lanceur] openPath', err))
   return { ok: true }
@@ -94,5 +98,5 @@ export async function fenetresOuvertes(): Promise<FenetreOuverte[]> {
 }
 
 export async function revenirA(hwnd: number) {
-  return focusFenetre(hwnd)
+  return allerA(hwnd)
 }

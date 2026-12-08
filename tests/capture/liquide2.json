@@ -1,0 +1,6 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 2000, "js": "(() => { const s = document.createElement('style'); s.textContent = '.verre{background:transparent!important;box-shadow:none!important} .verre *{visibility:hidden} svg path{stroke:#000!important;stroke-width:6px!important}'; document.head.appendChild(s); return 'ok' })()" },
+  { "attente": 1500, "nom": "91-test-refraction" }
+]

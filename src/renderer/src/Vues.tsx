@@ -7,6 +7,7 @@ import { maj, useMagasin } from './lib/store'
 import { Icone, LogoWorkOS } from './composants/Icone'
 import { ControlesMedia } from './accueil/MusiqueAmbiance'
 import { PanneauIA } from './ia/PanneauIA'
+import { Dock } from './Dock'
 
 function useEtatPartage() {
   useEffect(() => {
@@ -105,6 +106,7 @@ export function Vues({ vue }: { vue: string }) {
     document.documentElement.classList.add('vue-secondaire')
   }, [])
   if (vue === 'minibarre') return <MiniBarre />
+  if (vue === 'dock') return <Dock />
   if (vue === 'ia') return <IAFlottant />
   return null
 }
