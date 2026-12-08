@@ -1,17 +1,48 @@
+// Barre du haut de WorkOS (refaite) : logo, onglets, applis intégrées, et une capsule d'état (réseau, son,
+// batterie, heure) qui ouvre le Centre de contrôle. Plus de rangée de boutons ronds.
+
 import { useEffect, useState } from 'react'
+import { AnimatePresence } from 'framer-motion'
 import { Verre } from './Verre'
 import { Icone, LogoWorkOS } from './Icone'
+import { CentreControle } from './CentreControle'
+import { api } from '../lib/api'
 import { jouer } from '../lib/sons'
 import { maj, useMagasin, type Onglet } from '../lib/store'
-import { SelecteurTheme } from './SelecteurTheme'
 
 const ONGLETS: { id: Onglet; nom: string }[] = [
   { id: 'accueil', nom: 'Accueil' },
   { id: 'projets', nom: 'Projets' },
+  { id: 'fichiers', nom: 'Fichiers' },
   { id: 'stats', nom: 'Stats' },
   { id: 'tutos', nom: 'Tutos' }
 ]
-const L = 104
+const L = 96
+
+export interface EtatSysteme {
+  reseau: { type: string; nom: string; signal?: number; internet: boolean }
+  son: { volume: number; muet: boolean }
+}
+
+export function useEtatSysteme() {
+  const [s, setS] = useState<EtatSysteme | null>(null)
+  const [batterie, setBatterie] = useState<{ niveau: number; charge: boolean } | null>(null)
+  useEffect(() => {
+    const charger = () => api('systeme:etat').then(setS).catch(() => {})
+    charger()
+    const t = setInterval(charger, 4000)
+    ;(navigator as any).getBattery?.().then((b: any) => {
+      const lire = () =>
+        // ordinateur fixe (pas de batterie) : rien à afficher
+        setBatterie(b.charging && b.level === 1 && (b.chargingTime === 0 || b.chargingTime === Infinity) && b.dischargingTime === Infinity ? null : { niveau: b.level, charge: b.charging })
+      lire()
+      b.addEventListener('levelchange', lire)
+      b.addEventListener('chargingchange', lire)
+    })
+    return () => clearInterval(t)
+  }, [])
+  return { s, setS, batterie }
+}
 
 function Horloge() {
   const [d, setD] = useState(new Date())
@@ -20,7 +51,7 @@ function Horloge() {
     return () => clearInterval(t)
   }, [])
   return (
-    <span className="text-[15px] font-semibold" style={{ fontVariantNumeric: 'tabular-nums' }}>
+    <span className="text-[14px] font-semibold" style={{ fontVariantNumeric: 'tabular-nums' }}>
       {d.toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' })}
     </span>
   )
@@ -28,36 +59,39 @@ function Horloge() {
 
 export function BarreHaut({ quitter, ouvrirReglages, basculerNuit }: { quitter: () => void; ouvrirReglages: () => void; basculerNuit: () => void }) {
   const onglet = useMagasin((e) => e.onglet)
-  const nuit = useMagasin((e) => e.etat?.nuitActive)
   const sombre = useMagasin((e) => e.sombre)
   const modeDev = useMagasin((e) => e.modeDev)
   const panneau = useMagasin((e) => e.panneau)
+  const [centre, setCentre] = useState(false)
+  const sys = useEtatSysteme()
   const i = ONGLETS.findIndex((o) => o.id === onglet)
+  const son = sys.s?.son
+  const reseau = sys.s?.reseau
 
   return (
-    <Verre as="header" rayon={999} className="flex items-center gap-4 flex-wrap" style={{ padding: '8px 10px 8px 16px' }}>
-      <div className="flex items-center gap-[10px]">
-        <LogoWorkOS />
-        <span className="text-[17px] font-semibold tracking-tight">WorkOS</span>
+    <Verre as="header" rayon={24} className="flex items-center gap-3" style={{ padding: '8px 8px 8px 12px' }}>
+      <button className="flex items-center gap-[10px] border-0 bg-transparent p-0" onClick={() => (jouer('onglet'), maj({ onglet: 'accueil' }))} aria-label="Accueil">
+        <LogoWorkOS taille={36} />
+        <span className="text-[17px] font-bold tracking-tight">WorkOS</span>
         {modeDev && (
-          <span className="text-[11px] font-semibold rounded-full px-2 py-[3px]" style={{ background: 'rgba(47,107,255,.12)', color: 'var(--accent)' }} title="MODE_DEV : le verrouillage est désactivé">
+          <span className="text-[10px] font-bold rounded-full px-2 py-[2px]" style={{ background: 'rgba(79,124,255,.14)', color: 'var(--accent)' }} title="MODE_DEV : le verrouillage est désactivé">
             DEV
           </span>
         )}
-      </div>
+      </button>
 
-      <nav aria-label="Navigation" className="relative mx-auto flex rounded-full p-1" style={{ background: 'var(--piste)' }}>
+      <nav aria-label="Navigation" className="relative mx-auto flex rounded-2xl p-1" style={{ background: 'var(--piste)' }}>
         <span
           aria-hidden="true"
-          className="absolute top-1 left-1 rounded-full"
+          className="absolute top-1 left-1 rounded-xl"
           style={{
             width: L,
             height: 36,
-            background: sombre ? 'rgba(255,255,255,.14)' : '#fff',
-            boxShadow: '0 4px 14px -4px rgba(30,45,90,.25), inset 0 1px 0 #fff',
+            background: sombre ? 'rgba(255,255,255,.16)' : '#fff',
+            boxShadow: '0 4px 14px -4px rgba(30,45,90,.25), inset 0 1px 0 rgba(255,255,255,.9)',
             transform: `translateX(${Math.max(0, i) * L}px)`,
             opacity: i < 0 ? 0 : 1,
-            transition: 'transform .55s cubic-bezier(.3,1.45,.45,1), opacity .3s'
+            transition: 'transform .5s cubic-bezier(.3,1.4,.45,1), opacity .3s'
           }}
         />
         {ONGLETS.map((o) => (
@@ -65,70 +99,64 @@ export function BarreHaut({ quitter, ouvrirReglages, basculerNuit }: { quitter: 
             key={o.id}
             aria-pressed={o.id === onglet}
             onMouseEnter={() => jouer('tick')}
-            onClick={() => {
-              jouer('onglet')
-              maj({ onglet: o.id })
-            }}
-            className="relative border-0 bg-transparent rounded-full text-[14px]"
-            style={{ width: L, height: 36, fontWeight: o.id === onglet ? 600 : 500, color: o.id === onglet ? 'var(--texte)' : 'var(--texte2)' }}
+            onClick={() => (jouer('onglet'), maj({ onglet: o.id }))}
+            className="relative border-0 bg-transparent rounded-xl text-[14px]"
+            style={{ width: L, height: 36, fontWeight: o.id === onglet ? 650 : 500, color: o.id === onglet ? 'var(--texte)' : 'var(--texte2)' }}
           >
             {o.nom}
           </button>
         ))}
       </nav>
 
-      <div className="flex items-center gap-[10px]">
+      <div className="flex items-center gap-1 rounded-2xl p-1" style={{ background: 'var(--piste)' }}>
+        {(
+          [
+            ['musique', 'note', 'Musique'],
+            ['messages', 'message', 'Messages'],
+            ['navigateur', 'globe', 'Navigateur']
+          ] as const
+        ).map(([id, ic, nom]) => {
+          const actif = id === 'navigateur' ? onglet === 'navigateur' : panneau === id
+          return (
+            <button
+              key={id}
+              className="w-9 h-9 rounded-xl border-0 flex items-center justify-center p-0 transition-colors"
+              style={{ background: actif ? 'var(--bouton)' : 'transparent', color: actif ? 'var(--bouton-texte)' : 'var(--texte)' }}
+              aria-label={nom}
+              title={nom}
+              onMouseEnter={() => jouer('tick')}
+              onClick={() => {
+                jouer('whoosh')
+                if (id === 'navigateur') maj({ onglet: 'navigateur' })
+                else maj({ panneau: panneau === id ? null : id })
+              }}
+            >
+              <Icone nom={ic} taille={17} epaisseur={1.9} />
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="relative">
         <button
-          onClick={basculerNuit}
-          className="w-11 h-11 flex items-center justify-center rounded-full border-0"
-          style={{ color: nuit ? '#A15C12' : 'var(--texte2)', background: nuit ? 'rgba(255,190,120,.3)' : 'var(--piste)' }}
-          aria-pressed={!!nuit}
-          aria-label="Mode nuit"
-          title="Mode nuit : tons chauds et luminosité réduite"
+          className="h-11 rounded-2xl border-0 flex items-center gap-3 pl-3 pr-4"
+          style={{ background: centre ? 'var(--bouton)' : 'var(--piste)', color: centre ? 'var(--bouton-texte)' : 'var(--texte)' }}
+          aria-label="Centre de contrôle"
+          aria-expanded={centre}
+          title="Centre de contrôle : son, réseau, thème, alimentation"
+          onClick={() => (jouer('pop'), setCentre((c) => !c))}
         >
-          <Icone nom="lune" taille={17} couleur="currentColor" epaisseur={2} />
+          <Icone nom={reseau?.type === 'wifi' ? 'wifi' : 'reseau'} taille={16} couleur={reseau && !reseau.internet ? '#E8364F' : 'currentColor'} />
+          <Icone nom={son?.muet || son?.volume === 0 ? 'muet' : 'volume'} taille={16} />
+          {sys.batterie && (
+            <span className="flex items-center gap-1 text-[12px] font-semibold">
+              <Icone nom="batterie" taille={16} couleur={sys.batterie.niveau < 0.15 && !sys.batterie.charge ? '#E8364F' : 'currentColor'} />
+              {Math.round(sys.batterie.niveau * 100)} %
+            </span>
+          )}
+          <Horloge />
         </button>
-        <Horloge />
-        <SelecteurTheme />
-        {(['musique', 'messages'] as const).map((p) => (
-          <button
-            key={p}
-            className="souleve w-11 h-11 rounded-full flex items-center justify-center p-0"
-            style={{ border: '1px solid var(--verre-bord)', background: panneau === p ? 'var(--bouton)' : 'var(--verre-haut)', color: panneau === p ? 'var(--bouton-texte)' : undefined }}
-            aria-label={p === 'musique' ? 'Musique' : 'Messages'}
-            title={p === 'musique' ? 'Musique (Spotify, Apple Music, YouTube Music…)' : 'Messages (Instagram sans Reels, Snapchat, WhatsApp…)'}
-            onClick={() => (jouer('whoosh'), maj({ panneau: panneau === p ? null : p }))}
-          >
-            <Icone nom={p === 'musique' ? 'note' : 'message'} taille={18} epaisseur={1.8} />
-          </button>
-        ))}
-        <button
-          className="souleve w-11 h-11 rounded-full flex items-center justify-center p-0"
-          style={{ border: '1px solid var(--verre-bord)', background: onglet === 'navigateur' ? 'var(--bouton)' : 'var(--verre-haut)', color: onglet === 'navigateur' ? 'var(--bouton-texte)' : undefined }}
-          aria-label="Navigateur (sites autorisés)"
-          title="Navigateur (sites autorisés)"
-          onClick={() => (jouer('onglet'), maj({ onglet: 'navigateur' }))}
-        >
-          <Icone nom="globe" taille={18} epaisseur={1.8} />
-        </button>
-        <button
-          className="souleve w-11 h-11 rounded-full flex items-center justify-center p-0"
-          style={{ border: '1px solid var(--verre-bord)', background: 'var(--verre-haut)' }}
-          aria-label="Réglages (mot de passe requis)"
-          title="Réglages"
-          onClick={ouvrirReglages}
-        >
-          <Icone nom="reglages" taille={18} epaisseur={1.8} />
-        </button>
-        <button
-          className="souleve w-11 h-11 rounded-full flex items-center justify-center p-0"
-          style={{ border: '1px solid var(--verre-bord)', background: 'var(--verre-haut)' }}
-          aria-label="Quitter WorkOS (mot de passe requis)"
-          title="Quitter WorkOS"
-          onClick={quitter}
-        >
-          <Icone nom="cadenas" taille={18} epaisseur={1.8} />
-        </button>
+        <AnimatePresence>{centre && <CentreControle sys={sys} fermer={() => setCentre(false)} quitter={quitter} ouvrirReglages={ouvrirReglages} basculerNuit={basculerNuit} />}</AnimatePresence>
       </div>
     </Verre>
   )

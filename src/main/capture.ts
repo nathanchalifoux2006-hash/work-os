@@ -2,9 +2,20 @@
 // WORKOS_CAPTURE=dossier  WORKOS_CAPTURE_SCRIPT=fichier.json  (liste de { attente, js?, nom? })
 // N'est jamais actif dans l'app installée.
 
-import { app, BrowserWindow, desktopCapturer, screen } from 'electron'
+import { app, BrowserWindow, desktopCapturer, screen, ipcMain, webContents } from 'electron'
 import { readFileSync, writeFileSync, mkdirSync } from 'fs'
 import { join } from 'path'
+
+// Mesure CPU par processus (développement) : moyenne sur la durée demandée
+if (process.env.WORKOS_CAPTURE) {
+  ipcMain.handle('debug:cpu', async (_e, secondes = 4) => {
+    app.getAppMetrics()
+    await new Promise((r) => setTimeout(r, secondes * 1000))
+    const m = app.getAppMetrics()
+    const urls = new Map(webContents.getAllWebContents().map((w) => [w.getOSProcessId(), w.getURL().slice(0, 50)]))
+    return { ok: true, v: { total: Math.round(m.reduce((a, x) => a + x.cpu.percentCPUUsage, 0)), detail: m.filter((x) => x.cpu.percentCPUUsage > 1).map((x) => x.type + ':' + Math.round(x.cpu.percentCPUUsage) + (urls.get(x.pid) ? '(' + urls.get(x.pid) + ')' : '')).join(' | ') } }
+  })
+}
 
 export async function lancerCapture(w: BrowserWindow) {
   const dossier = process.env.WORKOS_CAPTURE

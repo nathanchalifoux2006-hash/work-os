@@ -137,7 +137,7 @@ function finDePhase(naturelle: boolean) {
     suivant = { ...p, phase: 'travail', total, restant: total, numero, enCours: false }
   }
   distractions = 0
-  majEtat({ pomodoro: suivant })
+  majEtat({ pomodoro: { ...suivant, distraction: 0 } })
   diffuser('pomodoro-fin', { de: p.phase, vers: suivant.phase, naturelle })
   if (naturelle) {
     const titre = p.phase === 'travail' ? 'Pomodoro terminé, bravo !' : 'La pause est finie'
@@ -161,5 +161,5 @@ export function tickPomodoro() {
   if (!p.enCours) return
   const restant = p.restant - 1
   if (restant <= 0) finDePhase(true)
-  else majEtat({ pomodoro: { ...p, restant } })
+  else majEtat({ pomodoro: { ...p, restant, distraction: p.phase === 'travail' ? distractions : 0 } })
 }

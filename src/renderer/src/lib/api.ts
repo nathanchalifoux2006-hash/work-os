@@ -4,6 +4,7 @@ interface PontWorkOS {
   appeler: (canal: string, ...args: any[]) => Promise<any>
   ecouter: (canal: string, f: (d: any) => void) => () => void
   cheminFichier: (f: File) => string
+  glisserFichier?: (chemin: string) => void
   preloadWebview: string
 }
 

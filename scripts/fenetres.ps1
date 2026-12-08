@@ -128,6 +128,34 @@ public static class WosFen {
   }
 
   public static void Fermer(long hw) { PostMessage(new IntPtr(hw), 0x0010, IntPtr.Zero, IntPtr.Zero); }
+
+  // --- Volume du son (API audio de Windows, sans programme externe) ---
+  [Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown), ComImport]
+  interface IAudioEndpointVolume {
+    int RegisterControlChangeNotify(IntPtr p); int UnregisterControlChangeNotify(IntPtr p); int GetChannelCount(out uint n);
+    int SetMasterVolumeLevel(float db, ref Guid g); int SetMasterVolumeLevelScalar(float v, ref Guid g);
+    int GetMasterVolumeLevel(out float db); int GetMasterVolumeLevelScalar(out float v);
+    int SetChannelVolumeLevel(uint c, float db, ref Guid g); int SetChannelVolumeLevelScalar(uint c, float v, ref Guid g);
+    int GetChannelVolumeLevel(uint c, out float db); int GetChannelVolumeLevelScalar(uint c, out float v);
+    int SetMute([MarshalAs(UnmanagedType.Bool)] bool m, ref Guid g); int GetMute([MarshalAs(UnmanagedType.Bool)] out bool m);
+  }
+  [Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown), ComImport]
+  interface IMMDevice { int Activate(ref Guid id, int ctx, IntPtr p, [MarshalAs(UnmanagedType.IUnknown)] out object o); }
+  [Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown), ComImport]
+  interface IMMDeviceEnumerator { int EnumAudioEndpoints(int f, int s, out IntPtr d); int GetDefaultAudioEndpoint(int flow, int role, out IMMDevice d); }
+  [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumerator { }
+
+  static IAudioEndpointVolume Audio() {
+    var en = (IMMDeviceEnumerator)(new MMDeviceEnumerator());
+    IMMDevice dev; en.GetDefaultAudioEndpoint(0, 1, out dev);
+    Guid iid = typeof(IAudioEndpointVolume).GUID; object o;
+    dev.Activate(ref iid, 23, IntPtr.Zero, out o);
+    return (IAudioEndpointVolume)o;
+  }
+  public static float Volume() { float v; Audio().GetMasterVolumeLevelScalar(out v); return v; }
+  public static bool Muet() { bool m; Audio().GetMute(out m); return m; }
+  public static void DefinirVolume(float v) { Guid g = Guid.Empty; Audio().SetMasterVolumeLevelScalar(Math.Max(0f, Math.Min(1f, v)), ref g); }
+  public static void DefinirMuet(bool m) { Guid g = Guid.Empty; Audio().SetMute(m, ref g); }
   public static void Reduire(long hw) { ShowWindow(new IntPtr(hw), 6); }
   public static void Touche(byte vk) { keybd_event(vk, 0, 1, UIntPtr.Zero); keybd_event(vk, 0, 3, UIntPtr.Zero); }
 }
@@ -183,6 +211,9 @@ while ($true) {
         [WosFen]::Touche([byte]$vk); Repondre $id $true
       }
       'nowplaying' { Repondre $id (Morceau) }
+      'volume' { Repondre $id @{ volume = [WosFen]::Volume(); muet = [WosFen]::Muet() } }
+      'volume-definir' { [WosFen]::DefinirVolume([float]::Parse($arg, [Globalization.CultureInfo]::InvariantCulture)); Repondre $id $true }
+      'muet-definir' { [WosFen]::DefinirMuet($arg -eq '1'); Repondre $id $true }
       'barre-etat' { Repondre $id ([WosFen]::EtatBarre()) }
       'barre-definir' { [WosFen]::DefinirEtatBarre([int]$arg); Repondre $id $true }
       'barre-cacher' { Repondre $id ([WosFen]::AfficherBarre($false)) }

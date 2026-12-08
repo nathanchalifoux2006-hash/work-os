@@ -15,6 +15,8 @@ import { Icone } from './composants/Icone'
 import { Navigateur } from './pages/Navigateur'
 import { PanneauxLateraux } from './composants/PanneauLateral'
 import { EcranLancement } from './composants/Lancement'
+import { Palette } from './composants/Palette'
+import { VerrouSession } from './composants/VerrouSession'
 import { api, dansPlage, ecouter } from './lib/api'
 import { definirSonsPersos, jouer, reglerSons } from './lib/sons'
 import { demanderJeton, lire, maj, ouvrirNavigateur, useMagasin, toast as afficherToast } from './lib/store'
@@ -65,27 +67,54 @@ function useNavigationClavier() {
 }
 
 /** Allège les effets de verre si l'affichage rame (PC très sollicité, ex. Unreal en compilation). */
+/**
+ * Allège les effets si l'affichage rame. Mesure la fluidité 2 s toutes les 20 s, seulement quand WorkOS est devant :
+ * une mesure permanente (requestAnimationFrame en boucle) forçait l'écran à se redessiner 60 fois par seconde.
+ */
+/** Met le fond animé en pause après 12 s sans souris ni clavier ; il repart au moindre geste. */
+function useRepos() {
+  useEffect(() => {
+    const racine = document.documentElement
+    let minuterie = 0
+    const actif = () => {
+      racine.classList.remove('au-repos')
+      clearTimeout(minuterie)
+      minuterie = window.setTimeout(() => racine.classList.add('au-repos'), 12_000)
+    }
+    const evts = ['pointermove', 'pointerdown', 'keydown', 'wheel'] as const
+    evts.forEach((e) => window.addEventListener(e, actif, { passive: true }))
+    actif()
+    return () => {
+      clearTimeout(minuterie)
+      evts.forEach((e) => window.removeEventListener(e, actif))
+    }
+  }, [])
+}
+
 function useAllegementAuto() {
   useEffect(() => {
-    let frames = 0
-    let debut = performance.now()
     let lentes = 0
     let id = 0
-    const boucle = (t: number) => {
-      frames++
-      if (t - debut >= 2000) {
-        const fps = (frames * 1000) / (t - debut)
-        if (!document.hidden) {
+    const mesurer = () => {
+      if (document.hidden || document.documentElement.matches('.en-pause, .au-repos')) return
+      let frames = 0
+      const debut = performance.now()
+      const boucle = (t: number) => {
+        frames++
+        if (t - debut < 2000) id = requestAnimationFrame(boucle)
+        else {
+          const fps = (frames * 1000) / (t - debut)
           lentes = fps < 40 ? lentes + 1 : Math.max(0, lentes - 1)
           document.documentElement.classList.toggle('leger', lentes >= 2)
         }
-        frames = 0
-        debut = t
       }
       id = requestAnimationFrame(boucle)
     }
-    id = requestAnimationFrame(boucle)
-    return () => cancelAnimationFrame(id)
+    const t = setInterval(mesurer, 20_000)
+    return () => {
+      clearInterval(t)
+      cancelAnimationFrame(id)
+    }
   }, [])
 }
 
@@ -93,6 +122,7 @@ export function App() {
   const [etape, setEtape] = useState<Etape>('chargement')
   const [objectifOuvert, setObjectifOuvert] = useState(false)
   const [quitter, setQuitter] = useState<string | null>(null)
+  const [verrou, setVerrou] = useState<number>(0)
   const [forceNuit, setForceNuit] = useState<boolean | null>(null)
   const onglet = useMagasin((e) => e.onglet)
   const reglages = useMagasin((e) => e.reglages)
@@ -105,6 +135,7 @@ export function App() {
 
   useNavigationClavier()
   useAllegementAuto()
+  useRepos()
 
   // Chargement initial + écoute du processus principal
   useEffect(() => {
@@ -127,6 +158,7 @@ export function App() {
       ecouter('pomodoro-fin', () => jouer('cloche')),
       ecouter('reglages', (r) => maj({ reglages: r })),
       ecouter('ouverts', (o) => maj({ ouverts: o })),
+      ecouter('premier-plan', (actif: boolean) => document.documentElement.classList.toggle('en-pause', !actif)),
       ecouter('kiosque-ferme', (d) => afficherToast(`${d.exe} a été fermé (${d.raison}). Reste concentré !`, 'info')),
       ecouter('installation', (d) =>
         maj((e) => ({ installations: { ...e.installations, [d.id]: { ...e.installations[d.id], ...d, pourcent: d.pourcent ?? e.installations[d.id]?.pourcent } } }))
@@ -191,6 +223,8 @@ export function App() {
   }, [])
 
   async function demanderQuitter() {
+    const v = await api('verrou:etat').catch(() => 0)
+    if (v) return setVerrou(v)
     const j = await demanderJeton('Entre ton mot de passe pour quitter WorkOS.', true)
     if (j) setQuitter(j)
   }
@@ -243,8 +277,10 @@ export function App() {
         )}
       </AnimatePresence>
       <AnimatePresence>{quitter && <Quitter key="quitter" jeton={quitter} fermer={() => setQuitter(null)} />}</AnimatePresence>
+      <AnimatePresence>{verrou > 0 && <VerrouSession key="verrou" jusqua={verrou} fermer={() => setVerrou(0)} />}</AnimatePresence>
       <PanneauxLateraux />
       <EcranLancement />
+      <Palette />
       <FenetreInstallation />
       <DemandeMotDePasse />
 

@@ -19,7 +19,8 @@ export function useOuverts() {
       if (actif && r) maj({ ouverts: r })
     }
     charger()
-    const t = setInterval(charger, 3000)
+    // la liste est aussi envoyée par le processus principal ; ce sondage n'est qu'un filet de sécurité
+    const t = setInterval(charger, 10000)
     window.addEventListener('focus', charger)
     return () => {
       actif = false

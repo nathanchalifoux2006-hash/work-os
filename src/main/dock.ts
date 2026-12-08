@@ -27,6 +27,7 @@ let barreCachee = false
 let tic = 0
 let animation: NodeJS.Timeout | null = null
 let testForce = false
+let derniereSignature = ''
 const HAUTEUR = 64
 const MARGE = 10
 
@@ -54,6 +55,7 @@ function positions() {
  */
 function creerDock() {
   if (dock && !dock.isDestroyed()) return dock
+  if (process.env.WORKOS_SANS_DOCK && !app.isPackaged) return null as unknown as BrowserWindow
   const p = positions()
   dock = new BrowserWindow({
     width: p.l,
@@ -73,6 +75,7 @@ function creerDock() {
   })
   dock.setAlwaysOnTop(true, 'screen-saver')
   charger(dock)
+  dock.webContents.on('did-finish-load', () => (derniereSignature = ''))
   dock.on('closed', () => (dock = null))
   return dock
 }
@@ -135,7 +138,7 @@ async function majOuverts() {
   // la barre existe dès que WorkOS tourne (minuteur, musique, retour à l'accueil) ; elle reste cachée sous l'écran
   const d = creerDock()
   if (JSON.stringify(ouverts.map((o) => o.hwnd)) !== avant) placer()
-  if (!d.isVisible()) d.showInactive()
+  if (d && !d.isVisible()) d.showInactive()
   envoyer()
 }
 
@@ -147,6 +150,10 @@ function envoyer() {
     const couleur = scan?.categories.find((c) => c.id === l?.categories[0])?.couleur ?? '#5B6478'
     return { ...o, nom: l?.nom ?? o.exe, icone: l?.icone ?? l?.logoCouleur, logo: l?.logoFichier, couleur, actif: o.hwnd === actif }
   })
+  // n'envoie que si quelque chose a changé (évite de redessiner l'interface chaque seconde)
+  const signature = JSON.stringify(donnees.map((d) => [d.hwnd, d.titre, d.actif]))
+  if (signature === derniereSignature) return
+  derniereSignature = signature
   dock?.webContents.send('dock-apps', donnees)
   fenetrePrincipale?.webContents.send('ouverts', ouverts)
 }

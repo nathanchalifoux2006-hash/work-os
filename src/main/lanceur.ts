@@ -11,7 +11,7 @@ import { evenement } from './db'
 import { jourLocal } from './logique/score'
 import type { FenetreOuverte, LogicielDetecte } from '../shared/types'
 
-export type ResultatLancement = { ok: true; web?: string } | { ok: false; raison: string }
+export type ResultatLancement = { ok: true; web?: string; interne?: string } | { ok: false; raison: string }
 
 let ouvrirWeb: (url: string) => void = () => {}
 export function surOuvrirWeb(f: (url: string) => void) {
@@ -49,6 +49,12 @@ export function lancerLogiciel(id: string, version?: string): ResultatLancement 
   if (!l) return { ok: false, raison: 'Logiciel inconnu' }
   if (!l.cible) return { ok: false, raison: 'Pas installé' }
   evenement(jourLocal(), 'lancement', { id, version })
+  if (l.typeCible === 'web' && l.cible.startsWith('workos:')) return { ok: true, interne: l.cible.slice(7) } as ResultatLancement
+  if (l.id === 'parametres') {
+    shell.openExternal('ms-settings:')
+    mettreDevantQuandPret('parametres')
+    return { ok: true }
+  }
   if (l.typeCible === 'web') {
     ouvrirWeb(l.cible)
     return { ok: true, web: l.cible }

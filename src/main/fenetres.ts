@@ -52,6 +52,12 @@ export function creerFenetrePrincipale(opts: { pleinEcran: boolean; kiosque: boo
     if (!opts.pleinEcran) fenetrePrincipale?.maximize()
   })
   charger(fenetrePrincipale, '')
+  // Économie : quand WorkOS n'est pas la fenêtre active (tu travailles dans un logiciel), ses animations s'arrêtent.
+  const visibilite = (active: boolean) => fenetrePrincipale?.webContents.send('premier-plan', active)
+  fenetrePrincipale.on('focus', () => visibilite(true))
+  fenetrePrincipale.on('blur', () => visibilite(false))
+  fenetrePrincipale.on('minimize', () => visibilite(false))
+  fenetrePrincipale.on('hide', () => visibilite(false))
   fenetrePrincipale.on('closed', () => (fenetrePrincipale = null))
   return fenetrePrincipale
 }

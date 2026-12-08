@@ -458,6 +458,9 @@ export function enregistrerIpcStats() {
   gerer('stats:completes', (p?: 'jour' | 'semaine' | 'mois') => statsCompletes(p))
   gerer('stats:defi', () => defiDuJour())
   gerer('stats:defis', () => defisDuJour())
+  gerer('stats:jardin', () => q<{ jour: string; pousses: number; fanees: number }>(
+    'SELECT jour, SUM(sans_distraction) pousses, SUM(1 - sans_distraction) fanees FROM pomodoros GROUP BY jour ORDER BY jour DESC LIMIT 30'
+  ))
   gerer('stats:niveau', () => niveauDepuisXp(totalXp()))
   gerer('stats:journee', () => {
     fermerSegment() // inclut le morceau de temps en cours

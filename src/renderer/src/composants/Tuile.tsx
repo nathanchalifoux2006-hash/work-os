@@ -63,9 +63,10 @@ export function IconeLogiciel({ l, couleur, taille = 60, grise }: { l: LogicielD
 }
 
 export async function lancer(l: LogicielDetecte, version?: string) {
-  if (l.typeCible !== 'web') annoncerLancement(l.aliasDe ?? l.id)
+  if (l.typeCible !== 'web' && l.id !== 'parametres') annoncerLancement(l.aliasDe ?? l.id)
   const r = await api('lancer', l.id, version).catch((e: Error) => ({ ok: false, raison: e.message }))
-  if (r?.ok && r.web) ouvrirNavigateur(r.web)
+  if (r?.ok && r.interne) maj({ onglet: r.interne })
+  else if (r?.ok && r.web) ouvrirNavigateur(r.web)
   else if (r && !r.ok) toast(r.raison ?? 'Impossible de lancer', 'erreur')
   return r?.ok
 }

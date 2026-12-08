@@ -284,6 +284,14 @@ async function faireScan(): Promise<ResultatScan> {
         d.cible = exe
         d.typeCible = 'exe'
       }
+    } else if (l.special === 'interne') {
+      d.installe = true
+      d.cible = l.web
+      d.typeCible = 'web'
+    } else if (l.id === 'parametres') {
+      d.installe = true
+      d.cible = 'ms-settings:'
+      d.typeCible = 'appx'
     } else if (l.webEcole) {
       const o = ecole.find((x: any) => x.id === l.webEcole)
       if (o?.url) {

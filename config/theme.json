@@ -23,7 +23,8 @@
     "audio": "#1F9D55",
     "web": "#4F5FF0",
     "ecole": "#B88A00",
-    "refs": "#9D4EDD"
+    "refs": "#9D4EDD",
+    "systeme": "#475569"
   },
   "sombre": {
     "fond": "#11141C",

@@ -55,15 +55,16 @@ Autres commandes utiles :
 | « Ouverts en ce moment » | Revenir d’un clic à un logiciel déjà ouvert. |
 | **Projets** | Projets, fichiers à lancer, sections, tâches, échéances, % de complétion, projets récents détectés. |
 | **Stats** | Temps par jour / semaine / mois, par logiciel, catégorie, projet et site ; calendrier ; niveau ; badges ; historique ; export CSV. |
-| **Tutos** | Recherche YouTube sans distractions, historique des tutos. |
+| **Fichiers** | Explorateur de fichiers : accès rapide, disques, recherche, miniatures, clic droit, glisser un fichier vers un logiciel. |
+| **Tutos** | Recherche YouTube sans distractions, sites de formation, historique des tutos. |
 | Globe (en haut) | Navigateur intégré, limité aux sites autorisés. |
-| Roue dentée | Réglages (mot de passe). |
-| Cadenas | Quitter (mot de passe, puis 30 s pour vérifier que tu le veux vraiment). |
+| Capsule réseau / son / heure (en haut à droite) | **Centre de contrôle** : réseau, mode nuit, volume, thèmes, verrouiller / veille / redémarrer / éteindre, Réglages (mot de passe), Quitter (mot de passe, puis 30 s pour vérifier que tu le veux vraiment). |
 | Bulle en bas à droite | Assistant IA : Claude, ChatGPT, Gemini, bouton Capture, détachable en fenêtre flottante. |
 | Note (en haut) | Musique intégrée : Spotify, Apple Music, YouTube Music, Deezer, SoundCloud, Tidal, Amazon Music. |
 | Bulle de message (en haut) | Messages : Instagram (messages seulement, sans Reels), Snapchat, WhatsApp, Messenger, Discord, Telegram. |
-| Palette (en haut) | 9 thèmes de couleur. |
-| Mini-barre | Apparaît au-dessus de tes logiciels : minuteur, objectif, musique, bouton Accueil. |
+| Thèmes | 9 thèmes de couleur, dans le Centre de contrôle. |
+| Barre WorkOS (bas de l’écran) | Au-dessus de tes logiciels : logo (retour à l’accueil), apps ouvertes, minuteur, musique. |
+| Objectif | Case « Verrouiller WorkOS pendant X » : impossible de quitter avant la fin (sauf code de secours). |
 
 Raccourcis clavier :
 
@@ -71,13 +72,14 @@ Raccourcis clavier :
 | --- | --- |
 | **Ctrl+Maj+Espace** | revenir à l’accueil de WorkOS, de n’importe où |
 | **Ctrl+Maj+A** | ouvrir / fermer l’assistant IA |
+| **Ctrl+K** ou **Alt+Espace** | palette : lancer un logiciel, un projet, une action en tapant son nom |
 | Flèches, Entrée, Échap | naviguer entre les tuiles, lancer, revenir |
 
 ### La barre des tâches de Windows et la barre WorkOS
 
 - Pendant que WorkOS tourne, **la barre des tâches de Windows est cachée** (sur tous les comptes) et **remise exactement comme avant** quand tu quittes WorkOS. Réglage : « Cacher la barre des tâches Windows ».
 - Elle est remplacée par la **barre WorkOS** : elle ne montre que les logiciels ouverts en ce moment, reste cachée sous le bord de l’écran et glisse vers le haut quand ta souris touche le bas de l’écran. X au survol pour fermer un logiciel.
-- Quand tu lances un logiciel, il passe devant WorkOS. Pour revenir : bouton W de la barre WorkOS, la mini-barre, ou **Ctrl+Maj+Espace**.
+- Quand tu lances un logiciel, WorkOS affiche « Ouverture de… » jusqu’à ce que sa fenêtre soit prête, puis le logiciel passe devant (tu ne vois jamais le bureau). Pour revenir : logo de la barre WorkOS ou **Ctrl+Maj+Espace**.
 - Sur le compte **Creation** (mode verrouillé), il n’y a de toute façon ni barre des tâches ni menu Démarrer.
 
 ---

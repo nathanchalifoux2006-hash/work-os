@@ -1,4 +1,5 @@
 import { Verre } from '../composants/Verre'
+import { Plante } from '../composants/Plante'
 import { api, formatMinuteur } from '../lib/api'
 import { jouer } from '../lib/sons'
 import { useMagasin } from '../lib/store'
@@ -70,6 +71,14 @@ export function Pomodoro() {
           Passer
         </button>
       </div>
+      {p.phase === 'travail' && (p.enCours || p.restant < p.total) && (
+        <div className="flex items-center gap-2 -mt-1">
+          <Plante progression={1 - p.restant / p.total} fanee={(p.distraction ?? 0) > 60} taille={48} />
+          <span className="text-[12px] leading-tight" style={{ color: (p.distraction ?? 0) > 60 ? '#A67C52' : 'var(--texte2)' }}>
+            {(p.distraction ?? 0) > 60 ? 'Ta plante a fané : reste dans tes logiciels pour la prochaine.' : 'Ta plante pousse pendant que tu crées.'}
+          </span>
+        </div>
+      )}
       <span className="text-[12px]" style={{ color: 'var(--texte2)' }}>
         {p.terminesAujourdhui} pomodoro{p.terminesAujourdhui > 1 ? 's' : ''} terminé{p.terminesAujourdhui > 1 ? 's' : ''} aujourd’hui
       </span>

@@ -15,6 +15,9 @@ contextBridge.exposeInMainWorld('workos', {
     ipcRenderer.on(canal, g)
     return () => ipcRenderer.removeListener(canal, g)
   },
+  glisserFichier(chemin: string) {
+    ipcRenderer.send('fichiers:glisser', chemin)
+  },
   cheminFichier(f: File) {
     return webUtils.getPathForFile(f)
   },

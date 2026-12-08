@@ -24,6 +24,7 @@ export function EcranObjectif({ fin, modification }: { fin: () => void; modifica
   const [taches, setTaches] = useState<number[]>(depart?.tacheIds ?? [])
   const [projets, setProjets] = useState<Projet[]>([])
   const [respire, setRespire] = useState(false)
+  const [verrouiller, setVerrouiller] = useState(false)
   const respirationDemarrage = useMagasin((e) => e.reglages.respiration?.auDemarrage !== false)
 
   useEffect(() => {
@@ -38,6 +39,7 @@ export function EcranObjectif({ fin, modification }: { fin: () => void; modifica
     jouer('succes')
     const o: ObjectifSession | null = sansObjectif ? null : { texte: texte.trim(), dureeVisee: duree, categorie: cat, projetId, tacheIds: taches }
     await api(modification ? 'session:objectif' : 'session:demarrer', o)
+    if (!sansObjectif && verrouiller && duree) await api('verrou:poser', duree)
     if (projetId) await api('projet:actif', projetId)
     fin()
   }
@@ -128,6 +130,17 @@ export function EcranObjectif({ fin, modification }: { fin: () => void; modifica
               ))}
             </div>
           </div>
+
+          {duree && (
+            <label className="flex items-start gap-3 rounded-2xl p-3 cursor-pointer -mt-2" style={{ background: verrouiller ? 'rgba(79,124,255,.12)' : 'var(--piste)' }}>
+              <input type="checkbox" className="mt-1" checked={verrouiller} onChange={(e) => (jouer('tick'), setVerrouiller(e.target.checked))} />
+              <span className="text-[13px] leading-snug">
+                <b>Verrouiller WorkOS pendant {duree < 60 ? `${duree} min` : `${duree / 60} h`}</b>
+                <br />
+                <span style={{ color: 'var(--texte2)' }}>Impossible de quitter avant la fin, même avec le mot de passe (urgence : code de secours).</span>
+              </span>
+            </label>
+          )}
 
           <div className="flex flex-col gap-2">
             <span className="text-[13px] font-semibold" style={{ color: 'var(--texte2)' }}>

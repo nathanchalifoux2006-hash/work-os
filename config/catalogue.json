@@ -1,159 +1,2281 @@
 {
   "_aide": "Catalogue des logiciels de WorkOS. Chaque logiciel : id unique, nom affiché, catégories (voir la liste 'categories'), exe = noms d'exécutables à chercher, motsCles = mots cherchés dans le nom des programmes installés (minuscules), exclure = mots qui empêchent la correspondance, chemins = dossiers ou fichiers probables (%ProgramFiles%, %LOCALAPPDATA%… et * acceptés), logo = nom d'icône Simple Icons (fichier dans assets/logos), steam = dossier dans steamapps/common, web = adresse pour les outils web. Maximum 10 logiciels affichés par catégorie (les 10 premiers de la liste).",
   "categories": [
-    { "id": "moteurs", "nom": "Moteurs de jeu", "icone": "manette" },
-    { "id": "devjeux", "nom": "Dev de jeux", "icone": "code" },
-    { "id": "3d", "nom": "3D", "icone": "cube" },
-    { "id": "video", "nom": "Montage vidéo", "icone": "video" },
-    { "id": "vfx", "nom": "VFX et motion", "icone": "etincelle" },
-    { "id": "graphisme", "nom": "Graphisme", "icone": "plume" },
-    { "id": "dessin", "nom": "Dessin", "icone": "pinceau" },
-    { "id": "anim2d", "nom": "Animation 2D", "icone": "calques" },
-    { "id": "photo", "nom": "Photo", "icone": "appareil" },
-    { "id": "audio", "nom": "Audio et musique", "icone": "note" },
-    { "id": "web", "nom": "Dev web", "icone": "globe" },
-    { "id": "ecole", "nom": "École", "icone": "chapeau" },
-    { "id": "refs", "nom": "Références", "icone": "marque" }
+    {
+      "id": "systeme",
+      "nom": "Système",
+      "icone": "dossier"
+    },
+    {
+      "id": "moteurs",
+      "nom": "Moteurs de jeu",
+      "icone": "manette"
+    },
+    {
+      "id": "devjeux",
+      "nom": "Dev de jeux",
+      "icone": "code"
+    },
+    {
+      "id": "3d",
+      "nom": "3D",
+      "icone": "cube"
+    },
+    {
+      "id": "video",
+      "nom": "Montage vidéo",
+      "icone": "video"
+    },
+    {
+      "id": "vfx",
+      "nom": "VFX et motion",
+      "icone": "etincelle"
+    },
+    {
+      "id": "graphisme",
+      "nom": "Graphisme",
+      "icone": "plume"
+    },
+    {
+      "id": "dessin",
+      "nom": "Dessin",
+      "icone": "pinceau"
+    },
+    {
+      "id": "anim2d",
+      "nom": "Animation 2D",
+      "icone": "calques"
+    },
+    {
+      "id": "photo",
+      "nom": "Photo",
+      "icone": "appareil"
+    },
+    {
+      "id": "audio",
+      "nom": "Audio et musique",
+      "icone": "note"
+    },
+    {
+      "id": "web",
+      "nom": "Dev web",
+      "icone": "globe"
+    },
+    {
+      "id": "ecole",
+      "nom": "École",
+      "icone": "chapeau"
+    },
+    {
+      "id": "refs",
+      "nom": "Références",
+      "icone": "marque"
+    }
   ],
   "logiciels": [
-    { "id": "unreal", "nom": "Unreal Engine", "categories": ["moteurs"], "exe": ["UnrealEditor.exe", "UE4Editor.exe"], "motsCles": ["unreal engine"], "chemins": ["%ProgramFiles%\\Epic Games\\UE_*\\Engine\\Binaries\\Win64\\UnrealEditor.exe"], "logo": "unrealengine", "special": "unreal" },
-    { "id": "uefn", "nom": "UEFN", "nomLong": "Unreal Editor for Fortnite", "categories": ["moteurs"], "exe": ["UnrealEditorFortnite-Win64-Shipping.exe"], "motsCles": ["unreal editor for fortnite"], "chemins": ["%ProgramFiles%\\Epic Games\\Fortnite\\FortniteGame\\Binaries\\Win64\\UnrealEditorFortnite-Win64-Shipping.exe"], "logo": "epicgames", "special": "uefn" },
-    { "id": "unity", "nom": "Unity", "categories": ["moteurs"], "exe": ["Unity Hub.exe", "Unity.exe"], "motsCles": ["unity hub", "unity 20", "unity 6"], "chemins": ["%ProgramFiles%\\Unity Hub\\Unity Hub.exe"], "logo": "unity" },
-    { "id": "godot", "nom": "Godot", "categories": ["moteurs"], "exe": ["Godot*.exe"], "motsCles": ["godot"], "chemins": [], "logo": "godotengine", "steam": "Godot Engine" },
-    { "id": "roblox", "nom": "Roblox Studio", "categories": ["moteurs"], "exe": ["RobloxStudioBeta.exe", "RobloxStudioLauncherBeta.exe"], "motsCles": ["roblox studio"], "chemins": ["%LOCALAPPDATA%\\Roblox\\Versions\\*\\RobloxStudioBeta.exe"], "logo": "roblox" },
-    { "id": "gamemaker", "nom": "GameMaker", "categories": ["moteurs"], "exe": ["GameMaker.exe"], "motsCles": ["gamemaker"], "chemins": ["%ProgramFiles%\\GameMaker\\GameMaker.exe"], "logo": "gamemaker", "steam": "GameMaker Studio 2 Desktop" },
-    { "id": "cryengine", "nom": "CryEngine", "categories": ["moteurs"], "exe": ["cryengine_launcher.exe", "Sandbox.exe"], "motsCles": ["cryengine"], "chemins": [], "logo": "cryengine" },
-    { "id": "o3de", "nom": "O3DE", "categories": ["moteurs"], "exe": ["o3de.exe", "Editor.exe"], "motsCles": ["o3de", "open 3d engine"], "chemins": ["%ProgramFiles%\\O3DE\\*\\bin\\Windows\\profile\\Default\\o3de.exe"], "logo": "" },
-    { "id": "defold", "nom": "Defold", "categories": ["moteurs"], "exe": ["Defold.exe"], "motsCles": ["defold"], "chemins": [], "logo": "" },
-    { "id": "rpgmaker", "nom": "RPG Maker MZ", "categories": ["moteurs"], "exe": ["RPGMZ.exe"], "motsCles": ["rpg maker mz"], "chemins": [], "logo": "", "steam": "RPG Maker MZ" },
-
-    { "id": "visualstudio", "nom": "Visual Studio", "categories": ["devjeux"], "exe": ["devenv.exe"], "motsCles": ["visual studio community", "visual studio professional", "visual studio enterprise"], "exclure": ["build tools", "installer", "code"], "chemins": ["%ProgramFiles%\\Microsoft Visual Studio\\*\\*\\Common7\\IDE\\devenv.exe"], "logo": "" },
-    { "id": "rider", "nom": "JetBrains Rider", "categories": ["devjeux"], "exe": ["rider64.exe"], "motsCles": ["jetbrains rider"], "chemins": ["%ProgramFiles%\\JetBrains\\JetBrains Rider*\\bin\\rider64.exe"], "logo": "rider" },
-    { "id": "vscode", "nom": "VS Code", "categories": ["devjeux", "web"], "exe": ["Code.exe"], "motsCles": ["visual studio code"], "exclure": ["insiders"], "chemins": ["%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\Code.exe", "%ProgramFiles%\\Microsoft VS Code\\Code.exe"], "logo": "" },
-    { "id": "tiled", "nom": "Tiled", "categories": ["devjeux"], "exe": ["tiled.exe"], "motsCles": ["tiled"], "chemins": ["%ProgramFiles%\\Tiled\\tiled.exe"], "logo": "", "steam": "Tiled" },
-    { "id": "ldtk", "nom": "LDtk", "categories": ["devjeux"], "exe": ["LDtk.exe"], "motsCles": ["ldtk"], "chemins": ["%LOCALAPPDATA%\\Programs\\ldtk\\LDtk.exe"], "logo": "" },
-    { "id": "blockbench", "nom": "Blockbench", "categories": ["devjeux"], "exe": ["Blockbench.exe"], "motsCles": ["blockbench"], "chemins": ["%LOCALAPPDATA%\\Programs\\Blockbench\\Blockbench.exe", "%ProgramFiles%\\Blockbench\\Blockbench.exe"], "logo": "" },
-    { "id": "renderdoc", "nom": "RenderDoc", "categories": ["devjeux"], "exe": ["qrenderdoc.exe"], "motsCles": ["renderdoc"], "chemins": ["%ProgramFiles%\\RenderDoc\\qrenderdoc.exe"], "logo": "" },
-    { "id": "p4v", "nom": "P4V (Perforce)", "categories": ["devjeux"], "exe": ["p4v.exe"], "motsCles": ["helix visual client", "p4v", "perforce visual"], "chemins": ["%ProgramFiles%\\Perforce\\p4v.exe"], "logo": "perforce" },
-    { "id": "githubdesktop", "nom": "GitHub Desktop", "categories": ["devjeux", "web"], "exe": ["GitHubDesktop.exe"], "motsCles": ["github desktop"], "chemins": ["%LOCALAPPDATA%\\GitHubDesktop\\GitHubDesktop.exe"], "logo": "github" },
-
-    { "id": "blender", "nom": "Blender", "categories": ["3d"], "exe": ["blender.exe", "blender-launcher.exe"], "motsCles": ["blender"], "exclure": ["blender launcher"], "chemins": ["%ProgramFiles%\\Blender Foundation\\Blender*\\blender-launcher.exe", "%ProgramFiles%\\Blender Foundation\\Blender*\\blender.exe"], "logo": "blender", "steam": "Blender" },
-    { "id": "maya", "nom": "Maya", "categories": ["3d"], "exe": ["maya.exe"], "motsCles": ["autodesk maya"], "chemins": ["%ProgramFiles%\\Autodesk\\Maya*\\bin\\maya.exe"], "logo": "autodeskmaya" },
-    { "id": "3dsmax", "nom": "3ds Max", "categories": ["3d"], "exe": ["3dsmax.exe"], "motsCles": ["3ds max"], "chemins": ["%ProgramFiles%\\Autodesk\\3ds Max*\\3dsmax.exe"], "logo": "autodesk" },
-    { "id": "c4d", "nom": "Cinema 4D", "categories": ["3d"], "exe": ["Cinema 4D.exe"], "motsCles": ["cinema 4d"], "chemins": ["%ProgramFiles%\\Maxon Cinema 4D*\\Cinema 4D.exe"], "logo": "cinema4d" },
-    { "id": "houdini", "nom": "Houdini", "categories": ["3d", "vfx"], "exe": ["houdinifx.exe", "houdini.exe", "houdinicore.exe"], "motsCles": ["houdini"], "exclure": ["launcher", "engine"], "chemins": ["%ProgramFiles%\\Side Effects Software\\Houdini*\\bin\\houdini.exe"], "logo": "houdini" },
-    { "id": "zbrush", "nom": "ZBrush", "categories": ["3d"], "exe": ["ZBrush.exe"], "motsCles": ["zbrush"], "chemins": ["%ProgramFiles%\\Maxon ZBrush*\\ZBrush.exe", "%ProgramFiles%\\Pixologic\\ZBrush*\\ZBrush.exe"], "logo": "" },
-    { "id": "substancepainter", "nom": "Substance 3D Painter", "categories": ["3d"], "exe": ["Adobe Substance 3D Painter.exe"], "motsCles": ["substance 3d painter", "substance painter"], "chemins": ["%ProgramFiles%\\Adobe\\Adobe Substance 3D Painter\\Adobe Substance 3D Painter.exe"], "logo": "", "steam": "Substance 3D Painter 2024" },
-    { "id": "marmoset", "nom": "Marmoset Toolbag", "categories": ["3d"], "exe": ["toolbag.exe"], "motsCles": ["marmoset toolbag"], "chemins": ["%ProgramFiles%\\Marmoset\\Toolbag*\\toolbag.exe"], "logo": "" },
-    { "id": "cascadeur", "nom": "Cascadeur", "categories": ["3d"], "exe": ["cascadeur.exe"], "motsCles": ["cascadeur"], "chemins": ["%ProgramFiles%\\Cascadeur\\cascadeur.exe"], "logo": "", "steam": "Cascadeur" },
-    { "id": "marvelous", "nom": "Marvelous Designer", "categories": ["3d"], "exe": ["MarvelousDesigner*.exe"], "motsCles": ["marvelous designer"], "chemins": [], "logo": "" },
-
-    { "id": "resolve", "nom": "DaVinci Resolve", "categories": ["video"], "exe": ["Resolve.exe"], "motsCles": ["davinci resolve"], "exclure": ["panels", "keyboard"], "chemins": ["%ProgramFiles%\\Blackmagic Design\\DaVinci Resolve\\Resolve.exe"], "logo": "davinciresolve", "steam": "DaVinci Resolve" },
-    { "id": "premiere", "nom": "Premiere Pro", "categories": ["video"], "exe": ["Adobe Premiere Pro.exe"], "motsCles": ["adobe premiere pro"], "chemins": ["%ProgramFiles%\\Adobe\\Adobe Premiere Pro*\\Adobe Premiere Pro.exe"], "logo": "" },
-    { "id": "capcut", "nom": "CapCut", "categories": ["video"], "exe": ["CapCut.exe"], "motsCles": ["capcut"], "chemins": ["%LOCALAPPDATA%\\CapCut\\Apps\\CapCut.exe"], "logo": "" },
-    { "id": "vegas", "nom": "Vegas Pro", "categories": ["video"], "exe": ["vegas*.exe"], "motsCles": ["vegas pro"], "chemins": [], "logo": "", "steam": "VEGAS Pro" },
-    { "id": "avid", "nom": "Avid Media Composer", "categories": ["video"], "exe": ["AvidMediaComposer.exe"], "motsCles": ["media composer"], "chemins": [], "logo": "" },
-    { "id": "filmora", "nom": "Filmora", "categories": ["video"], "exe": ["Filmora.exe", "Wondershare Filmora*.exe"], "motsCles": ["filmora"], "chemins": [], "logo": "" },
-    { "id": "shotcut", "nom": "Shotcut", "categories": ["video"], "exe": ["shotcut.exe"], "motsCles": ["shotcut"], "chemins": ["%ProgramFiles%\\Shotcut\\shotcut.exe"], "logo": "" },
-    { "id": "kdenlive", "nom": "Kdenlive", "categories": ["video"], "exe": ["kdenlive.exe"], "motsCles": ["kdenlive"], "chemins": ["%ProgramFiles%\\kdenlive\\bin\\kdenlive.exe"], "logo": "kdenlive" },
-    { "id": "clipchamp", "nom": "Clipchamp", "categories": ["video"], "exe": ["Clipchamp.exe"], "motsCles": ["clipchamp"], "chemins": [], "logo": "" },
-    { "id": "obs", "nom": "OBS Studio", "categories": ["video"], "exe": ["obs64.exe"], "motsCles": ["obs studio"], "chemins": ["%ProgramFiles%\\obs-studio\\bin\\64bit\\obs64.exe"], "logo": "obsstudio", "steam": "OBS Studio" },
-
-    { "id": "aftereffects", "nom": "After Effects", "categories": ["vfx"], "exe": ["AfterFX.exe"], "motsCles": ["adobe after effects"], "chemins": ["%ProgramFiles%\\Adobe\\Adobe After Effects*\\Support Files\\AfterFX.exe"], "logo": "" },
-    { "id": "nuke", "nom": "Nuke", "categories": ["vfx"], "exe": ["Nuke*.exe"], "motsCles": ["nuke"], "exclure": ["nuker"], "chemins": ["%ProgramFiles%\\Nuke*\\Nuke*.exe"], "logo": "" },
-    { "id": "fusion", "nom": "Fusion Studio", "categories": ["vfx"], "exe": ["Fusion.exe"], "motsCles": ["fusion studio", "blackmagic fusion"], "chemins": ["%ProgramFiles%\\Blackmagic Design\\Fusion*\\Fusion.exe"], "logo": "" },
-    { "id": "embergen", "nom": "EmberGen", "categories": ["vfx"], "exe": ["EmberGen.exe"], "motsCles": ["embergen"], "chemins": ["%ProgramFiles%\\JangaFX\\EmberGen\\EmberGen.exe"], "logo": "" },
-    { "id": "cavalry", "nom": "Cavalry", "categories": ["vfx"], "exe": ["Cavalry.exe"], "motsCles": ["cavalry"], "chemins": [], "logo": "" },
-    { "id": "mocha", "nom": "Mocha Pro", "categories": ["vfx"], "exe": ["mochapro.exe"], "motsCles": ["mocha pro"], "chemins": [], "logo": "" },
-    { "id": "syntheyes", "nom": "SynthEyes", "categories": ["vfx"], "exe": ["SynthEyes64.exe"], "motsCles": ["syntheyes"], "chemins": [], "logo": "" },
-    { "id": "natron", "nom": "Natron", "categories": ["vfx"], "exe": ["Natron.exe"], "motsCles": ["natron"], "chemins": ["%ProgramFiles%\\Natron*\\bin\\Natron.exe"], "logo": "" },
-    { "id": "rive", "nom": "Rive", "categories": ["vfx"], "exe": ["Rive.exe"], "motsCles": ["rive"], "exclure": ["driver", "drive", "arrive", "river"], "chemins": [], "logo": "rive" },
-
-    { "id": "photoshop", "nom": "Photoshop", "categories": ["graphisme", "dessin", "photo"], "exe": ["Photoshop.exe"], "motsCles": ["adobe photoshop"], "exclure": ["elements", "express"], "chemins": ["%ProgramFiles%\\Adobe\\Adobe Photoshop*\\Photoshop.exe"], "logo": "" },
-    { "id": "illustrator", "nom": "Illustrator", "categories": ["graphisme"], "exe": ["Illustrator.exe"], "motsCles": ["adobe illustrator"], "chemins": ["%ProgramFiles%\\Adobe\\Adobe Illustrator*\\Support Files\\Contents\\Windows\\Illustrator.exe"], "logo": "" },
-    { "id": "figma", "nom": "Figma", "categories": ["graphisme"], "exe": ["Figma.exe"], "motsCles": ["figma"], "chemins": ["%LOCALAPPDATA%\\Figma\\Figma.exe"], "logo": "figma" },
-    { "id": "affinity", "nom": "Affinity", "categories": ["graphisme", "photo"], "exe": ["Affinity.exe", "Photo.exe", "Designer.exe"], "motsCles": ["affinity"], "chemins": ["%ProgramFiles%\\Affinity\\*\\*.exe"], "logo": "" },
-    { "id": "canva", "nom": "Canva", "categories": ["graphisme"], "exe": ["Canva.exe"], "motsCles": ["canva"], "chemins": ["%LOCALAPPDATA%\\Programs\\Canva\\Canva.exe"], "logo": "" },
-    { "id": "indesign", "nom": "InDesign", "categories": ["graphisme"], "exe": ["InDesign.exe"], "motsCles": ["adobe indesign"], "chemins": ["%ProgramFiles%\\Adobe\\Adobe InDesign*\\InDesign.exe"], "logo": "" },
-    { "id": "inkscape", "nom": "Inkscape", "categories": ["graphisme"], "exe": ["inkscape.exe"], "motsCles": ["inkscape"], "chemins": ["%ProgramFiles%\\Inkscape\\bin\\inkscape.exe"], "logo": "inkscape" },
-    { "id": "gimp", "nom": "GIMP", "categories": ["graphisme"], "exe": ["gimp-*.exe"], "motsCles": ["gimp"], "chemins": ["%ProgramFiles%\\GIMP*\\bin\\gimp-*.exe"], "logo": "gimp" },
-    { "id": "coreldraw", "nom": "CorelDRAW", "categories": ["graphisme"], "exe": ["CorelDRW.exe"], "motsCles": ["coreldraw"], "chemins": [], "logo": "coreldraw" },
-    { "id": "penpot", "nom": "Penpot", "categories": ["graphisme"], "exe": [], "motsCles": [], "chemins": [], "logo": "penpot", "web": "https://design.penpot.app" },
-
-    { "id": "clipstudio", "nom": "Clip Studio Paint", "categories": ["dessin"], "exe": ["CLIPStudioPaint.exe"], "motsCles": ["clip studio"], "chemins": ["%ProgramFiles%\\CELSYS\\CLIP STUDIO*\\CLIP STUDIO PAINT\\CLIPStudioPaint.exe"], "logo": "", "steam": "Clip Studio Paint" },
-    { "id": "krita", "nom": "Krita", "categories": ["dessin"], "exe": ["krita.exe"], "motsCles": ["krita"], "chemins": ["%ProgramFiles%\\Krita (x64)\\bin\\krita.exe"], "logo": "krita", "steam": "Krita" },
-    { "id": "sai", "nom": "PaintTool SAI", "categories": ["dessin"], "exe": ["sai2.exe", "sai.exe"], "motsCles": ["painttool sai"], "chemins": [], "logo": "" },
-    { "id": "aseprite", "nom": "Aseprite", "categories": ["dessin"], "exe": ["Aseprite.exe"], "motsCles": ["aseprite"], "chemins": ["%ProgramFiles%\\Aseprite\\Aseprite.exe"], "logo": "aseprite", "steam": "Aseprite" },
-    { "id": "rebelle", "nom": "Rebelle", "categories": ["dessin"], "exe": ["Rebelle*.exe"], "motsCles": ["rebelle"], "chemins": [], "logo": "", "steam": "Rebelle 7" },
-    { "id": "painter", "nom": "Corel Painter", "categories": ["dessin"], "exe": ["Painter*.exe"], "motsCles": ["corel painter"], "chemins": [], "logo": "" },
-    { "id": "medibang", "nom": "MediBang Paint", "categories": ["dessin"], "exe": ["MediBangPaintPro.exe"], "motsCles": ["medibang"], "chemins": [], "logo": "" },
-    { "id": "firealpaca", "nom": "FireAlpaca", "categories": ["dessin"], "exe": ["FireAlpaca.exe"], "motsCles": ["firealpaca"], "chemins": [], "logo": "" },
-    { "id": "artrage", "nom": "ArtRage", "categories": ["dessin"], "exe": ["ArtRage.exe"], "motsCles": ["artrage"], "chemins": [], "logo": "" },
-
-    { "id": "harmony", "nom": "Toon Boom Harmony", "categories": ["anim2d"], "exe": ["HarmonyPremium.exe", "HarmonyAdvanced.exe", "HarmonyEssentials.exe"], "motsCles": ["toon boom harmony"], "chemins": [], "logo": "" },
-    { "id": "tvpaint", "nom": "TVPaint", "categories": ["anim2d"], "exe": ["TVPaint Animation*.exe"], "motsCles": ["tvpaint"], "chemins": [], "logo": "" },
-    { "id": "moho", "nom": "Moho", "categories": ["anim2d"], "exe": ["Moho.exe"], "motsCles": ["moho"], "chemins": [], "logo": "", "steam": "Moho Pro" },
-    { "id": "opentoonz", "nom": "OpenToonz", "categories": ["anim2d"], "exe": ["OpenToonz.exe"], "motsCles": ["opentoonz"], "chemins": ["%ProgramFiles%\\OpenToonz\\OpenToonz.exe"], "logo": "" },
-    { "id": "spine", "nom": "Spine", "categories": ["anim2d"], "exe": ["Spine.exe"], "motsCles": ["spine"], "exclure": ["spinel"], "chemins": ["%ProgramFiles%\\Spine\\Spine.exe"], "logo": "spine" },
-    { "id": "live2d", "nom": "Live2D Cubism", "categories": ["anim2d"], "exe": ["CubismEditor*.exe"], "motsCles": ["live2d cubism"], "chemins": [], "logo": "" },
-    { "id": "cartoonanimator", "nom": "Cartoon Animator", "categories": ["anim2d"], "exe": ["CartoonAnimator.exe"], "motsCles": ["cartoon animator"], "chemins": [], "logo": "" },
-    { "id": "blendergp", "nom": "Blender (Grease Pencil)", "categories": ["anim2d"], "aliasDe": "blender", "exe": [], "motsCles": [], "chemins": [], "logo": "blender" },
-    { "id": "pencil2d", "nom": "Pencil2D", "categories": ["anim2d"], "exe": ["pencil2d.exe"], "motsCles": ["pencil2d"], "chemins": ["%ProgramFiles%\\Pencil2D\\pencil2d.exe"], "logo": "" },
-    { "id": "synfig", "nom": "Synfig Studio", "categories": ["anim2d"], "exe": ["synfigstudio.exe"], "motsCles": ["synfig"], "chemins": ["%ProgramFiles%\\Synfig\\bin\\synfigstudio.exe"], "logo": "" },
-
-    { "id": "lightroomclassic", "nom": "Lightroom Classic", "categories": ["photo"], "exe": ["Lightroom.exe"], "motsCles": ["lightroom classic"], "chemins": ["%ProgramFiles%\\Adobe\\Adobe Lightroom Classic\\Lightroom.exe"], "logo": "" },
-    { "id": "lightroom", "nom": "Lightroom", "categories": ["photo"], "exe": ["lightroom.exe"], "motsCles": ["adobe lightroom"], "exclure": ["classic"], "chemins": ["%ProgramFiles%\\Adobe\\Adobe Lightroom CC\\lightroom.exe"], "logo": "" },
-    { "id": "captureone", "nom": "Capture One", "categories": ["photo"], "exe": ["CaptureOne.exe"], "motsCles": ["capture one"], "chemins": [], "logo": "" },
-    { "id": "darktable", "nom": "darktable", "categories": ["photo"], "exe": ["darktable.exe"], "motsCles": ["darktable"], "chemins": ["%ProgramFiles%\\darktable\\bin\\darktable.exe"], "logo": "" },
-    { "id": "rawtherapee", "nom": "RawTherapee", "categories": ["photo"], "exe": ["rawtherapee.exe"], "motsCles": ["rawtherapee"], "chemins": [], "logo": "" },
-    { "id": "luminar", "nom": "Luminar Neo", "categories": ["photo"], "exe": ["Luminar Neo.exe"], "motsCles": ["luminar neo"], "chemins": [], "logo": "" },
-    { "id": "dxo", "nom": "DxO PhotoLab", "categories": ["photo"], "exe": ["DxO.PhotoLab.exe"], "motsCles": ["dxo photolab"], "chemins": [], "logo": "" },
-    { "id": "on1", "nom": "ON1 Photo RAW", "categories": ["photo"], "exe": ["ON1 Photo RAW*.exe"], "motsCles": ["on1 photo raw"], "chemins": [], "logo": "" },
-
-    { "id": "flstudio", "nom": "FL Studio", "categories": ["audio"], "exe": ["FL64.exe", "FL.exe"], "motsCles": ["fl studio"], "chemins": ["%ProgramFiles%\\Image-Line\\FL Studio*\\FL64.exe"], "logo": "" },
-    { "id": "ableton", "nom": "Ableton Live", "categories": ["audio"], "exe": ["Ableton Live*.exe"], "motsCles": ["ableton live"], "chemins": ["%ProgramData%\\Ableton\\Live*\\Program\\Ableton Live*.exe"], "logo": "" },
-    { "id": "cubase", "nom": "Cubase", "categories": ["audio"], "exe": ["Cubase*.exe"], "motsCles": ["cubase"], "chemins": ["%ProgramFiles%\\Steinberg\\Cubase*\\Cubase*.exe"], "logo": "" },
-    { "id": "protools", "nom": "Pro Tools", "categories": ["audio"], "exe": ["ProTools.exe"], "motsCles": ["pro tools"], "chemins": ["%ProgramFiles%\\Avid\\Pro Tools\\ProTools.exe"], "logo": "protools" },
-    { "id": "reaper", "nom": "Reaper", "categories": ["audio"], "exe": ["reaper.exe"], "motsCles": ["reaper"], "chemins": ["%ProgramFiles%\\REAPER (x64)\\reaper.exe"], "logo": "" },
-    { "id": "bitwig", "nom": "Bitwig Studio", "categories": ["audio"], "exe": ["Bitwig Studio.exe"], "motsCles": ["bitwig studio"], "chemins": ["%ProgramFiles%\\Bitwig Studio\\Bitwig Studio.exe"], "logo": "bitwig" },
-    { "id": "audacity", "nom": "Audacity", "categories": ["audio"], "exe": ["Audacity.exe"], "motsCles": ["audacity"], "chemins": ["%ProgramFiles%\\Audacity\\Audacity.exe"], "logo": "audacity" },
-    { "id": "audition", "nom": "Adobe Audition", "categories": ["audio"], "exe": ["Adobe Audition.exe"], "motsCles": ["adobe audition"], "chemins": ["%ProgramFiles%\\Adobe\\Adobe Audition*\\Adobe Audition.exe"], "logo": "" },
-    { "id": "fmod", "nom": "FMOD Studio", "categories": ["audio"], "exe": ["FMOD Studio.exe"], "motsCles": ["fmod studio"], "chemins": ["%ProgramFiles%\\FMOD SoundSystem\\FMOD Studio*\\FMOD Studio.exe"], "logo": "fmod" },
-    { "id": "wwise", "nom": "Wwise", "categories": ["audio"], "exe": ["Audiokinetic Launcher.exe", "Wwise.exe"], "motsCles": ["wwise", "audiokinetic launcher"], "chemins": ["%ProgramFiles(x86)%\\Audiokinetic\\Wwise Launcher\\*\\Audiokinetic Launcher.exe"], "logo": "wwise" },
-
-    { "id": "cursor", "nom": "Cursor", "categories": ["web"], "exe": ["Cursor.exe"], "motsCles": ["cursor"], "exclure": ["cursors"], "chemins": ["%LOCALAPPDATA%\\Programs\\cursor\\Cursor.exe"], "logo": "cursor" },
-    { "id": "webstorm", "nom": "WebStorm", "categories": ["web"], "exe": ["webstorm64.exe"], "motsCles": ["webstorm"], "chemins": ["%ProgramFiles%\\JetBrains\\WebStorm*\\bin\\webstorm64.exe"], "logo": "webstorm" },
-    { "id": "zed", "nom": "Zed", "categories": ["web"], "exe": ["Zed.exe", "zed.exe"], "motsCles": ["zed"], "exclure": ["zedd"], "chemins": ["%LOCALAPPDATA%\\Programs\\Zed\\Zed.exe"], "logo": "zedindustries" },
-    { "id": "sublime", "nom": "Sublime Text", "categories": ["web"], "exe": ["sublime_text.exe"], "motsCles": ["sublime text"], "chemins": ["%ProgramFiles%\\Sublime Text\\sublime_text.exe"], "logo": "sublimetext" },
-    { "id": "notepadpp", "nom": "Notepad++", "categories": ["web"], "exe": ["notepad++.exe"], "motsCles": ["notepad++"], "chemins": ["%ProgramFiles%\\Notepad++\\notepad++.exe"], "logo": "notepadplusplus" },
-    { "id": "postman", "nom": "Postman", "categories": ["web"], "exe": ["Postman.exe"], "motsCles": ["postman"], "chemins": ["%LOCALAPPDATA%\\Postman\\Postman.exe"], "logo": "postman" },
-    { "id": "docker", "nom": "Docker Desktop", "categories": ["web"], "exe": ["Docker Desktop.exe"], "motsCles": ["docker desktop"], "chemins": ["%ProgramFiles%\\Docker\\Docker\\Docker Desktop.exe"], "logo": "docker" },
-    { "id": "filezilla", "nom": "FileZilla", "categories": ["web"], "exe": ["filezilla.exe"], "motsCles": ["filezilla"], "chemins": ["%ProgramFiles%\\FileZilla FTP Client\\filezilla.exe"], "logo": "filezilla" },
-
-    { "id": "teams", "nom": "Teams", "categories": ["ecole"], "exe": ["ms-teams.exe", "Teams.exe"], "motsCles": ["microsoft teams"], "chemins": [], "logo": "", "web": "https://teams.microsoft.com" },
-    { "id": "onenote", "nom": "OneNote", "categories": ["ecole"], "exe": ["ONENOTE.EXE"], "motsCles": ["onenote"], "chemins": ["%ProgramFiles%\\Microsoft Office\\root\\Office16\\ONENOTE.EXE"], "logo": "" },
-    { "id": "word", "nom": "Word", "categories": ["ecole"], "exe": ["WINWORD.EXE"], "motsCles": ["word"], "exclure": ["wordpad", "password", "keyword", "words"], "chemins": ["%ProgramFiles%\\Microsoft Office\\root\\Office16\\WINWORD.EXE"], "logo": "" },
-    { "id": "outlook", "nom": "Outlook", "categories": ["ecole"], "exe": ["OUTLOOK.EXE", "olk.exe"], "motsCles": ["outlook"], "chemins": ["%ProgramFiles%\\Microsoft Office\\root\\Office16\\OUTLOOK.EXE"], "logo": "" },
-    { "id": "powerpoint", "nom": "PowerPoint", "categories": ["ecole"], "exe": ["POWERPNT.EXE"], "motsCles": ["powerpoint"], "chemins": ["%ProgramFiles%\\Microsoft Office\\root\\Office16\\POWERPNT.EXE"], "logo": "" },
-    { "id": "excel", "nom": "Excel", "categories": ["ecole"], "exe": ["EXCEL.EXE"], "motsCles": ["excel"], "chemins": ["%ProgramFiles%\\Microsoft Office\\root\\Office16\\EXCEL.EXE"], "logo": "" },
-    { "id": "omnivox", "nom": "Omnivox / Léa", "categories": ["ecole"], "exe": [], "motsCles": [], "chemins": [], "logo": "", "webEcole": "omnivox" },
-    { "id": "moodle", "nom": "Moodle", "categories": ["ecole"], "exe": [], "motsCles": [], "chemins": [], "logo": "moodle", "webEcole": "moodle" },
-
-    { "id": "pureref", "nom": "PureRef", "categories": ["refs"], "exe": ["PureRef.exe"], "motsCles": ["pureref"], "chemins": ["%ProgramFiles%\\PureRef\\PureRef.exe"], "logo": "" },
-    { "id": "eagle", "nom": "Eagle", "categories": ["refs"], "exe": ["Eagle.exe"], "motsCles": ["eagle"], "exclure": ["autodesk eagle"], "chemins": ["%LOCALAPPDATA%\\Programs\\Eagle\\Eagle.exe"], "logo": "eagle" },
-    { "id": "milanote", "nom": "Milanote", "categories": ["refs"], "exe": ["Milanote.exe"], "motsCles": ["milanote"], "chemins": [], "logo": "milanote", "web": "https://app.milanote.com" },
-    { "id": "notion", "nom": "Notion", "categories": ["refs"], "exe": ["Notion.exe"], "motsCles": ["notion"], "exclure": ["notional"], "chemins": ["%LOCALAPPDATA%\\Programs\\Notion\\Notion.exe"], "logo": "notion", "web": "https://www.notion.so" },
-    { "id": "obsidian", "nom": "Obsidian", "categories": ["refs"], "exe": ["Obsidian.exe"], "motsCles": ["obsidian"], "chemins": ["%LOCALAPPDATA%\\Programs\\Obsidian\\Obsidian.exe", "%LOCALAPPDATA%\\Obsidian\\Obsidian.exe"], "logo": "obsidian" },
-    { "id": "miro", "nom": "Miro", "categories": ["refs"], "exe": ["Miro.exe"], "motsCles": ["miro"], "exclure": ["mirror", "miroslav"], "chemins": [], "logo": "miro", "web": "https://miro.com/app" },
-    { "id": "trello", "nom": "Trello", "categories": ["refs"], "exe": ["Trello.exe"], "motsCles": ["trello"], "chemins": [], "logo": "trello", "web": "https://trello.com" }
+    {
+      "id": "fichiers",
+      "nom": "Fichiers",
+      "nomLong": "Fichiers (explorateur de WorkOS)",
+      "categories": [
+        "systeme"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "",
+      "special": "interne",
+      "web": "workos:fichiers"
+    },
+    {
+      "id": "explorateur",
+      "nom": "Explorateur Windows",
+      "categories": [
+        "systeme"
+      ],
+      "exe": [
+        "explorer.exe"
+      ],
+      "motsCles": [],
+      "chemins": [
+        "%windir%\\explorer.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "calculatrice",
+      "nom": "Calculatrice",
+      "categories": [
+        "systeme"
+      ],
+      "exe": [
+        "CalculatorApp.exe",
+        "calc.exe"
+      ],
+      "motsCles": [
+        "calculator",
+        "calculatrice"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "capture",
+      "nom": "Outil Capture",
+      "categories": [
+        "systeme"
+      ],
+      "exe": [
+        "SnippingTool.exe"
+      ],
+      "motsCles": [
+        "snipping tool",
+        "outil capture"
+      ],
+      "chemins": [
+        "%windir%\\System32\\SnippingTool.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "blocnotes",
+      "nom": "Bloc-notes",
+      "categories": [
+        "systeme"
+      ],
+      "exe": [
+        "notepad.exe"
+      ],
+      "motsCles": [
+        "notepad",
+        "bloc-notes"
+      ],
+      "chemins": [
+        "%windir%\\System32\\notepad.exe",
+        "%windir%\\notepad.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "parametres",
+      "nom": "Paramètres Windows",
+      "categories": [
+        "systeme"
+      ],
+      "exe": [
+        "SystemSettings.exe"
+      ],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "",
+      "web": "ms-settings:"
+    },
+    {
+      "id": "unreal",
+      "nom": "Unreal Engine",
+      "categories": [
+        "moteurs"
+      ],
+      "exe": [
+        "UnrealEditor.exe",
+        "UE4Editor.exe"
+      ],
+      "motsCles": [
+        "unreal engine"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Epic Games\\UE_*\\Engine\\Binaries\\Win64\\UnrealEditor.exe"
+      ],
+      "logo": "unrealengine",
+      "special": "unreal"
+    },
+    {
+      "id": "uefn",
+      "nom": "UEFN",
+      "nomLong": "Unreal Editor for Fortnite",
+      "categories": [
+        "moteurs"
+      ],
+      "exe": [
+        "UnrealEditorFortnite-Win64-Shipping.exe"
+      ],
+      "motsCles": [
+        "unreal editor for fortnite"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Epic Games\\Fortnite\\FortniteGame\\Binaries\\Win64\\UnrealEditorFortnite-Win64-Shipping.exe"
+      ],
+      "logo": "epicgames",
+      "special": "uefn"
+    },
+    {
+      "id": "unity",
+      "nom": "Unity",
+      "categories": [
+        "moteurs"
+      ],
+      "exe": [
+        "Unity Hub.exe",
+        "Unity.exe"
+      ],
+      "motsCles": [
+        "unity hub",
+        "unity 20",
+        "unity 6"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Unity Hub\\Unity Hub.exe"
+      ],
+      "logo": "unity"
+    },
+    {
+      "id": "godot",
+      "nom": "Godot",
+      "categories": [
+        "moteurs"
+      ],
+      "exe": [
+        "Godot*.exe"
+      ],
+      "motsCles": [
+        "godot"
+      ],
+      "chemins": [],
+      "logo": "godotengine",
+      "steam": "Godot Engine"
+    },
+    {
+      "id": "roblox",
+      "nom": "Roblox Studio",
+      "categories": [
+        "moteurs"
+      ],
+      "exe": [
+        "RobloxStudioBeta.exe",
+        "RobloxStudioLauncherBeta.exe"
+      ],
+      "motsCles": [
+        "roblox studio"
+      ],
+      "chemins": [
+        "%LOCALAPPDATA%\\Roblox\\Versions\\*\\RobloxStudioBeta.exe"
+      ],
+      "logo": "roblox"
+    },
+    {
+      "id": "gamemaker",
+      "nom": "GameMaker",
+      "categories": [
+        "moteurs"
+      ],
+      "exe": [
+        "GameMaker.exe"
+      ],
+      "motsCles": [
+        "gamemaker"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\GameMaker\\GameMaker.exe"
+      ],
+      "logo": "gamemaker",
+      "steam": "GameMaker Studio 2 Desktop"
+    },
+    {
+      "id": "cryengine",
+      "nom": "CryEngine",
+      "categories": [
+        "moteurs"
+      ],
+      "exe": [
+        "cryengine_launcher.exe",
+        "Sandbox.exe"
+      ],
+      "motsCles": [
+        "cryengine"
+      ],
+      "chemins": [],
+      "logo": "cryengine"
+    },
+    {
+      "id": "o3de",
+      "nom": "O3DE",
+      "categories": [
+        "moteurs"
+      ],
+      "exe": [
+        "o3de.exe",
+        "Editor.exe"
+      ],
+      "motsCles": [
+        "o3de",
+        "open 3d engine"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\O3DE\\*\\bin\\Windows\\profile\\Default\\o3de.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "defold",
+      "nom": "Defold",
+      "categories": [
+        "moteurs"
+      ],
+      "exe": [
+        "Defold.exe"
+      ],
+      "motsCles": [
+        "defold"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "rpgmaker",
+      "nom": "RPG Maker MZ",
+      "categories": [
+        "moteurs"
+      ],
+      "exe": [
+        "RPGMZ.exe"
+      ],
+      "motsCles": [
+        "rpg maker mz"
+      ],
+      "chemins": [],
+      "logo": "",
+      "steam": "RPG Maker MZ"
+    },
+    {
+      "id": "visualstudio",
+      "nom": "Visual Studio",
+      "categories": [
+        "devjeux"
+      ],
+      "exe": [
+        "devenv.exe"
+      ],
+      "motsCles": [
+        "visual studio community",
+        "visual studio professional",
+        "visual studio enterprise"
+      ],
+      "exclure": [
+        "build tools",
+        "installer",
+        "code"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Microsoft Visual Studio\\*\\*\\Common7\\IDE\\devenv.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "rider",
+      "nom": "JetBrains Rider",
+      "categories": [
+        "devjeux"
+      ],
+      "exe": [
+        "rider64.exe"
+      ],
+      "motsCles": [
+        "jetbrains rider"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\JetBrains\\JetBrains Rider*\\bin\\rider64.exe"
+      ],
+      "logo": "rider"
+    },
+    {
+      "id": "vscode",
+      "nom": "VS Code",
+      "categories": [
+        "devjeux",
+        "web"
+      ],
+      "exe": [
+        "Code.exe"
+      ],
+      "motsCles": [
+        "visual studio code"
+      ],
+      "exclure": [
+        "insiders"
+      ],
+      "chemins": [
+        "%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\Code.exe",
+        "%ProgramFiles%\\Microsoft VS Code\\Code.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "tiled",
+      "nom": "Tiled",
+      "categories": [
+        "devjeux"
+      ],
+      "exe": [
+        "tiled.exe"
+      ],
+      "motsCles": [
+        "tiled"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Tiled\\tiled.exe"
+      ],
+      "logo": "",
+      "steam": "Tiled"
+    },
+    {
+      "id": "ldtk",
+      "nom": "LDtk",
+      "categories": [
+        "devjeux"
+      ],
+      "exe": [
+        "LDtk.exe"
+      ],
+      "motsCles": [
+        "ldtk"
+      ],
+      "chemins": [
+        "%LOCALAPPDATA%\\Programs\\ldtk\\LDtk.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "blockbench",
+      "nom": "Blockbench",
+      "categories": [
+        "devjeux"
+      ],
+      "exe": [
+        "Blockbench.exe"
+      ],
+      "motsCles": [
+        "blockbench"
+      ],
+      "chemins": [
+        "%LOCALAPPDATA%\\Programs\\Blockbench\\Blockbench.exe",
+        "%ProgramFiles%\\Blockbench\\Blockbench.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "renderdoc",
+      "nom": "RenderDoc",
+      "categories": [
+        "devjeux"
+      ],
+      "exe": [
+        "qrenderdoc.exe"
+      ],
+      "motsCles": [
+        "renderdoc"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\RenderDoc\\qrenderdoc.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "p4v",
+      "nom": "P4V (Perforce)",
+      "categories": [
+        "devjeux"
+      ],
+      "exe": [
+        "p4v.exe"
+      ],
+      "motsCles": [
+        "helix visual client",
+        "p4v",
+        "perforce visual"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Perforce\\p4v.exe"
+      ],
+      "logo": "perforce"
+    },
+    {
+      "id": "githubdesktop",
+      "nom": "GitHub Desktop",
+      "categories": [
+        "devjeux",
+        "web"
+      ],
+      "exe": [
+        "GitHubDesktop.exe"
+      ],
+      "motsCles": [
+        "github desktop"
+      ],
+      "chemins": [
+        "%LOCALAPPDATA%\\GitHubDesktop\\GitHubDesktop.exe"
+      ],
+      "logo": "github"
+    },
+    {
+      "id": "blender",
+      "nom": "Blender",
+      "categories": [
+        "3d"
+      ],
+      "exe": [
+        "blender.exe",
+        "blender-launcher.exe"
+      ],
+      "motsCles": [
+        "blender"
+      ],
+      "exclure": [
+        "blender launcher"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Blender Foundation\\Blender*\\blender-launcher.exe",
+        "%ProgramFiles%\\Blender Foundation\\Blender*\\blender.exe"
+      ],
+      "logo": "blender",
+      "steam": "Blender"
+    },
+    {
+      "id": "maya",
+      "nom": "Maya",
+      "categories": [
+        "3d"
+      ],
+      "exe": [
+        "maya.exe"
+      ],
+      "motsCles": [
+        "autodesk maya"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Autodesk\\Maya*\\bin\\maya.exe"
+      ],
+      "logo": "autodeskmaya"
+    },
+    {
+      "id": "3dsmax",
+      "nom": "3ds Max",
+      "categories": [
+        "3d"
+      ],
+      "exe": [
+        "3dsmax.exe"
+      ],
+      "motsCles": [
+        "3ds max"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Autodesk\\3ds Max*\\3dsmax.exe"
+      ],
+      "logo": "autodesk"
+    },
+    {
+      "id": "c4d",
+      "nom": "Cinema 4D",
+      "categories": [
+        "3d"
+      ],
+      "exe": [
+        "Cinema 4D.exe"
+      ],
+      "motsCles": [
+        "cinema 4d"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Maxon Cinema 4D*\\Cinema 4D.exe"
+      ],
+      "logo": "cinema4d"
+    },
+    {
+      "id": "houdini",
+      "nom": "Houdini",
+      "categories": [
+        "3d",
+        "vfx"
+      ],
+      "exe": [
+        "houdinifx.exe",
+        "houdini.exe",
+        "houdinicore.exe"
+      ],
+      "motsCles": [
+        "houdini"
+      ],
+      "exclure": [
+        "launcher",
+        "engine"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Side Effects Software\\Houdini*\\bin\\houdini.exe"
+      ],
+      "logo": "houdini"
+    },
+    {
+      "id": "zbrush",
+      "nom": "ZBrush",
+      "categories": [
+        "3d"
+      ],
+      "exe": [
+        "ZBrush.exe"
+      ],
+      "motsCles": [
+        "zbrush"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Maxon ZBrush*\\ZBrush.exe",
+        "%ProgramFiles%\\Pixologic\\ZBrush*\\ZBrush.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "substancepainter",
+      "nom": "Substance 3D Painter",
+      "categories": [
+        "3d"
+      ],
+      "exe": [
+        "Adobe Substance 3D Painter.exe"
+      ],
+      "motsCles": [
+        "substance 3d painter",
+        "substance painter"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Adobe\\Adobe Substance 3D Painter\\Adobe Substance 3D Painter.exe"
+      ],
+      "logo": "",
+      "steam": "Substance 3D Painter 2024"
+    },
+    {
+      "id": "marmoset",
+      "nom": "Marmoset Toolbag",
+      "categories": [
+        "3d"
+      ],
+      "exe": [
+        "toolbag.exe"
+      ],
+      "motsCles": [
+        "marmoset toolbag"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Marmoset\\Toolbag*\\toolbag.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "cascadeur",
+      "nom": "Cascadeur",
+      "categories": [
+        "3d"
+      ],
+      "exe": [
+        "cascadeur.exe"
+      ],
+      "motsCles": [
+        "cascadeur"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Cascadeur\\cascadeur.exe"
+      ],
+      "logo": "",
+      "steam": "Cascadeur"
+    },
+    {
+      "id": "marvelous",
+      "nom": "Marvelous Designer",
+      "categories": [
+        "3d"
+      ],
+      "exe": [
+        "MarvelousDesigner*.exe"
+      ],
+      "motsCles": [
+        "marvelous designer"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "resolve",
+      "nom": "DaVinci Resolve",
+      "categories": [
+        "video"
+      ],
+      "exe": [
+        "Resolve.exe"
+      ],
+      "motsCles": [
+        "davinci resolve"
+      ],
+      "exclure": [
+        "panels",
+        "keyboard"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Blackmagic Design\\DaVinci Resolve\\Resolve.exe"
+      ],
+      "logo": "davinciresolve",
+      "steam": "DaVinci Resolve"
+    },
+    {
+      "id": "premiere",
+      "nom": "Premiere Pro",
+      "categories": [
+        "video"
+      ],
+      "exe": [
+        "Adobe Premiere Pro.exe"
+      ],
+      "motsCles": [
+        "adobe premiere pro"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Adobe\\Adobe Premiere Pro*\\Adobe Premiere Pro.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "capcut",
+      "nom": "CapCut",
+      "categories": [
+        "video"
+      ],
+      "exe": [
+        "CapCut.exe"
+      ],
+      "motsCles": [
+        "capcut"
+      ],
+      "chemins": [
+        "%LOCALAPPDATA%\\CapCut\\Apps\\CapCut.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "vegas",
+      "nom": "Vegas Pro",
+      "categories": [
+        "video"
+      ],
+      "exe": [
+        "vegas*.exe"
+      ],
+      "motsCles": [
+        "vegas pro"
+      ],
+      "chemins": [],
+      "logo": "",
+      "steam": "VEGAS Pro"
+    },
+    {
+      "id": "avid",
+      "nom": "Avid Media Composer",
+      "categories": [
+        "video"
+      ],
+      "exe": [
+        "AvidMediaComposer.exe"
+      ],
+      "motsCles": [
+        "media composer"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "filmora",
+      "nom": "Filmora",
+      "categories": [
+        "video"
+      ],
+      "exe": [
+        "Filmora.exe",
+        "Wondershare Filmora*.exe"
+      ],
+      "motsCles": [
+        "filmora"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "shotcut",
+      "nom": "Shotcut",
+      "categories": [
+        "video"
+      ],
+      "exe": [
+        "shotcut.exe"
+      ],
+      "motsCles": [
+        "shotcut"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Shotcut\\shotcut.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "kdenlive",
+      "nom": "Kdenlive",
+      "categories": [
+        "video"
+      ],
+      "exe": [
+        "kdenlive.exe"
+      ],
+      "motsCles": [
+        "kdenlive"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\kdenlive\\bin\\kdenlive.exe"
+      ],
+      "logo": "kdenlive"
+    },
+    {
+      "id": "clipchamp",
+      "nom": "Clipchamp",
+      "categories": [
+        "video"
+      ],
+      "exe": [
+        "Clipchamp.exe"
+      ],
+      "motsCles": [
+        "clipchamp"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "obs",
+      "nom": "OBS Studio",
+      "categories": [
+        "video"
+      ],
+      "exe": [
+        "obs64.exe"
+      ],
+      "motsCles": [
+        "obs studio"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\obs-studio\\bin\\64bit\\obs64.exe"
+      ],
+      "logo": "obsstudio",
+      "steam": "OBS Studio"
+    },
+    {
+      "id": "aftereffects",
+      "nom": "After Effects",
+      "categories": [
+        "vfx"
+      ],
+      "exe": [
+        "AfterFX.exe"
+      ],
+      "motsCles": [
+        "adobe after effects"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Adobe\\Adobe After Effects*\\Support Files\\AfterFX.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "nuke",
+      "nom": "Nuke",
+      "categories": [
+        "vfx"
+      ],
+      "exe": [
+        "Nuke*.exe"
+      ],
+      "motsCles": [
+        "nuke"
+      ],
+      "exclure": [
+        "nuker"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Nuke*\\Nuke*.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "fusion",
+      "nom": "Fusion Studio",
+      "categories": [
+        "vfx"
+      ],
+      "exe": [
+        "Fusion.exe"
+      ],
+      "motsCles": [
+        "fusion studio",
+        "blackmagic fusion"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Blackmagic Design\\Fusion*\\Fusion.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "embergen",
+      "nom": "EmberGen",
+      "categories": [
+        "vfx"
+      ],
+      "exe": [
+        "EmberGen.exe"
+      ],
+      "motsCles": [
+        "embergen"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\JangaFX\\EmberGen\\EmberGen.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "cavalry",
+      "nom": "Cavalry",
+      "categories": [
+        "vfx"
+      ],
+      "exe": [
+        "Cavalry.exe"
+      ],
+      "motsCles": [
+        "cavalry"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "mocha",
+      "nom": "Mocha Pro",
+      "categories": [
+        "vfx"
+      ],
+      "exe": [
+        "mochapro.exe"
+      ],
+      "motsCles": [
+        "mocha pro"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "syntheyes",
+      "nom": "SynthEyes",
+      "categories": [
+        "vfx"
+      ],
+      "exe": [
+        "SynthEyes64.exe"
+      ],
+      "motsCles": [
+        "syntheyes"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "natron",
+      "nom": "Natron",
+      "categories": [
+        "vfx"
+      ],
+      "exe": [
+        "Natron.exe"
+      ],
+      "motsCles": [
+        "natron"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Natron*\\bin\\Natron.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "rive",
+      "nom": "Rive",
+      "categories": [
+        "vfx"
+      ],
+      "exe": [
+        "Rive.exe"
+      ],
+      "motsCles": [
+        "rive"
+      ],
+      "exclure": [
+        "driver",
+        "drive",
+        "arrive",
+        "river"
+      ],
+      "chemins": [],
+      "logo": "rive"
+    },
+    {
+      "id": "photoshop",
+      "nom": "Photoshop",
+      "categories": [
+        "graphisme",
+        "dessin",
+        "photo"
+      ],
+      "exe": [
+        "Photoshop.exe"
+      ],
+      "motsCles": [
+        "adobe photoshop"
+      ],
+      "exclure": [
+        "elements",
+        "express"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Adobe\\Adobe Photoshop*\\Photoshop.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "illustrator",
+      "nom": "Illustrator",
+      "categories": [
+        "graphisme"
+      ],
+      "exe": [
+        "Illustrator.exe"
+      ],
+      "motsCles": [
+        "adobe illustrator"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Adobe\\Adobe Illustrator*\\Support Files\\Contents\\Windows\\Illustrator.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "figma",
+      "nom": "Figma",
+      "categories": [
+        "graphisme"
+      ],
+      "exe": [
+        "Figma.exe"
+      ],
+      "motsCles": [
+        "figma"
+      ],
+      "chemins": [
+        "%LOCALAPPDATA%\\Figma\\Figma.exe"
+      ],
+      "logo": "figma"
+    },
+    {
+      "id": "affinity",
+      "nom": "Affinity",
+      "categories": [
+        "graphisme",
+        "photo"
+      ],
+      "exe": [
+        "Affinity.exe",
+        "Photo.exe",
+        "Designer.exe"
+      ],
+      "motsCles": [
+        "affinity"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Affinity\\*\\*.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "canva",
+      "nom": "Canva",
+      "categories": [
+        "graphisme"
+      ],
+      "exe": [
+        "Canva.exe"
+      ],
+      "motsCles": [
+        "canva"
+      ],
+      "chemins": [
+        "%LOCALAPPDATA%\\Programs\\Canva\\Canva.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "indesign",
+      "nom": "InDesign",
+      "categories": [
+        "graphisme"
+      ],
+      "exe": [
+        "InDesign.exe"
+      ],
+      "motsCles": [
+        "adobe indesign"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Adobe\\Adobe InDesign*\\InDesign.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "inkscape",
+      "nom": "Inkscape",
+      "categories": [
+        "graphisme"
+      ],
+      "exe": [
+        "inkscape.exe"
+      ],
+      "motsCles": [
+        "inkscape"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Inkscape\\bin\\inkscape.exe"
+      ],
+      "logo": "inkscape"
+    },
+    {
+      "id": "gimp",
+      "nom": "GIMP",
+      "categories": [
+        "graphisme"
+      ],
+      "exe": [
+        "gimp-*.exe"
+      ],
+      "motsCles": [
+        "gimp"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\GIMP*\\bin\\gimp-*.exe"
+      ],
+      "logo": "gimp"
+    },
+    {
+      "id": "coreldraw",
+      "nom": "CorelDRAW",
+      "categories": [
+        "graphisme"
+      ],
+      "exe": [
+        "CorelDRW.exe"
+      ],
+      "motsCles": [
+        "coreldraw"
+      ],
+      "chemins": [],
+      "logo": "coreldraw"
+    },
+    {
+      "id": "penpot",
+      "nom": "Penpot",
+      "categories": [
+        "graphisme"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "penpot",
+      "web": "https://design.penpot.app"
+    },
+    {
+      "id": "clipstudio",
+      "nom": "Clip Studio Paint",
+      "categories": [
+        "dessin"
+      ],
+      "exe": [
+        "CLIPStudioPaint.exe"
+      ],
+      "motsCles": [
+        "clip studio"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\CELSYS\\CLIP STUDIO*\\CLIP STUDIO PAINT\\CLIPStudioPaint.exe"
+      ],
+      "logo": "",
+      "steam": "Clip Studio Paint"
+    },
+    {
+      "id": "krita",
+      "nom": "Krita",
+      "categories": [
+        "dessin"
+      ],
+      "exe": [
+        "krita.exe"
+      ],
+      "motsCles": [
+        "krita"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Krita (x64)\\bin\\krita.exe"
+      ],
+      "logo": "krita",
+      "steam": "Krita"
+    },
+    {
+      "id": "sai",
+      "nom": "PaintTool SAI",
+      "categories": [
+        "dessin"
+      ],
+      "exe": [
+        "sai2.exe",
+        "sai.exe"
+      ],
+      "motsCles": [
+        "painttool sai"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "aseprite",
+      "nom": "Aseprite",
+      "categories": [
+        "dessin"
+      ],
+      "exe": [
+        "Aseprite.exe"
+      ],
+      "motsCles": [
+        "aseprite"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Aseprite\\Aseprite.exe"
+      ],
+      "logo": "aseprite",
+      "steam": "Aseprite"
+    },
+    {
+      "id": "rebelle",
+      "nom": "Rebelle",
+      "categories": [
+        "dessin"
+      ],
+      "exe": [
+        "Rebelle*.exe"
+      ],
+      "motsCles": [
+        "rebelle"
+      ],
+      "chemins": [],
+      "logo": "",
+      "steam": "Rebelle 7"
+    },
+    {
+      "id": "painter",
+      "nom": "Corel Painter",
+      "categories": [
+        "dessin"
+      ],
+      "exe": [
+        "Painter*.exe"
+      ],
+      "motsCles": [
+        "corel painter"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "medibang",
+      "nom": "MediBang Paint",
+      "categories": [
+        "dessin"
+      ],
+      "exe": [
+        "MediBangPaintPro.exe"
+      ],
+      "motsCles": [
+        "medibang"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "firealpaca",
+      "nom": "FireAlpaca",
+      "categories": [
+        "dessin"
+      ],
+      "exe": [
+        "FireAlpaca.exe"
+      ],
+      "motsCles": [
+        "firealpaca"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "artrage",
+      "nom": "ArtRage",
+      "categories": [
+        "dessin"
+      ],
+      "exe": [
+        "ArtRage.exe"
+      ],
+      "motsCles": [
+        "artrage"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "harmony",
+      "nom": "Toon Boom Harmony",
+      "categories": [
+        "anim2d"
+      ],
+      "exe": [
+        "HarmonyPremium.exe",
+        "HarmonyAdvanced.exe",
+        "HarmonyEssentials.exe"
+      ],
+      "motsCles": [
+        "toon boom harmony"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "tvpaint",
+      "nom": "TVPaint",
+      "categories": [
+        "anim2d"
+      ],
+      "exe": [
+        "TVPaint Animation*.exe"
+      ],
+      "motsCles": [
+        "tvpaint"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "moho",
+      "nom": "Moho",
+      "categories": [
+        "anim2d"
+      ],
+      "exe": [
+        "Moho.exe"
+      ],
+      "motsCles": [
+        "moho"
+      ],
+      "chemins": [],
+      "logo": "",
+      "steam": "Moho Pro"
+    },
+    {
+      "id": "opentoonz",
+      "nom": "OpenToonz",
+      "categories": [
+        "anim2d"
+      ],
+      "exe": [
+        "OpenToonz.exe"
+      ],
+      "motsCles": [
+        "opentoonz"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\OpenToonz\\OpenToonz.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "spine",
+      "nom": "Spine",
+      "categories": [
+        "anim2d"
+      ],
+      "exe": [
+        "Spine.exe"
+      ],
+      "motsCles": [
+        "spine"
+      ],
+      "exclure": [
+        "spinel"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Spine\\Spine.exe"
+      ],
+      "logo": "spine"
+    },
+    {
+      "id": "live2d",
+      "nom": "Live2D Cubism",
+      "categories": [
+        "anim2d"
+      ],
+      "exe": [
+        "CubismEditor*.exe"
+      ],
+      "motsCles": [
+        "live2d cubism"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "cartoonanimator",
+      "nom": "Cartoon Animator",
+      "categories": [
+        "anim2d"
+      ],
+      "exe": [
+        "CartoonAnimator.exe"
+      ],
+      "motsCles": [
+        "cartoon animator"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "blendergp",
+      "nom": "Blender (Grease Pencil)",
+      "categories": [
+        "anim2d"
+      ],
+      "aliasDe": "blender",
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "blender"
+    },
+    {
+      "id": "pencil2d",
+      "nom": "Pencil2D",
+      "categories": [
+        "anim2d"
+      ],
+      "exe": [
+        "pencil2d.exe"
+      ],
+      "motsCles": [
+        "pencil2d"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Pencil2D\\pencil2d.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "synfig",
+      "nom": "Synfig Studio",
+      "categories": [
+        "anim2d"
+      ],
+      "exe": [
+        "synfigstudio.exe"
+      ],
+      "motsCles": [
+        "synfig"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Synfig\\bin\\synfigstudio.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "lightroomclassic",
+      "nom": "Lightroom Classic",
+      "categories": [
+        "photo"
+      ],
+      "exe": [
+        "Lightroom.exe"
+      ],
+      "motsCles": [
+        "lightroom classic"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Adobe\\Adobe Lightroom Classic\\Lightroom.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "lightroom",
+      "nom": "Lightroom",
+      "categories": [
+        "photo"
+      ],
+      "exe": [
+        "lightroom.exe"
+      ],
+      "motsCles": [
+        "adobe lightroom"
+      ],
+      "exclure": [
+        "classic"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Adobe\\Adobe Lightroom CC\\lightroom.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "captureone",
+      "nom": "Capture One",
+      "categories": [
+        "photo"
+      ],
+      "exe": [
+        "CaptureOne.exe"
+      ],
+      "motsCles": [
+        "capture one"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "darktable",
+      "nom": "darktable",
+      "categories": [
+        "photo"
+      ],
+      "exe": [
+        "darktable.exe"
+      ],
+      "motsCles": [
+        "darktable"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\darktable\\bin\\darktable.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "rawtherapee",
+      "nom": "RawTherapee",
+      "categories": [
+        "photo"
+      ],
+      "exe": [
+        "rawtherapee.exe"
+      ],
+      "motsCles": [
+        "rawtherapee"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "luminar",
+      "nom": "Luminar Neo",
+      "categories": [
+        "photo"
+      ],
+      "exe": [
+        "Luminar Neo.exe"
+      ],
+      "motsCles": [
+        "luminar neo"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "dxo",
+      "nom": "DxO PhotoLab",
+      "categories": [
+        "photo"
+      ],
+      "exe": [
+        "DxO.PhotoLab.exe"
+      ],
+      "motsCles": [
+        "dxo photolab"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "on1",
+      "nom": "ON1 Photo RAW",
+      "categories": [
+        "photo"
+      ],
+      "exe": [
+        "ON1 Photo RAW*.exe"
+      ],
+      "motsCles": [
+        "on1 photo raw"
+      ],
+      "chemins": [],
+      "logo": ""
+    },
+    {
+      "id": "flstudio",
+      "nom": "FL Studio",
+      "categories": [
+        "audio"
+      ],
+      "exe": [
+        "FL64.exe",
+        "FL.exe"
+      ],
+      "motsCles": [
+        "fl studio"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Image-Line\\FL Studio*\\FL64.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "ableton",
+      "nom": "Ableton Live",
+      "categories": [
+        "audio"
+      ],
+      "exe": [
+        "Ableton Live*.exe"
+      ],
+      "motsCles": [
+        "ableton live"
+      ],
+      "chemins": [
+        "%ProgramData%\\Ableton\\Live*\\Program\\Ableton Live*.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "cubase",
+      "nom": "Cubase",
+      "categories": [
+        "audio"
+      ],
+      "exe": [
+        "Cubase*.exe"
+      ],
+      "motsCles": [
+        "cubase"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Steinberg\\Cubase*\\Cubase*.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "protools",
+      "nom": "Pro Tools",
+      "categories": [
+        "audio"
+      ],
+      "exe": [
+        "ProTools.exe"
+      ],
+      "motsCles": [
+        "pro tools"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Avid\\Pro Tools\\ProTools.exe"
+      ],
+      "logo": "protools"
+    },
+    {
+      "id": "reaper",
+      "nom": "Reaper",
+      "categories": [
+        "audio"
+      ],
+      "exe": [
+        "reaper.exe"
+      ],
+      "motsCles": [
+        "reaper"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\REAPER (x64)\\reaper.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "bitwig",
+      "nom": "Bitwig Studio",
+      "categories": [
+        "audio"
+      ],
+      "exe": [
+        "Bitwig Studio.exe"
+      ],
+      "motsCles": [
+        "bitwig studio"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Bitwig Studio\\Bitwig Studio.exe"
+      ],
+      "logo": "bitwig"
+    },
+    {
+      "id": "audacity",
+      "nom": "Audacity",
+      "categories": [
+        "audio"
+      ],
+      "exe": [
+        "Audacity.exe"
+      ],
+      "motsCles": [
+        "audacity"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Audacity\\Audacity.exe"
+      ],
+      "logo": "audacity"
+    },
+    {
+      "id": "audition",
+      "nom": "Adobe Audition",
+      "categories": [
+        "audio"
+      ],
+      "exe": [
+        "Adobe Audition.exe"
+      ],
+      "motsCles": [
+        "adobe audition"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Adobe\\Adobe Audition*\\Adobe Audition.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "fmod",
+      "nom": "FMOD Studio",
+      "categories": [
+        "audio"
+      ],
+      "exe": [
+        "FMOD Studio.exe"
+      ],
+      "motsCles": [
+        "fmod studio"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\FMOD SoundSystem\\FMOD Studio*\\FMOD Studio.exe"
+      ],
+      "logo": "fmod"
+    },
+    {
+      "id": "wwise",
+      "nom": "Wwise",
+      "categories": [
+        "audio"
+      ],
+      "exe": [
+        "Audiokinetic Launcher.exe",
+        "Wwise.exe"
+      ],
+      "motsCles": [
+        "wwise",
+        "audiokinetic launcher"
+      ],
+      "chemins": [
+        "%ProgramFiles(x86)%\\Audiokinetic\\Wwise Launcher\\*\\Audiokinetic Launcher.exe"
+      ],
+      "logo": "wwise"
+    },
+    {
+      "id": "cursor",
+      "nom": "Cursor",
+      "categories": [
+        "web"
+      ],
+      "exe": [
+        "Cursor.exe"
+      ],
+      "motsCles": [
+        "cursor"
+      ],
+      "exclure": [
+        "cursors"
+      ],
+      "chemins": [
+        "%LOCALAPPDATA%\\Programs\\cursor\\Cursor.exe"
+      ],
+      "logo": "cursor"
+    },
+    {
+      "id": "webstorm",
+      "nom": "WebStorm",
+      "categories": [
+        "web"
+      ],
+      "exe": [
+        "webstorm64.exe"
+      ],
+      "motsCles": [
+        "webstorm"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\JetBrains\\WebStorm*\\bin\\webstorm64.exe"
+      ],
+      "logo": "webstorm"
+    },
+    {
+      "id": "zed",
+      "nom": "Zed",
+      "categories": [
+        "web"
+      ],
+      "exe": [
+        "Zed.exe",
+        "zed.exe"
+      ],
+      "motsCles": [
+        "zed"
+      ],
+      "exclure": [
+        "zedd"
+      ],
+      "chemins": [
+        "%LOCALAPPDATA%\\Programs\\Zed\\Zed.exe"
+      ],
+      "logo": "zedindustries"
+    },
+    {
+      "id": "sublime",
+      "nom": "Sublime Text",
+      "categories": [
+        "web"
+      ],
+      "exe": [
+        "sublime_text.exe"
+      ],
+      "motsCles": [
+        "sublime text"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Sublime Text\\sublime_text.exe"
+      ],
+      "logo": "sublimetext"
+    },
+    {
+      "id": "notepadpp",
+      "nom": "Notepad++",
+      "categories": [
+        "web"
+      ],
+      "exe": [
+        "notepad++.exe"
+      ],
+      "motsCles": [
+        "notepad++"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Notepad++\\notepad++.exe"
+      ],
+      "logo": "notepadplusplus"
+    },
+    {
+      "id": "postman",
+      "nom": "Postman",
+      "categories": [
+        "web"
+      ],
+      "exe": [
+        "Postman.exe"
+      ],
+      "motsCles": [
+        "postman"
+      ],
+      "chemins": [
+        "%LOCALAPPDATA%\\Postman\\Postman.exe"
+      ],
+      "logo": "postman"
+    },
+    {
+      "id": "docker",
+      "nom": "Docker Desktop",
+      "categories": [
+        "web"
+      ],
+      "exe": [
+        "Docker Desktop.exe"
+      ],
+      "motsCles": [
+        "docker desktop"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Docker\\Docker\\Docker Desktop.exe"
+      ],
+      "logo": "docker"
+    },
+    {
+      "id": "filezilla",
+      "nom": "FileZilla",
+      "categories": [
+        "web"
+      ],
+      "exe": [
+        "filezilla.exe"
+      ],
+      "motsCles": [
+        "filezilla"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\FileZilla FTP Client\\filezilla.exe"
+      ],
+      "logo": "filezilla"
+    },
+    {
+      "id": "teams",
+      "nom": "Teams",
+      "categories": [
+        "ecole"
+      ],
+      "exe": [
+        "ms-teams.exe",
+        "Teams.exe"
+      ],
+      "motsCles": [
+        "microsoft teams"
+      ],
+      "chemins": [],
+      "logo": "",
+      "web": "https://teams.microsoft.com"
+    },
+    {
+      "id": "onenote",
+      "nom": "OneNote",
+      "categories": [
+        "ecole"
+      ],
+      "exe": [
+        "ONENOTE.EXE"
+      ],
+      "motsCles": [
+        "onenote"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Microsoft Office\\root\\Office16\\ONENOTE.EXE"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "word",
+      "nom": "Word",
+      "categories": [
+        "ecole"
+      ],
+      "exe": [
+        "WINWORD.EXE"
+      ],
+      "motsCles": [
+        "word"
+      ],
+      "exclure": [
+        "wordpad",
+        "password",
+        "keyword",
+        "words"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Microsoft Office\\root\\Office16\\WINWORD.EXE"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "outlook",
+      "nom": "Outlook",
+      "categories": [
+        "ecole"
+      ],
+      "exe": [
+        "OUTLOOK.EXE",
+        "olk.exe"
+      ],
+      "motsCles": [
+        "outlook"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Microsoft Office\\root\\Office16\\OUTLOOK.EXE"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "powerpoint",
+      "nom": "PowerPoint",
+      "categories": [
+        "ecole"
+      ],
+      "exe": [
+        "POWERPNT.EXE"
+      ],
+      "motsCles": [
+        "powerpoint"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Microsoft Office\\root\\Office16\\POWERPNT.EXE"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "excel",
+      "nom": "Excel",
+      "categories": [
+        "ecole"
+      ],
+      "exe": [
+        "EXCEL.EXE"
+      ],
+      "motsCles": [
+        "excel"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\Microsoft Office\\root\\Office16\\EXCEL.EXE"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "omnivox",
+      "nom": "Omnivox / Léa",
+      "categories": [
+        "ecole"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "",
+      "webEcole": "omnivox"
+    },
+    {
+      "id": "moodle",
+      "nom": "Moodle",
+      "categories": [
+        "ecole"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "moodle",
+      "webEcole": "moodle"
+    },
+    {
+      "id": "pureref",
+      "nom": "PureRef",
+      "categories": [
+        "refs"
+      ],
+      "exe": [
+        "PureRef.exe"
+      ],
+      "motsCles": [
+        "pureref"
+      ],
+      "chemins": [
+        "%ProgramFiles%\\PureRef\\PureRef.exe"
+      ],
+      "logo": ""
+    },
+    {
+      "id": "eagle",
+      "nom": "Eagle",
+      "categories": [
+        "refs"
+      ],
+      "exe": [
+        "Eagle.exe"
+      ],
+      "motsCles": [
+        "eagle"
+      ],
+      "exclure": [
+        "autodesk eagle"
+      ],
+      "chemins": [
+        "%LOCALAPPDATA%\\Programs\\Eagle\\Eagle.exe"
+      ],
+      "logo": "eagle"
+    },
+    {
+      "id": "milanote",
+      "nom": "Milanote",
+      "categories": [
+        "refs"
+      ],
+      "exe": [
+        "Milanote.exe"
+      ],
+      "motsCles": [
+        "milanote"
+      ],
+      "chemins": [],
+      "logo": "milanote",
+      "web": "https://app.milanote.com"
+    },
+    {
+      "id": "notion",
+      "nom": "Notion",
+      "categories": [
+        "refs"
+      ],
+      "exe": [
+        "Notion.exe"
+      ],
+      "motsCles": [
+        "notion"
+      ],
+      "exclure": [
+        "notional"
+      ],
+      "chemins": [
+        "%LOCALAPPDATA%\\Programs\\Notion\\Notion.exe"
+      ],
+      "logo": "notion",
+      "web": "https://www.notion.so"
+    },
+    {
+      "id": "obsidian",
+      "nom": "Obsidian",
+      "categories": [
+        "refs"
+      ],
+      "exe": [
+        "Obsidian.exe"
+      ],
+      "motsCles": [
+        "obsidian"
+      ],
+      "chemins": [
+        "%LOCALAPPDATA%\\Programs\\Obsidian\\Obsidian.exe",
+        "%LOCALAPPDATA%\\Obsidian\\Obsidian.exe"
+      ],
+      "logo": "obsidian"
+    },
+    {
+      "id": "miro",
+      "nom": "Miro",
+      "categories": [
+        "refs"
+      ],
+      "exe": [
+        "Miro.exe"
+      ],
+      "motsCles": [
+        "miro"
+      ],
+      "exclure": [
+        "mirror",
+        "miroslav"
+      ],
+      "chemins": [],
+      "logo": "miro",
+      "web": "https://miro.com/app"
+    },
+    {
+      "id": "trello",
+      "nom": "Trello",
+      "categories": [
+        "refs"
+      ],
+      "exe": [
+        "Trello.exe"
+      ],
+      "motsCles": [
+        "trello"
+      ],
+      "chemins": [],
+      "logo": "trello",
+      "web": "https://trello.com"
+    }
   ],
   "processusAutorises": {
     "_aide": "Processus jamais fermés par la surveillance en mode verrouillé (en plus des logiciels du catalogue). Ajoute ici les lanceurs et outils dont tes logiciels ont besoin.",
-    "liste": ["EpicGamesLauncher.exe", "EpicWebHelper.exe", "UnrealCEFSubProcess.exe", "ShaderCompileWorker.exe", "UnrealBuildTool.exe", "dotnet.exe", "MSBuild.exe", "cl.exe", "link.exe", "conhost.exe", "Unity Hub.exe", "Creative Cloud.exe", "Adobe Desktop Service.exe", "CCXProcess.exe", "node.exe", "git.exe", "ShellExperienceHost.exe", "StartMenuExperienceHost.exe", "TextInputHost.exe", "SearchHost.exe", "ApplicationFrameHost.exe", "SystemSettings.exe", "LockApp.exe", "dwm.exe", "explorer.exe", "rundll32.exe", "dllhost.exe", "WorkOS.exe", "electron.exe", "powershell.exe", "pwsh.exe", "SnippingTool.exe", "ScreenClippingHost.exe", "msedgewebview2.exe", "CrashReportClient.exe", "FortniteClient-Win64-Shipping.exe", "FortniteLauncher.exe"],
+    "liste": [
+      "EpicGamesLauncher.exe",
+      "EpicWebHelper.exe",
+      "UnrealCEFSubProcess.exe",
+      "ShaderCompileWorker.exe",
+      "UnrealBuildTool.exe",
+      "dotnet.exe",
+      "MSBuild.exe",
+      "cl.exe",
+      "link.exe",
+      "conhost.exe",
+      "Unity Hub.exe",
+      "Creative Cloud.exe",
+      "Adobe Desktop Service.exe",
+      "CCXProcess.exe",
+      "node.exe",
+      "git.exe",
+      "ShellExperienceHost.exe",
+      "StartMenuExperienceHost.exe",
+      "TextInputHost.exe",
+      "SearchHost.exe",
+      "ApplicationFrameHost.exe",
+      "SystemSettings.exe",
+      "LockApp.exe",
+      "dwm.exe",
+      "explorer.exe",
+      "rundll32.exe",
+      "dllhost.exe",
+      "WorkOS.exe",
+      "electron.exe",
+      "powershell.exe",
+      "pwsh.exe",
+      "SnippingTool.exe",
+      "ScreenClippingHost.exe",
+      "msedgewebview2.exe",
+      "CrashReportClient.exe",
+      "FortniteClient-Win64-Shipping.exe",
+      "FortniteLauncher.exe"
+    ],
     "_aideFortnite": "FortniteClient est autorisé car UEFN lance Fortnite pour tester tes îles (Launch Session). La surveillance le ferme si UEFN n'est pas ouvert."
   },
   "processusInterdits": {
     "_aide": "Programmes fermés en priorité par la surveillance en mode verrouillé, même lancés depuis un terminal.",
-    "liste": ["chrome.exe", "firefox.exe", "msedge.exe", "opera.exe", "brave.exe", "vivaldi.exe", "Discord.exe", "steam.exe", "steamwebhelper.exe", "RiotClientServices.exe", "LeagueClient.exe", "Battle.net.exe", "WhatsApp.exe", "Telegram.exe", "Instagram.exe", "TikTok.exe", "Netflix.exe", "XboxPcApp.exe"]
+    "liste": [
+      "chrome.exe",
+      "firefox.exe",
+      "msedge.exe",
+      "opera.exe",
+      "brave.exe",
+      "vivaldi.exe",
+      "Discord.exe",
+      "steam.exe",
+      "steamwebhelper.exe",
+      "RiotClientServices.exe",
+      "LeagueClient.exe",
+      "Battle.net.exe",
+      "WhatsApp.exe",
+      "Telegram.exe",
+      "Instagram.exe",
+      "TikTok.exe",
+      "Netflix.exe",
+      "XboxPcApp.exe"
+    ]
   }
 }

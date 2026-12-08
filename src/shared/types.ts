@@ -20,7 +20,7 @@ export interface LogicielCatalogue {
   steam?: string
   web?: string
   webEcole?: string
-  special?: 'unreal' | 'uefn'
+  special?: 'unreal' | 'uefn' | 'interne'
   aliasDe?: string
   manuel?: boolean
 }
@@ -66,6 +66,7 @@ export interface EtatPomodoro {
   numero: number // session en cours (1..n)
   sur: number // sessions avant longue pause
   terminesAujourdhui: number
+  distraction?: number // secondes passées hors création pendant ce pomodoro (la plante fane au-delà de 60 s)
 }
 
 export interface ObjectifSession {

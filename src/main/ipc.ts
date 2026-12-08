@@ -27,7 +27,8 @@ import {
   verifierMotDePasse,
   reinitialiserAvecCode,
   changerMotDePasse,
-  exigerJeton
+  exigerJeton,
+  verifierCodeSecours
 } from './securite'
 import { fenetrePrincipale, montrerAccueil } from './fenetres'
 import type { LogicielCatalogue } from '../shared/types'
@@ -169,7 +170,24 @@ export function enregistrerIpcBase(opts: { modeDev: boolean; verrouillage: boole
 
   // --- Fenêtres ---
   gerer('accueil', () => montrerAccueil())
+  // Verrou de session (comme Cold Turkey) : impossible de quitter avant l'heure choisie, sauf code de secours.
+  gerer('verrou:etat', () => {
+    const j = kvLire<number>('verrouJusqua', 0)
+    return j > Date.now() ? j : 0
+  })
+  gerer('verrou:poser', (minutes: number) => {
+    const m = Math.max(5, Math.min(12 * 60, Math.round(minutes)))
+    const j = Date.now() + m * 60_000
+    kvEcrire('verrouJusqua', j)
+    return j
+  })
+  gerer('verrou:lever', (code: string) => {
+    if (!verifierCodeSecours(code)) throw new Error('Code de secours incorrect.')
+    kvEcrire('verrouJusqua', 0)
+    return true
+  })
   gerer('quitter', (jeton: string) => {
+    if (kvLire<number>('verrouJusqua', 0) > Date.now()) throw new Error('VERROU_ACTIF')
     exigerJeton(jeton)
     setTimeout(opts.quitter, 50)
     return true

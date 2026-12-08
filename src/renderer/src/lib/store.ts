@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react'
 import type { EtatPartage, InfoMotDePasse, ResultatScan, Reglages, FenetreOuverte, ObjectifSession } from '../../../shared/types'
 
-export type Onglet = 'accueil' | 'projets' | 'stats' | 'tutos' | 'navigateur' | 'reglages'
+export type Onglet = 'accueil' | 'projets' | 'stats' | 'tutos' | 'navigateur' | 'reglages' | 'fichiers'
 
 export interface EtatUI {
   pret: boolean

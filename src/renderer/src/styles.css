@@ -119,6 +119,11 @@ a {
   mask-composite: exclude;
 }
 
+/* Panneaux qui défilent : la bordure déborde d'1 px et créait des barres de défilement parasites. */
+.verre:is(.overflow-auto, .overflow-y-auto, .overflow-x-auto, .overflow-scroll, [style*="overflow"])::after {
+  inset: 0;
+}
+
 .sombre .verre::after {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.06) 35%, rgba(255, 255, 255, 0.02) 60%, rgba(255, 255, 255, 0.2));
 }
@@ -194,7 +199,9 @@ a {
   position: absolute;
   border-radius: 50%;
   filter: blur(46px);
-  animation: deriver 26s ease-in-out infinite alternate;
+  /* steps() : ~3 images/s au lieu de 60. Invisible sous un flou de 46 px, et le verre posé dessus
+     n'est plus recalculé en continu (−90 % de processeur). */
+  animation: deriver 26s steps(90) infinite alternate;
   will-change: transform;
 }
 
@@ -205,7 +212,7 @@ a {
 }
 
 .vagues {
-  animation: onduler 40s ease-in-out infinite;
+  animation: onduler 40s steps(60) infinite;
   will-change: transform;
 }
 
@@ -421,4 +428,18 @@ webview {
   100% {
     left: 130%;
   }
+}
+
+/* Au repos (aucun geste depuis 12 s) : le fond s'arrête. Sinon chaque élément en verre posé dessus
+   est recalculé 60 fois par seconde, ce qui occupait ~1,5 cœur du processeur pour rien. */
+.au-repos .tache,
+.au-repos .vagues {
+  animation-play-state: paused !important;
+}
+
+/* Économie d'énergie : WorkOS derrière un logiciel → toutes les animations sont en pause */
+.en-pause *,
+.en-pause *::before,
+.en-pause *::after {
+  animation-play-state: paused !important;
 }

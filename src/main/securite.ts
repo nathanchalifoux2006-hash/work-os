@@ -138,3 +138,16 @@ export function jetonValide(j: string | undefined | null): boolean {
 export function exigerJeton(j: string | undefined | null) {
   if (!jetonValide(j)) throw new Error('MOT_DE_PASSE_REQUIS')
 }
+
+/** Vérifie le code de secours sans le changer (sert à lever un verrou de session en cas d'urgence). */
+export function verifierCodeSecours(code: string): boolean {
+  const s = stock()
+  if (!s.hashSecours || Date.now() < s.bloqueJusqua) return false
+  const ok = bcrypt.compareSync(normaliserCode(code || ''), s.hashSecours)
+  if (!ok) {
+    const tentatives = s.tentatives + 1
+    const delai = delaiApresErreurs(tentatives)
+    sauver({ ...s, tentatives, bloqueJusqua: delai ? Date.now() + delai : 0 })
+  }
+  return ok
+}

@@ -1,139 +1,433 @@
 {
   "_aide": "Comment installer un logiciel du catalogue qui manque. winget = identifiant du paquet officiel (installation directe depuis WorkOS, vérifié le 7 décembre 2026). page = page de téléchargement officielle, ouverte dans le navigateur de WorkOS quand il n'y a pas de paquet winget (logiciels payants ou avec compte). Jamais de version piratée.",
   "logiciels": {
-    "unreal": { "winget": "EpicGames.EpicGamesLauncher", "page": "https://www.unrealengine.com/download", "note": "Unreal Engine s'installe depuis le lanceur Epic Games (onglet Unreal Engine → Bibliothèque)." },
-    "uefn": { "winget": "EpicGames.EpicGamesLauncher", "page": "https://dev.epicgames.com/documentation/en-us/uefn/installing-unreal-editor-for-fortnite", "note": "UEFN s'installe depuis le lanceur Epic Games (cherche « Unreal Editor for Fortnite »)." },
-    "unity": { "winget": "Unity.UnityHub", "page": "https://unity.com/download" },
-    "godot": { "winget": "GodotEngine.GodotEngine", "page": "https://godotengine.org/download/windows/" },
-    "roblox": { "winget": "Roblox.RobloxStudio", "page": "https://create.roblox.com/" },
-    "gamemaker": { "page": "https://gamemaker.io/download" },
-    "cryengine": { "page": "https://www.cryengine.com/download" },
-    "o3de": { "page": "https://o3de.org/download/" },
-    "defold": { "page": "https://defold.com/download/" },
-    "rpgmaker": { "page": "https://www.rpgmakerweb.com/products/rpg-maker-mz" },
-
-    "visualstudio": { "winget": "Microsoft.VisualStudio.2022.Community", "page": "https://visualstudio.microsoft.com/downloads/" },
-    "rider": { "winget": "JetBrains.Rider", "page": "https://www.jetbrains.com/rider/download/" },
-    "vscode": { "winget": "Microsoft.VisualStudioCode", "page": "https://code.visualstudio.com/download" },
-    "tiled": { "page": "https://www.mapeditor.org/download.html" },
-    "ldtk": { "winget": "deepnight.LDtk", "page": "https://ldtk.io/download/" },
-    "blockbench": { "winget": "JannisX11.Blockbench", "page": "https://www.blockbench.net/downloads" },
-    "renderdoc": { "winget": "BaldurKarlsson.RenderDoc", "page": "https://renderdoc.org/" },
-    "p4v": { "winget": "Perforce.P4V", "page": "https://www.perforce.com/downloads/helix-visual-client-p4v" },
-    "githubdesktop": { "winget": "GitHub.GitHubDesktop", "page": "https://desktop.github.com/download/" },
-
-    "blender": { "winget": "BlenderFoundation.Blender", "page": "https://www.blender.org/download/" },
-    "maya": { "page": "https://www.autodesk.com/products/maya/free-trial" },
-    "3dsmax": { "page": "https://www.autodesk.com/products/3ds-max/free-trial" },
-    "c4d": { "page": "https://www.maxon.net/fr/try" },
-    "houdini": { "page": "https://www.sidefx.com/download/" },
-    "zbrush": { "page": "https://www.maxon.net/zbrush" },
-    "substancepainter": { "page": "https://www.adobe.com/products/substance3d/apps/painter.html" },
-    "marmoset": { "page": "https://marmoset.co/toolbag/" },
-    "cascadeur": { "page": "https://cascadeur.com/download" },
-    "marvelous": { "page": "https://www.marvelousdesigner.com/" },
-
-    "resolve": { "page": "https://www.blackmagicdesign.com/products/davinciresolve" },
-    "premiere": { "page": "https://www.adobe.com/products/premiere.html" },
-    "capcut": { "winget": "ByteDance.CapCut", "page": "https://www.capcut.com/download" },
-    "vegas": { "page": "https://www.vegascreativesoftware.com/" },
-    "avid": { "page": "https://www.avid.com/media-composer" },
-    "filmora": { "winget": "Wondershare.Filmora", "page": "https://filmora.wondershare.com/" },
-    "shotcut": { "winget": "Meltytech.Shotcut", "page": "https://shotcut.org/download/" },
-    "kdenlive": { "winget": "KDE.Kdenlive", "page": "https://kdenlive.org/download/" },
-    "clipchamp": { "page": "https://clipchamp.com/" },
-    "obs": { "winget": "OBSProject.OBSStudio", "page": "https://obsproject.com/download" },
-
-    "aftereffects": { "page": "https://www.adobe.com/products/aftereffects.html" },
-    "nuke": { "page": "https://www.foundry.com/products/nuke-family/nuke" },
-    "fusion": { "page": "https://www.blackmagicdesign.com/products/fusion" },
-    "embergen": { "winget": "JangaFX.EmberGen", "page": "https://jangafx.com/software/embergen" },
-    "cavalry": { "page": "https://cavalry.scenegroup.co/" },
-    "mocha": { "page": "https://borisfx.com/products/mocha-pro/" },
-    "syntheyes": { "page": "https://borisfx.com/products/syntheyes/" },
-    "natron": { "winget": "Natron.Natron", "page": "https://natrongithub.github.io/" },
-    "rive": { "page": "https://rive.app/downloads" },
-
-    "photoshop": { "page": "https://www.adobe.com/products/photoshop.html" },
-    "illustrator": { "page": "https://www.adobe.com/products/illustrator.html" },
-    "figma": { "winget": "Figma.Figma", "page": "https://www.figma.com/downloads/" },
-    "affinity": { "winget": "Canva.Affinity", "page": "https://www.affinity.studio/" },
-    "canva": { "winget": "Canva.Canva", "page": "https://www.canva.com/download/windows/" },
-    "indesign": { "page": "https://www.adobe.com/products/indesign.html" },
-    "inkscape": { "winget": "Inkscape.Inkscape", "page": "https://inkscape.org/release/" },
-    "gimp": { "winget": "GIMP.GIMP.3", "page": "https://www.gimp.org/downloads/" },
-    "coreldraw": { "page": "https://www.coreldraw.com/" },
-
-    "clipstudio": { "page": "https://www.clipstudio.net/en/" },
-    "krita": { "winget": "KDE.Krita", "page": "https://krita.org/en/download/" },
-    "sai": { "page": "https://www.systemax.jp/en/sai/" },
-    "aseprite": { "page": "https://www.aseprite.org/" },
-    "rebelle": { "page": "https://www.escapemotions.com/products/rebelle/" },
-    "painter": { "page": "https://www.painterartist.com/" },
-    "medibang": { "page": "https://medibangpaint.com/en/pc/" },
-    "firealpaca": { "winget": "FireAlpaca.FireAlpaca", "page": "https://firealpaca.com/" },
-    "artrage": { "page": "https://www.artrage.com/" },
-
-    "harmony": { "page": "https://www.toonboom.com/products/harmony" },
-    "tvpaint": { "page": "https://www.tvpaint.com/" },
-    "moho": { "page": "https://moho.lostmarble.com/" },
-    "opentoonz": { "page": "https://opentoonz.github.io/e/" },
-    "spine": { "page": "https://esotericsoftware.com/" },
-    "live2d": { "page": "https://www.live2d.com/en/cubism/download/editor/" },
-    "cartoonanimator": { "page": "https://www.reallusion.com/cartoon-animator/" },
-    "blendergp": { "winget": "BlenderFoundation.Blender", "page": "https://www.blender.org/download/" },
-    "pencil2d": { "page": "https://www.pencil2d.org/download/" },
-    "synfig": { "winget": "Synfig.SynfigStudio", "page": "https://www.synfig.org/download-stable/" },
-
-    "lightroomclassic": { "page": "https://www.adobe.com/products/photoshop-lightroom-classic.html" },
-    "lightroom": { "page": "https://www.adobe.com/products/photoshop-lightroom.html" },
-    "captureone": { "page": "https://www.captureone.com/" },
-    "darktable": { "winget": "darktable.darktable", "page": "https://www.darktable.org/install/" },
-    "rawtherapee": { "winget": "RawTherapee.RawTherapee", "page": "https://www.rawtherapee.com/downloads/" },
-    "luminar": { "page": "https://skylum.com/luminar" },
-    "dxo": { "page": "https://www.dxo.com/dxo-photolab/" },
-    "on1": { "page": "https://www.on1.com/products/photo-raw/" },
-
-    "flstudio": { "page": "https://www.image-line.com/fl-studio-download/" },
-    "ableton": { "page": "https://www.ableton.com/en/trial/" },
-    "cubase": { "page": "https://www.steinberg.net/cubase/" },
-    "protools": { "page": "https://www.avid.com/pro-tools" },
-    "reaper": { "winget": "Cockos.REAPER", "page": "https://www.reaper.fm/download.php" },
-    "bitwig": { "page": "https://www.bitwig.com/download/" },
-    "audacity": { "winget": "Audacity.Audacity", "page": "https://www.audacityteam.org/download/" },
-    "audition": { "page": "https://www.adobe.com/products/audition.html" },
-    "fmod": { "page": "https://www.fmod.com/download" },
-    "wwise": { "page": "https://www.audiokinetic.com/en/download/" },
-
-    "cursor": { "winget": "Anysphere.Cursor", "page": "https://cursor.com/downloads" },
-    "webstorm": { "winget": "JetBrains.WebStorm", "page": "https://www.jetbrains.com/webstorm/download/" },
-    "zed": { "winget": "ZedIndustries.Zed", "page": "https://zed.dev/download" },
-    "sublime": { "winget": "SublimeHQ.SublimeText.4", "page": "https://www.sublimetext.com/download" },
-    "notepadpp": { "winget": "Notepad++.Notepad++", "page": "https://notepad-plus-plus.org/downloads/" },
-    "postman": { "winget": "Postman.Postman", "page": "https://www.postman.com/downloads/" },
-    "docker": { "winget": "Docker.DockerDesktop", "page": "https://www.docker.com/products/docker-desktop/" },
-    "filezilla": { "page": "https://filezilla-project.org/download.php?type=client" },
-
-    "teams": { "winget": "Microsoft.Teams", "page": "https://www.microsoft.com/microsoft-teams/download-app" },
-    "onenote": { "page": "https://www.office.com/" },
-    "word": { "page": "https://www.office.com/" },
-    "outlook": { "page": "https://www.office.com/" },
-    "powerpoint": { "page": "https://www.office.com/" },
-    "excel": { "page": "https://www.office.com/" },
-
-    "pureref": { "page": "https://www.pureref.com/download.php" },
-    "eagle": { "page": "https://eagle.cool/download" },
-    "milanote": { "page": "https://milanote.com/download" },
-    "notion": { "winget": "Notion.Notion", "page": "https://www.notion.com/desktop" },
-    "obsidian": { "winget": "Obsidian.Obsidian", "page": "https://obsidian.md/download" },
-    "miro": { "winget": "Miro.Miro", "page": "https://miro.com/apps/" },
-    "trello": { "page": "https://trello.com/platforms" }
+    "unreal": {
+      "winget": "EpicGames.EpicGamesLauncher",
+      "page": "https://www.unrealengine.com/download",
+      "note": "Unreal Engine s'installe depuis le lanceur Epic Games (onglet Unreal Engine → Bibliothèque)."
+    },
+    "uefn": {
+      "winget": "EpicGames.EpicGamesLauncher",
+      "page": "https://dev.epicgames.com/documentation/en-us/uefn/installing-unreal-editor-for-fortnite",
+      "note": "UEFN s'installe depuis le lanceur Epic Games (cherche « Unreal Editor for Fortnite »)."
+    },
+    "unity": {
+      "winget": "Unity.UnityHub",
+      "page": "https://unity.com/download"
+    },
+    "godot": {
+      "winget": "GodotEngine.GodotEngine",
+      "page": "https://godotengine.org/download/windows/"
+    },
+    "roblox": {
+      "winget": "Roblox.RobloxStudio",
+      "page": "https://create.roblox.com/"
+    },
+    "gamemaker": {
+      "page": "https://gamemaker.io/download"
+    },
+    "cryengine": {
+      "page": "https://www.cryengine.com/download"
+    },
+    "o3de": {
+      "page": "https://o3de.org/download/"
+    },
+    "defold": {
+      "page": "https://defold.com/download/"
+    },
+    "rpgmaker": {
+      "page": "https://www.rpgmakerweb.com/products/rpg-maker-mz"
+    },
+    "visualstudio": {
+      "winget": "Microsoft.VisualStudio.2022.Community",
+      "page": "https://visualstudio.microsoft.com/downloads/"
+    },
+    "rider": {
+      "winget": "JetBrains.Rider",
+      "page": "https://www.jetbrains.com/rider/download/"
+    },
+    "vscode": {
+      "winget": "Microsoft.VisualStudioCode",
+      "page": "https://code.visualstudio.com/download"
+    },
+    "tiled": {
+      "page": "https://www.mapeditor.org/download.html"
+    },
+    "ldtk": {
+      "winget": "deepnight.LDtk",
+      "page": "https://ldtk.io/download/"
+    },
+    "blockbench": {
+      "winget": "JannisX11.Blockbench",
+      "page": "https://www.blockbench.net/downloads"
+    },
+    "renderdoc": {
+      "winget": "BaldurKarlsson.RenderDoc",
+      "page": "https://renderdoc.org/"
+    },
+    "p4v": {
+      "winget": "Perforce.P4V",
+      "page": "https://www.perforce.com/downloads/helix-visual-client-p4v"
+    },
+    "githubdesktop": {
+      "winget": "GitHub.GitHubDesktop",
+      "page": "https://desktop.github.com/download/"
+    },
+    "blender": {
+      "winget": "BlenderFoundation.Blender",
+      "page": "https://www.blender.org/download/"
+    },
+    "maya": {
+      "page": "https://www.autodesk.com/products/maya/free-trial"
+    },
+    "3dsmax": {
+      "page": "https://www.autodesk.com/products/3ds-max/free-trial"
+    },
+    "c4d": {
+      "page": "https://www.maxon.net/fr/try"
+    },
+    "houdini": {
+      "page": "https://www.sidefx.com/download/"
+    },
+    "zbrush": {
+      "page": "https://www.maxon.net/zbrush"
+    },
+    "substancepainter": {
+      "page": "https://www.adobe.com/products/substance3d/apps/painter.html"
+    },
+    "marmoset": {
+      "page": "https://marmoset.co/toolbag/"
+    },
+    "cascadeur": {
+      "page": "https://cascadeur.com/download"
+    },
+    "marvelous": {
+      "page": "https://www.marvelousdesigner.com/"
+    },
+    "resolve": {
+      "page": "https://www.blackmagicdesign.com/products/davinciresolve"
+    },
+    "premiere": {
+      "page": "https://www.adobe.com/products/premiere.html"
+    },
+    "capcut": {
+      "winget": "ByteDance.CapCut",
+      "page": "https://www.capcut.com/download"
+    },
+    "vegas": {
+      "page": "https://www.vegascreativesoftware.com/"
+    },
+    "avid": {
+      "page": "https://www.avid.com/media-composer"
+    },
+    "filmora": {
+      "winget": "Wondershare.Filmora",
+      "page": "https://filmora.wondershare.com/"
+    },
+    "shotcut": {
+      "winget": "Meltytech.Shotcut",
+      "page": "https://shotcut.org/download/"
+    },
+    "kdenlive": {
+      "winget": "KDE.Kdenlive",
+      "page": "https://kdenlive.org/download/"
+    },
+    "clipchamp": {
+      "page": "https://clipchamp.com/"
+    },
+    "obs": {
+      "winget": "OBSProject.OBSStudio",
+      "page": "https://obsproject.com/download"
+    },
+    "aftereffects": {
+      "page": "https://www.adobe.com/products/aftereffects.html"
+    },
+    "nuke": {
+      "page": "https://www.foundry.com/products/nuke-family/nuke"
+    },
+    "fusion": {
+      "page": "https://www.blackmagicdesign.com/products/fusion"
+    },
+    "embergen": {
+      "winget": "JangaFX.EmberGen",
+      "page": "https://jangafx.com/software/embergen"
+    },
+    "cavalry": {
+      "page": "https://cavalry.scenegroup.co/"
+    },
+    "mocha": {
+      "page": "https://borisfx.com/products/mocha-pro/"
+    },
+    "syntheyes": {
+      "page": "https://borisfx.com/products/syntheyes/"
+    },
+    "natron": {
+      "winget": "Natron.Natron",
+      "page": "https://natrongithub.github.io/"
+    },
+    "rive": {
+      "page": "https://rive.app/downloads"
+    },
+    "photoshop": {
+      "page": "https://www.adobe.com/products/photoshop.html"
+    },
+    "illustrator": {
+      "page": "https://www.adobe.com/products/illustrator.html"
+    },
+    "figma": {
+      "winget": "Figma.Figma",
+      "page": "https://www.figma.com/downloads/"
+    },
+    "affinity": {
+      "winget": "Canva.Affinity",
+      "page": "https://www.affinity.studio/"
+    },
+    "canva": {
+      "winget": "Canva.Canva",
+      "page": "https://www.canva.com/download/windows/"
+    },
+    "indesign": {
+      "page": "https://www.adobe.com/products/indesign.html"
+    },
+    "inkscape": {
+      "winget": "Inkscape.Inkscape",
+      "page": "https://inkscape.org/release/"
+    },
+    "gimp": {
+      "winget": "GIMP.GIMP.3",
+      "page": "https://www.gimp.org/downloads/"
+    },
+    "coreldraw": {
+      "page": "https://www.coreldraw.com/"
+    },
+    "clipstudio": {
+      "page": "https://www.clipstudio.net/en/"
+    },
+    "krita": {
+      "winget": "KDE.Krita",
+      "page": "https://krita.org/en/download/"
+    },
+    "sai": {
+      "page": "https://www.systemax.jp/en/sai/"
+    },
+    "aseprite": {
+      "page": "https://www.aseprite.org/"
+    },
+    "rebelle": {
+      "page": "https://www.escapemotions.com/products/rebelle/"
+    },
+    "painter": {
+      "page": "https://www.painterartist.com/"
+    },
+    "medibang": {
+      "page": "https://medibangpaint.com/en/pc/"
+    },
+    "firealpaca": {
+      "winget": "FireAlpaca.FireAlpaca",
+      "page": "https://firealpaca.com/"
+    },
+    "artrage": {
+      "page": "https://www.artrage.com/"
+    },
+    "harmony": {
+      "page": "https://www.toonboom.com/products/harmony"
+    },
+    "tvpaint": {
+      "page": "https://www.tvpaint.com/"
+    },
+    "moho": {
+      "page": "https://moho.lostmarble.com/"
+    },
+    "opentoonz": {
+      "page": "https://opentoonz.github.io/e/"
+    },
+    "spine": {
+      "page": "https://esotericsoftware.com/"
+    },
+    "live2d": {
+      "page": "https://www.live2d.com/en/cubism/download/editor/"
+    },
+    "cartoonanimator": {
+      "page": "https://www.reallusion.com/cartoon-animator/"
+    },
+    "blendergp": {
+      "winget": "BlenderFoundation.Blender",
+      "page": "https://www.blender.org/download/"
+    },
+    "pencil2d": {
+      "page": "https://www.pencil2d.org/download/"
+    },
+    "synfig": {
+      "winget": "Synfig.SynfigStudio",
+      "page": "https://www.synfig.org/download-stable/"
+    },
+    "lightroomclassic": {
+      "page": "https://www.adobe.com/products/photoshop-lightroom-classic.html"
+    },
+    "lightroom": {
+      "page": "https://www.adobe.com/products/photoshop-lightroom.html"
+    },
+    "captureone": {
+      "page": "https://www.captureone.com/"
+    },
+    "darktable": {
+      "winget": "darktable.darktable",
+      "page": "https://www.darktable.org/install/"
+    },
+    "rawtherapee": {
+      "winget": "RawTherapee.RawTherapee",
+      "page": "https://www.rawtherapee.com/downloads/"
+    },
+    "luminar": {
+      "page": "https://skylum.com/luminar"
+    },
+    "dxo": {
+      "page": "https://www.dxo.com/dxo-photolab/"
+    },
+    "on1": {
+      "page": "https://www.on1.com/products/photo-raw/"
+    },
+    "flstudio": {
+      "page": "https://www.image-line.com/fl-studio-download/"
+    },
+    "ableton": {
+      "page": "https://www.ableton.com/en/trial/"
+    },
+    "cubase": {
+      "page": "https://www.steinberg.net/cubase/"
+    },
+    "protools": {
+      "page": "https://www.avid.com/pro-tools"
+    },
+    "reaper": {
+      "winget": "Cockos.REAPER",
+      "page": "https://www.reaper.fm/download.php"
+    },
+    "bitwig": {
+      "page": "https://www.bitwig.com/download/"
+    },
+    "audacity": {
+      "winget": "Audacity.Audacity",
+      "page": "https://www.audacityteam.org/download/"
+    },
+    "audition": {
+      "page": "https://www.adobe.com/products/audition.html"
+    },
+    "fmod": {
+      "page": "https://www.fmod.com/download"
+    },
+    "wwise": {
+      "page": "https://www.audiokinetic.com/en/download/"
+    },
+    "cursor": {
+      "winget": "Anysphere.Cursor",
+      "page": "https://cursor.com/downloads"
+    },
+    "webstorm": {
+      "winget": "JetBrains.WebStorm",
+      "page": "https://www.jetbrains.com/webstorm/download/"
+    },
+    "zed": {
+      "winget": "ZedIndustries.Zed",
+      "page": "https://zed.dev/download"
+    },
+    "sublime": {
+      "winget": "SublimeHQ.SublimeText.4",
+      "page": "https://www.sublimetext.com/download"
+    },
+    "notepadpp": {
+      "winget": "Notepad++.Notepad++",
+      "page": "https://notepad-plus-plus.org/downloads/"
+    },
+    "postman": {
+      "winget": "Postman.Postman",
+      "page": "https://www.postman.com/downloads/"
+    },
+    "docker": {
+      "winget": "Docker.DockerDesktop",
+      "page": "https://www.docker.com/products/docker-desktop/"
+    },
+    "filezilla": {
+      "page": "https://filezilla-project.org/download.php?type=client"
+    },
+    "teams": {
+      "winget": "Microsoft.Teams",
+      "page": "https://www.microsoft.com/microsoft-teams/download-app"
+    },
+    "onenote": {
+      "page": "https://www.office.com/"
+    },
+    "word": {
+      "page": "https://www.office.com/"
+    },
+    "outlook": {
+      "page": "https://www.office.com/"
+    },
+    "powerpoint": {
+      "page": "https://www.office.com/"
+    },
+    "excel": {
+      "page": "https://www.office.com/"
+    },
+    "pureref": {
+      "page": "https://www.pureref.com/download.php"
+    },
+    "eagle": {
+      "page": "https://eagle.cool/download"
+    },
+    "milanote": {
+      "page": "https://milanote.com/download"
+    },
+    "notion": {
+      "winget": "Notion.Notion",
+      "page": "https://www.notion.com/desktop"
+    },
+    "obsidian": {
+      "winget": "Obsidian.Obsidian",
+      "page": "https://obsidian.md/download"
+    },
+    "miro": {
+      "winget": "Miro.Miro",
+      "page": "https://miro.com/apps/"
+    },
+    "trello": {
+      "page": "https://trello.com/platforms"
+    },
+    "fichiers": {
+      "page": "https://support.microsoft.com/windows"
+    },
+    "explorateur": {
+      "page": "https://support.microsoft.com/windows"
+    },
+    "calculatrice": {
+      "page": "https://support.microsoft.com/windows"
+    },
+    "capture": {
+      "page": "https://support.microsoft.com/windows"
+    },
+    "blocnotes": {
+      "page": "https://support.microsoft.com/windows"
+    },
+    "parametres": {
+      "page": "https://support.microsoft.com/windows"
+    }
   },
   "musique": {
-    "spotify": { "winget": "Spotify.Spotify" },
-    "deezer": { "winget": "Deezer.Deezer" },
-    "tidal": { "winget": "TIDALMusicAS.TIDAL" },
-    "amazonmusic": { "winget": "Amazon.Music" },
-    "applemusic": { "winget": "9PFHDD62MXS1", "source": "msstore" }
+    "spotify": {
+      "winget": "Spotify.Spotify"
+    },
+    "deezer": {
+      "winget": "Deezer.Deezer"
+    },
+    "tidal": {
+      "winget": "TIDALMusicAS.TIDAL"
+    },
+    "amazonmusic": {
+      "winget": "Amazon.Music"
+    },
+    "applemusic": {
+      "winget": "9PFHDD62MXS1",
+      "source": "msstore"
+    }
   }
 }

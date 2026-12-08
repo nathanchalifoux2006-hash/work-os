@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Anneau, Verre } from '../composants/Verre'
 import { Icone } from '../composants/Icone'
+import { Plante } from '../composants/Plante'
 import { api, formatDuree } from '../lib/api'
 import { jouer } from '../lib/sons'
 import { toast, useMagasin } from '../lib/store'
@@ -244,6 +245,8 @@ export function Stats() {
           </div>
         </div>
       </Verre>
+
+      <Jardin />
 
       <Trophees badges={s.badges} />
 
@@ -526,6 +529,37 @@ function SectionGithub() {
         <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
           Aucun commit public trouvé. Ajoute un jeton pour voir les commits de tes dépôts privés.
         </span>
+      )}
+    </Verre>
+  )
+}
+
+function Jardin() {
+  const [jours, setJours] = useState<{ jour: string; pousses: number; fanees: number }[]>([])
+  useEffect(() => {
+    api('stats:jardin').then((j) => j && setJours(j)).catch(() => {})
+  }, [])
+  const pousses = jours.reduce((a, j) => a + j.pousses, 0)
+  const fanees = jours.reduce((a, j) => a + j.fanees, 0)
+  const plantes = jours.flatMap((j) => [...Array(j.pousses).fill(true), ...Array(j.fanees).fill(false)]).slice(0, 60)
+  return (
+    <Verre rayon={28} className="p-6 flex flex-col gap-3">
+      <div className="flex justify-between items-center flex-wrap gap-2">
+        <h2 className="m-0 text-[17px] font-bold">Ton jardin</h2>
+        <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+          {pousses} plante{pousses > 1 ? 's' : ''} sur 30 jours{fanees ? ` · ${fanees} fanée${fanees > 1 ? 's' : ''}` : ''}
+        </span>
+      </div>
+      {plantes.length === 0 ? (
+        <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+          Chaque pomodoro sans distraction fait pousser une plante ici.
+        </span>
+      ) : (
+        <div className="flex flex-wrap gap-1 rounded-2xl p-3" style={{ background: 'linear-gradient(180deg, transparent 60%, rgba(34,168,97,.12))' }}>
+          {plantes.map((ok, i) => (
+            <Plante key={i} progression={1} fanee={!ok} taille={44} />
+          ))}
+        </div>
       )}
     </Verre>
   )

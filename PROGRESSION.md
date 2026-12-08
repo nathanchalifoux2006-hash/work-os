@@ -4,17 +4,17 @@ Ce fichier explique en français simple où en est la construction de WorkOS, le
 
 ## Récap final (lis-moi d’abord)
 
-**Les 9 phases sont terminées** (+ ta demande d’installer les logiciels manquants d’un clic), et la **version 1.1** ajoute toutes tes modifications du 8 décembre (voir plus bas). Chaque phase a son commit Git : tu peux revenir en arrière à tout moment.
+**Les 9 phases sont terminées** (+ ta demande d’installer les logiciels manquants d’un clic), la **version 1.1** ajoute tes modifications du 8 décembre et la **version 1.2** ajoute l’explorateur de fichiers, le centre de contrôle, la palette, le lancement sans voir le bureau et une grosse optimisation (voir plus bas). Chaque phase a son commit Git : tu peux revenir en arrière à tout moment.
 
 ### Ce qui marche
 
-Lanceur en verre liquide fidèle à la maquette, détection de tes logiciels (Unreal 5.8, UEFN, Blender, Maya, 3ds Max, Photoshop, Premiere, OBS, VS Code… trouvés sur ton PC), installation des logiciels manquants, projets et tâches, Pomodoro, mini-barre flottante, musique et 9 sons d’ambiance générés, navigateur limité aux sites autorisés, YouTube « tutos seulement » avec pénalités, assistant IA (Claude, ChatGPT, Gemini) avec capture d’écran, suivi du temps, stats, score Focus, XP, niveaux, défi du jour, séries, 23 badges, mot de passe avec code de secours, réglages, mode verrouillé (scripts prêts), installateur `.exe`.
+Lanceur en verre liquide fidèle à la maquette, détection de tes logiciels (Unreal 5.8, UEFN, Blender, Maya, 3ds Max, Photoshop, Premiere, OBS, VS Code… trouvés sur ton PC), installation des logiciels manquants, projets et tâches, Pomodoro avec plante, barre WorkOS en verre, explorateur de fichiers, centre de contrôle, palette Ctrl+K, musique et 9 sons d’ambiance générés, navigateur limité aux sites autorisés, YouTube « tutos seulement » avec pénalités, assistant IA (Claude, ChatGPT, Gemini) avec capture d’écran, suivi du temps, stats, score Focus, XP, niveaux, défi du jour, séries, 23 badges, mot de passe avec code de secours, réglages, mode verrouillé (scripts prêts), installateur `.exe`.
 
 Vérifié : 23 tests automatiques (`npm test`), vérification TypeScript, captures d’écran automatiques de chaque écran (données de test séparées), test du blocage du mot de passe et du code de secours, surveillance du mode verrouillé en simulation, lancement de l’app installable.
 
 ### Comment lancer l’app
 
-- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.1.0.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
+- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.2.0.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
 - **Version de développement** : dans ce dossier, `npm run dev` (verrouillage toujours désactivé).
 
 ### Ce que tu dois faire toi-même
@@ -222,6 +222,34 @@ Dans l’app (module `src/main/kiosque.ts`), actif **seulement** avec `--kiosque
 Logiciels sans l’explorateur Windows : les fenêtres Ouvrir/Enregistrer font partie de chaque logiciel (elles marchent sans le bureau), le glisser-déposer entre logiciels aussi, Epic Games Launcher aussi. Un bouton « Afficher dans le dossier » ouvre une fenêtre de l’explorateur **sans** barre des tâches (l’explorateur n’est pas le bureau du compte) : elle est autorisée. **Ce point doit être vérifié par toi sur le compte Creation** (je ne peux pas me connecter à un autre compte Windows).
 
 Les scripts ont été vérifiés par analyse de syntaxe PowerShell, **sans être exécutés**.
+
+## Version 1.2 — recherche, alternative à Windows, optimisation
+
+J’ai étudié les apps proches (shells Windows, lanceurs, bloqueurs de distractions, apps de focus) : ce qui plaît et ce qui énerve leurs utilisateurs est résumé dans `RECHERCHE.md`, avec les sources.
+
+| Demande ou leçon | Ce qui a été fait |
+| --- | --- |
+| « Je vois mon bureau en attendant que l’app se lance » | WorkOS **reste affiché** pendant le chargement, avec un écran « Ouverture de Photoshop… ». Il ne passe derrière qu’au moment où la fenêtre du logiciel est prête, et suit l’écran de démarrage → fenêtre principale (Unreal, Adobe). Le bureau n’apparaît plus jamais. |
+| Explorateur de fichiers manquant | Nouvel onglet **Fichiers** : accès rapide (Bureau, Documents, Téléchargements, tes dossiers Unreal / UEFN…), disques avec espace libre, fil d’Ariane, recherche, grille avec miniatures ou liste, clic droit (ouvrir, renommer, copier, couper, coller, corbeille, ouvrir dans l’Explorateur), raccourcis (Entrée, Suppr, F2, Retour, Ctrl+C/X/V), **glisser un fichier vers un logiciel**. Un fichier de projet (.blend, .uproject, .psd…) s’ouvre dans le bon logiciel. L’**Explorateur Windows**, la Calculatrice, l’Outil Capture, le Bloc-notes et les Paramètres sont aussi dans la nouvelle catégorie **Système**. |
+| Barre du haut « moche », verre qui ne marche pas, logo | Mini-barre flottante **supprimée**. Ses fonctions (minuteur, musique, retour à l’accueil) sont dans la **barre WorkOS du bas**, maintenant en **vrai verre acrylique de Windows 11** (floute réellement ce qu’il y a derrière, même par-dessus Photoshop). Nouvelle barre du haut dans WorkOS : onglets segmentés, Musique / Messages / Navigateur, capsule d’état (réseau, son, batterie, heure). **Nouveau logo** : une goutte sur un dégradé bleu → violet → rose. |
+| Les shells perdent le son, le Wi-Fi, l’alimentation | **Centre de contrôle** (clic sur l’heure) : réseau, mode nuit, sons, volume réel de Windows et muet, thèmes, Verrouiller / Veille / Redémarrer / Éteindre (avec confirmation), Quitter WorkOS. |
+| Flow Launcher, PowerToys Run | **Palette** : Ctrl+K (ou Alt+Espace) → tape « pho » + Entrée pour Photoshop. Cherche aussi les projets, les onglets, les actions, les sites de formation, et lance une recherche dans Fichiers ou dans les tutos. |
+| Cold Turkey (verrou qu’on ne peut pas annuler) | Case « **Verrouiller WorkOS pendant X** » quand tu fixes ton objectif : impossible de quitter avant la fin, sauf avec le code de secours. |
+| Forest | Une **plante** pousse pendant le Pomodoro et fane si tu te distrais plus d’une minute. Stats → **Ton jardin** : une plante par pomodoro sans distraction. |
+| Opal, Freedom (abonnements, processeur) | Tout reste gratuit et local. **Optimisation** (ci-dessous). |
+
+**Performances**, mesurées sur ton PC (16 cœurs) :
+
+| | Avant | Après |
+| --- | --- | --- |
+| WorkOS au repos (aucun geste) | 11,1 % du processeur | **0,0 %** |
+| WorkOS pendant que tu bouges la souris | ~11 % | **1,1 %** |
+
+La cause : les taches de couleur du fond bougeaient en continu, et chaque panneau en verre posé dessus était recalculé 60 fois par seconde. Maintenant le fond avance par petits pas (invisible sous le flou) et s’arrête après 12 s sans souris ni clavier. Aussi : animations en pause quand un logiciel est devant, mesure de fluidité seulement 2 s toutes les 20 s, verre liquide réservé aux grands panneaux, barre du bas qui n’envoie des données que quand quelque chose change.
+
+Corrigé aussi : cadre visible sur les bords des fenêtres en verre (taille de la déformation calculée pendant l’animation d’ouverture), fausses barres de défilement sur les panneaux, Centre de contrôle et fenêtres trop transparents.
+
+Installateur : `dist\WorkOS-Installation-1.2.0.exe` (installe par-dessus, tes données sont gardées).
 
 ## Version 1.1 — tes modifications du 8 décembre
 

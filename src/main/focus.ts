@@ -173,6 +173,8 @@ modules.push({
       majMiniBarre(f)
       majFiltreNuit(f)
     })
+    // Palette de commandes partout (comme PowerToys Run) : Alt+Espace
+    if (!globalShortcut.register('Alt+Space', () => (montrerAccueil(), diffuser('palette')))) console.warn('Alt+Espace déjà pris')
     // Raccourci global pour le panneau IA
     const r = reglages().raccourcis?.assistant ?? 'Ctrl+Shift+A'
     globalShortcut.register(r.replace('Ctrl', 'CommandOrControl'), () => {

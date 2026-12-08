@@ -123,7 +123,15 @@ export function brancherLiquide(el: HTMLElement, rayon: number, flou = 3, intens
       el.style.removeProperty('backdrop-filter')
       return
     }
-    const { width, height } = el.getBoundingClientRect()
+    // Taille de mise en page (offsetWidth) et non getBoundingClientRect : celle-ci inclut les transformations
+    // (ex. scale 0.96 pendant l'ouverture), ce qui décalait la carte et laissait un cadre visible sur les bords.
+    const width = el.offsetWidth
+    const height = el.offsetHeight
+    // Petits éléments (tuiles, boutons) : simple flou, bien moins coûteux ; la réfraction est réservée aux grands panneaux.
+    if (width * height < 60_000) {
+      el.style.backdropFilter = `blur(${flou + 6}px) saturate(185%)`
+      return
+    }
     const id = filtreLiquide(width, height, rayon, intensite)
     if (id) el.style.backdropFilter = `blur(${flou}px) url(#${id}) saturate(185%) brightness(1.04)`
   }

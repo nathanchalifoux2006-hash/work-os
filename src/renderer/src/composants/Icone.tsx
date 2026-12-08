@@ -55,6 +55,10 @@ export const ICONES: Record<string, string> = {
   glisser: 'M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01',
   calendrier: 'M4 5h16v16H4zM4 9h16M9 3v4M15 3v4',
   sortie: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+  wifi: 'M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0M12 19.5h.01',
+  reseau: 'M4 4h16v10H4zM12 14v4M8 20h8M7 8h2M11 8h2',
+  batterie: 'M3 8h15v8H3zM21 11v2M6 11h6',
+  alimentation: 'M12 3v8M6.4 6.4a8 8 0 1 0 11.2 0',
   palette: 'M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4.5 4H16a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22zM7.5 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM12 8a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM16.5 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z',
   message: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z',
   image: 'M3 5h18v14H3zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 19'
