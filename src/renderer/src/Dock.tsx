@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { api, ecouter, formatMinuteur, initiales, rgba } from './lib/api'
 import { jouer, reglerSons } from './lib/sons'
-import { maj, useMagasin } from './lib/store'
+import { maj, useMagasin, VIDE } from './lib/store'
 import { Icone, LogoWorkOS } from './composants/Icone'
 
 interface AppOuverte {
@@ -19,12 +19,20 @@ interface AppOuverte {
   actif: boolean
 }
 
+/** Couleur stable tirée d'un nom (pastilles des conversations épinglées). */
+function couleurDe(nom: string) {
+  let h = 0
+  for (const c of nom) h = (h * 31 + c.charCodeAt(0)) % 360
+  return `hsl(${h} 70% 55%)`
+}
+
 export function Dock() {
   const [apps, setApps] = useState<AppOuverte[]>([])
   const [survol, setSurvol] = useState<number | null>(null)
   const p = useMagasin((e) => e.etat?.pomodoro)
   const morceau = useMagasin((e) => e.etat?.morceau)
   const objectif = useMagasin((e) => e.etat?.session?.objectif?.texte)
+  const conversations: { id: string; nom: string; service: string; url: string }[] = useMagasin((e) => e.reglages.conversations ?? VIDE)
   const sombre = useMagasin((e) => !!e.theme?.palettes?.[e.reglages.palette ?? 'verre']?.sombre)
 
   useEffect(() => {
@@ -59,6 +67,41 @@ export function Dock() {
           <span className="text-[12.5px] font-semibold truncate">{objectif}</span>
         </button>
       )}
+      {/* Raccourcis : assistant IA flottant (reste au-dessus de tes logiciels), messages, réglages */}
+      <div className="flex items-center gap-1 flex-none">
+        {(
+          [
+            ['dock:ia', 'etincelle', 'Assistant IA (reste au-dessus de tes logiciels)'],
+            ['dock:messages', 'message', 'Messages'],
+            ['dock:reglages', 'reglages', 'Centre de contrôle et réglages']
+          ] as const
+        ).map(([canal, ic, label]) => (
+          <motion.button
+            key={canal}
+            className="border-0 rounded-full w-10 h-10 flex items-center justify-center p-0"
+            style={{ background: pastille }}
+            whileHover={{ y: -2, scale: 1.06 }}
+            whileTap={{ scale: 0.9 }}
+            aria-label={label}
+            onClick={() => (jouer('pop'), api(canal))}
+          >
+            <Icone nom={ic} taille={17} couleur={canal === 'dock:ia' ? '#8B5CF6' : texte} epaisseur={2} />
+          </motion.button>
+        ))}
+        {conversations.slice(0, 4).map((cv) => (
+          <motion.button
+            key={cv.id}
+            className="border-0 rounded-full w-9 h-9 flex items-center justify-center p-0 text-[12px] font-bold text-white"
+            style={{ background: `linear-gradient(150deg, ${couleurDe(cv.nom)}, ${couleurDe(cv.nom + '!')})` }}
+            whileHover={{ y: -2, scale: 1.08 }}
+            whileTap={{ scale: 0.9 }}
+            aria-label={`Ouvrir la conversation avec ${cv.nom}`}
+            onClick={() => (jouer('pop'), api('dock:conversation', cv))}
+          >
+            {initiales(cv.nom)}
+          </motion.button>
+        ))}
+      </div>
       <span className="w-px h-8 mx-1 flex-none" style={{ background: texte2, opacity: 0.35 }} />
 
       {/* overflow-x clip seulement : le X de fermeture dépasse en haut de l'icône et ne doit pas être coupé */}

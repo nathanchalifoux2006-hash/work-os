@@ -2,6 +2,8 @@
 
 import Database from 'better-sqlite3'
 import { join } from 'path'
+import { existsSync, mkdirSync, readdirSync, unlinkSync } from 'fs'
+import { app } from 'electron'
 import { dossierData } from './chemins'
 
 let db: Database.Database
@@ -140,4 +142,28 @@ export function ajouterTemps(jour: string, entrees: [string, string, number][]) 
 
 export function evenement(jour: string, type: string, detail?: any) {
   bd().prepare('INSERT INTO evenements (ts, jour, type, detail) VALUES (?, ?, ?, ?)').run(Date.now(), jour, type, detail === undefined ? null : JSON.stringify(detail))
+}
+
+/**
+ * Avant chaque nouvelle version de WorkOS : copie de sécurité de tes données (stats, série, projets, trophées)
+ * dans data/sauvegardes. Les 5 dernières sont gardées. Tes données ne dépendent pas de la version installée,
+ * mais si une mise à jour tournait mal, rien ne serait perdu.
+ */
+export async function sauvegarderSiNouvelleVersion() {
+  const version = app.getVersion()
+  const derniere = kvLire<string>('derniereVersion', '')
+  if (derniere === version) return
+  if (derniere) {
+    try {
+      const dossier = join(dossierData(), 'sauvegardes')
+      mkdirSync(dossier, { recursive: true })
+      const nom = `suivi-avant-${version}-${new Date().toISOString().slice(0, 10)}.db`
+      if (!existsSync(join(dossier, nom))) await bd().backup(join(dossier, nom))
+      const anciennes = readdirSync(dossier).filter((f) => f.endsWith('.db')).sort()
+      for (const f of anciennes.slice(0, Math.max(0, anciennes.length - 5))) unlinkSync(join(dossier, f))
+    } catch (e) {
+      console.error('[sauvegarde]', (e as Error).message)
+    }
+  }
+  kvEcrire('derniereVersion', version)
 }

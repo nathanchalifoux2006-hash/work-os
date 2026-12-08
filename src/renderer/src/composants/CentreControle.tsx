@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Curseur } from './Verre'
 import { Icone } from './Icone'
 import { api } from '../lib/api'
@@ -50,7 +50,7 @@ export function CentreControle({ sys, fermer, quitter, ouvrirReglages, basculerN
     <motion.div
       data-centre
       className="verre fixed z-[80] p-4 flex flex-col gap-4"
-      style={{ top: pos.top, right: pos.right, transformOrigin: 'top right', width: 360, borderRadius: 26, background: 'linear-gradient(165deg, color-mix(in srgb, var(--fond) 62%, transparent), color-mix(in srgb, var(--fond) 78%, transparent))', backdropFilter: 'blur(40px) saturate(190%)' }}
+      style={{ top: pos.top, right: pos.right, transformOrigin: 'top right', width: 360, maxHeight: `calc(100vh - ${pos.top + 16}px)`, overflowY: 'auto', borderRadius: 26, background: 'linear-gradient(165deg, color-mix(in srgb, var(--fond) 62%, transparent), color-mix(in srgb, var(--fond) 78%, transparent))', backdropFilter: 'blur(40px) saturate(190%)' }}
       initial={{ opacity: 0, y: -10, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -10, scale: 0.96 }}
@@ -156,6 +156,8 @@ export function CentreControle({ sys, fermer, quitter, ouvrirReglages, basculerN
         </div>
       </div>
 
+      <AppsEnFond />
+
       <div className="grid grid-cols-4 gap-2">
         {(
           [
@@ -189,5 +191,68 @@ export function CentreControle({ sys, fermer, quitter, ouvrirReglages, basculerN
       </div>
     </motion.div>,
     document.body
+  )
+}
+
+/** Applis en arrière-plan (Steam, Discord, Epic…) : mémoire prise, fermeture d'un clic, fermeture auto au démarrage. */
+function AppsEnFond() {
+  const [ouvert, setOuvert] = useState(false)
+  const [liste, setListe] = useState<{ id: string; nom: string; ouvert: boolean; memoireMo: number; auto: boolean }[] | null>(null)
+  const charger = () => api('appsfond:liste').then(setListe).catch(() => setListe([]))
+  useEffect(() => {
+    charger()
+  }, [])
+  const actives = (liste ?? []).filter((a) => a.ouvert)
+  const total = actives.reduce((s, a) => s + a.memoireMo, 0)
+  return (
+    <div className="flex flex-col gap-1">
+      <button className="border-0 rounded-2xl px-3 py-2 flex items-center gap-2 text-left" style={{ background: 'var(--piste)' }} onClick={() => (jouer('pop'), setOuvert((o) => !o))} aria-expanded={ouvert}>
+        <Icone nom="calques" taille={15} />
+        <span className="flex-1 text-[13px] font-semibold">Applis en arrière-plan</span>
+        <span className="text-[12px]" style={{ color: 'var(--texte2)' }}>
+          {liste === null ? '…' : `${actives.length} · ${total >= 1024 ? (total / 1024).toFixed(1) + ' Go' : total + ' Mo'}`}
+        </span>
+        <Icone nom={ouvert ? 'haut' : 'bas'} taille={12} />
+      </button>
+      <AnimatePresence initial={false}>
+        {ouvert && (
+          <motion.div className="flex flex-col gap-1 overflow-hidden" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
+            {(liste ?? []).length === 0 && (
+              <span className="text-[12px] px-3 py-1" style={{ color: 'var(--texte2)' }}>
+                Rien qui tourne en arrière-plan.
+              </span>
+            )}
+            {(liste ?? []).map((a) => (
+              <div key={a.id} className="flex items-center gap-2 px-3 py-1 text-[12.5px]">
+                <span className="flex-1 min-w-0 truncate" style={{ opacity: a.ouvert ? 1 : 0.55 }}>
+                  {a.nom}
+                  <span style={{ color: 'var(--texte2)' }}>{a.ouvert ? ` · ${a.memoireMo} Mo` : ' · fermée'}</span>
+                </span>
+                <label className="flex items-center gap-1 text-[11px] cursor-pointer" style={{ color: 'var(--texte2)' }} title="La fermer automatiquement quand WorkOS démarre">
+                  <input type="checkbox" checked={a.auto} onChange={async (e) => (jouer('tick'), await api('appsfond:auto', a.id, e.target.checked), charger())} />
+                  auto
+                </label>
+                {a.ouvert && (
+                  <button
+                    className="border-0 rounded-full h-7 px-3 text-[11.5px] font-semibold"
+                    style={{ background: 'var(--bouton)', color: 'var(--bouton-texte)' }}
+                    onClick={async () => {
+                      jouer('whoosh')
+                      await api('appsfond:fermer', a.id)
+                      setTimeout(charger, 800)
+                    }}
+                  >
+                    Fermer
+                  </button>
+                )}
+              </div>
+            ))}
+            <button className="self-start border-0 bg-transparent text-[11.5px] px-3 py-1" style={{ color: 'var(--accent)' }} onClick={() => api('appsfond:demarrage-windows')}>
+              Choisir les applis qui démarrent avec Windows…
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   )
 }

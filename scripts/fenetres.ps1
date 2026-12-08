@@ -109,6 +109,12 @@ public static class WosFen {
   [DllImport("shell32.dll")] static extern UIntPtr SHAppBarMessage(uint msg, ref APPBARDATA d);
   [StructLayout(LayoutKind.Sequential)] public struct APPBARDATA { public int cbSize; public IntPtr hWnd; public uint uCallbackMessage; public uint uEdge; public RECT rc; public IntPtr lParam; }
 
+  // Fond d ecran de Windows (visible dans l affichage des taches Win+Tab) : lu puis remplace par celui de WorkOS, remis a la fermeture
+  [DllImport("user32.dll", CharSet=CharSet.Unicode, EntryPoint="SystemParametersInfoW")] static extern bool SpiLire(uint a, uint b, StringBuilder c, uint d);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode, EntryPoint="SystemParametersInfoW")] static extern bool SpiEcrire(uint a, uint b, string c, uint d);
+  public static string FondLire() { var sb = new StringBuilder(1024); SpiLire(0x73, 1024, sb, 0); return sb.ToString(); }
+  public static bool FondDefinir(string chemin) { return SpiEcrire(0x14, 0, chemin, 3); }
+
   public static int EtatBarre() {
     var d = new APPBARDATA(); d.cbSize = Marshal.SizeOf(typeof(APPBARDATA));
     return (int)SHAppBarMessage(4, ref d).ToUInt32(); // ABM_GETSTATE : 1 = masquage auto
@@ -214,6 +220,8 @@ while ($true) {
       'volume' { Repondre $id @{ volume = [WosFen]::Volume(); muet = [WosFen]::Muet() } }
       'volume-definir' { [WosFen]::DefinirVolume([float]::Parse($arg, [Globalization.CultureInfo]::InvariantCulture)); Repondre $id $true }
       'muet-definir' { [WosFen]::DefinirMuet($arg -eq '1'); Repondre $id $true }
+      'fond-lire' { Repondre $id ([WosFen]::FondLire()) }
+      'fond-definir' { Repondre $id ([WosFen]::FondDefinir($arg)) }
       'barre-etat' { Repondre $id ([WosFen]::EtatBarre()) }
       'barre-definir' { [WosFen]::DefinirEtatBarre([int]$arg); Repondre $id $true }
       'barre-cacher' { Repondre $id ([WosFen]::AfficherBarre($false)) }

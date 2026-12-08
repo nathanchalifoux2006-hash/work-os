@@ -1,0 +1,76 @@
+[
+ {
+  "attente": 3500,
+  "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'"
+ },
+ {
+  "attente": 800,
+  "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'"
+ },
+ {
+  "attente": 500,
+  "js": "document.querySelector('[aria-label=\"Messages\"]').click(); 'ok'"
+ },
+ {
+  "attente": 1200,
+  "js": "const cartes = [...document.querySelectorAll('button[aria-pressed]')]; for (const n of ['Instagram', 'Discord']) cartes.find(b => b.textContent.includes(n))?.click(); cartes.length + ' cartes'"
+ },
+ {
+  "attente": 400,
+  "nom": "g1-choix-messages"
+ },
+ {
+  "attente": 200,
+  "js": "[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Valider')?.click(); 'ok'"
+ },
+ {
+  "attente": 1500,
+  "js": "[...document.querySelectorAll('[aria-hidden=\"false\"] button')].map(b => b.textContent.trim()).filter(Boolean).join(' | ')"
+ },
+ {
+  "attente": 300,
+  "nom": "g2-messages-filtre"
+ },
+ {
+  "attente": 300,
+  "js": "(async () => { await window.workos.appeler('reglages:modifier', { conversations: [{ id: '1', nom: 'Léa', service: 'instagram', url: 'https://www.instagram.com/direct/inbox/' }, { id: '2', nom: 'Groupe projet', service: 'discord', url: 'https://discord.com/app' }] }); return 'ok' })()"
+ },
+ {
+  "attente": 2000,
+  "js": "(async () => { await window.workos.appeler('reduire'); await window.workos.appeler('dock:test-visible', true); return 'ok' })()"
+ },
+ {
+  "attente": 1500,
+  "nom": "g3-barre",
+  "ecran": [
+   200,
+   -100,
+   1520,
+   100
+  ]
+ },
+ {
+  "attente": 200,
+  "js": "(async () => { await window.workos.appeler('dock:test-visible', false); await window.workos.appeler('dock:accueil'); return 'ok' })()"
+ },
+ {
+  "attente": 300,
+  "js": "window.__lancements = []; window.workos.ecouter('lancement', (d) => window.__lancements.push(d.etat + '@' + Math.round(performance.now()))); window.__t0 = Math.round(performance.now()); window.workos.appeler('lancer', 'calculatrice'); 'lance'"
+ },
+ {
+  "attente": 2500,
+  "js": "'t0=' + window.__t0 + ' evenements=' + window.__lancements.join(',') + ' ecran-lancement=' + !!document.body.innerText.includes('Ouverture de')"
+ },
+ {
+  "attente": 800,
+  "js": "[...document.querySelectorAll('nav button')].find(b => b.textContent === 'Accueil').click(); document.getElementById('defilement').scrollTo(0,0); 'ok'"
+ },
+ {
+  "attente": 800,
+  "js": "[...document.querySelectorAll('button')].find(b => b.textContent.startsWith('3D'))?.click(); 'ok'"
+ },
+ {
+  "attente": 1500,
+  "nom": "g4-categorie-centree"
+ }
+]

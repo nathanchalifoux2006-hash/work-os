@@ -3,6 +3,7 @@
 export interface Categorie {
   id: string
   nom: string
+  titresFenetre?: string[] // applis « modernes » de Windows (fenêtre ApplicationFrameHost) : reconnues par le titre
   icone: string
   couleur: string
 }
@@ -11,6 +12,8 @@ export interface LogicielCatalogue {
   id: string
   nom: string
   nomLong?: string
+  /** Applis « modernes » de Windows (fenêtre ApplicationFrameHost.exe) : reconnues par le titre de leur fenêtre */
+  titresFenetre?: string[]
   categories: string[]
   exe: string[]
   motsCles: string[]

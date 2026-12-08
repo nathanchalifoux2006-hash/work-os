@@ -9,6 +9,7 @@ import { listerFenetres } from './helper'
 import { mettreDevantQuandPret, allerA } from './premierPlan'
 import { evenement } from './db'
 import { jourLocal } from './logique/score'
+import { diffuser } from './etat'
 import type { FenetreOuverte, LogicielDetecte } from '../shared/types'
 
 export type ResultatLancement = { ok: true; web?: string; interne?: string } | { ok: false; raison: string }
@@ -44,7 +45,7 @@ export function trouverLogiciel(id: string): LogicielDetecte | undefined {
   return resultatScan()?.logiciels.find((l) => l.id === id)
 }
 
-export function lancerLogiciel(id: string, version?: string): ResultatLancement {
+export async function lancerLogiciel(id: string, version?: string): Promise<ResultatLancement> {
   const l = trouverLogiciel(id)
   if (!l) return { ok: false, raison: 'Logiciel inconnu' }
   if (!l.cible) return { ok: false, raison: 'Pas installé' }
@@ -58,6 +59,16 @@ export function lancerLogiciel(id: string, version?: string): ResultatLancement 
   if (l.typeCible === 'web') {
     ouvrirWeb(l.cible)
     return { ok: true, web: l.cible }
+  }
+  // Déjà ouvert (comme le dock du Mac) : on ramène sa fenêtre au lieu d'en lancer un deuxième.
+  // Sauf l'Explorateur et le Bloc-notes (une nouvelle fenêtre est souvent voulue) et quand une version précise est demandée.
+  if (!version && !['explorateur', 'blocnotes'].includes(l.id)) {
+    const deja = (await fenetresOuvertes().catch(() => [] as FenetreOuverte[])).filter((f) => f.logicielId === (l.aliasDe ?? l.id))
+    if (deja.length) {
+      await allerA(deja[deja.length - 1].hwnd)
+      diffuser('lancement', { id: l.aliasDe ?? l.id, etat: 'pret' })
+      return { ok: true }
+    }
   }
   const r = l.typeCible === 'appx' ? lancerAppx(l.cible) : lancerExe(version && l.versions ? (l.versions.find((v) => v.version === version)?.exe ?? l.cible) : l.cible)
   if (r.ok) mettreDevantQuandPret(l.aliasDe ?? l.id)
@@ -97,7 +108,7 @@ export async function fenetresOuvertes(): Promise<FenetreOuverte[]> {
   for (const f of liste) {
     if (!f || !f.exe) continue
     if (/^(workos|electron)\.exe$/i.test(f.exe)) continue
-    const l = exeVersLogiciel(f.exe, f.chemin)
+    const l = exeVersLogiciel(f.exe, f.chemin, f.titre)
     if (l) res.push({ hwnd: f.hwnd, pid: f.pid, exe: f.exe, titre: f.titre, logicielId: l.id })
   }
   return res

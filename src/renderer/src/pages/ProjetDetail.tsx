@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, Reorder } from 'framer-motion'
 import { Anneau, Verre } from '../composants/Verre'
 import { Icone } from '../composants/Icone'
+import { ChampDate } from '../composants/ChampDate'
 import { Modale } from '../composants/Modale'
 import { Confettis } from '../composants/Confettis'
 import { api, formatDuree, rgba } from '../lib/api'
@@ -301,15 +302,7 @@ function BlocSection({ s, couleur, cocher }: { s: Section; couleur: string; coch
       </Reorder.Group>
       <div className="flex gap-2">
         <input className="champ flex-1 min-w-0 text-[13px] py-2" value={texte} onChange={(e) => setTexte(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && ajouter()} placeholder="Ajouter une tâche…" aria-label="Nouvelle tâche" />
-        {/* Champ date vide : « Échéance » au lieu du « aaaa-mm-jj » tronqué de Windows */}
-        <span className="relative flex-none">
-          <input className={"champ text-[12px] py-2 w-[130px]" + (echeance ? "" : " date-vide")} type="date" value={echeance} onChange={(e) => setEcheance(e.target.value)} aria-label="Échéance (optionnelle)" title="Échéance (optionnelle)" />
-          {!echeance && (
-            <span className="absolute left-[14px] top-1/2 -translate-y-1/2 text-[12px] pointer-events-none" style={{ color: "var(--texte2)" }}>
-              Échéance
-            </span>
-          )}
-        </span>
+        <ChampDate valeur={echeance} changer={setEcheance} />
       </div>
     </Verre>
   )

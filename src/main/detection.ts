@@ -409,9 +409,14 @@ export function nomsExeAutorises(): Set<string> {
   return s
 }
 
-export function exeVersLogiciel(exe: string, chemin?: string): LogicielDetecte | undefined {
+export function exeVersLogiciel(exe: string, chemin?: string, titre?: string): LogicielDetecte | undefined {
   const liste = dernierScan?.logiciels ?? []
   const f = exe.toLowerCase()
+  // Calculatrice, Paramètres, Outil Capture… : leur fenêtre appartient à ApplicationFrameHost.exe, on les reconnaît au titre
+  if (f === 'applicationframehost.exe') {
+    const t = (titre ?? '').toLowerCase()
+    return t ? liste.find((d) => !d.aliasDe && d.titresFenetre?.some((x) => t === x.toLowerCase() || t.startsWith(x.toLowerCase() + ' '))) : undefined
+  }
   const exact = chemin && liste.find((d) => d.cible && d.cible.toLowerCase() === chemin.toLowerCase())
   if (exact) return exact.aliasDe ? liste.find((x) => x.id === exact.aliasDe) ?? exact : exact
   return liste.find((d) => !d.aliasDe && d.installe && (d.exe.some((e) => correspondJoker(f, e)) || (d.cible && nomFichier(d.cible).toLowerCase() === f)))

@@ -11,7 +11,7 @@ import { diffuser } from './etat'
 let attente: NodeJS.Timeout | null = null
 
 function fenetresDe(logicielId: string, liste: Awaited<ReturnType<typeof listerFenetres>>) {
-  return liste.filter((f) => f?.exe && exeVersLogiciel(f.exe, f.chemin)?.id === logicielId)
+  return liste.filter((f) => f?.exe && exeVersLogiciel(f.exe, f.chemin, f.titre)?.id === logicielId)
 }
 
 /** Ancien comportement (réduire WorkOS) : gardé seulement pour la fenêtre IA détachée. */
@@ -21,10 +21,18 @@ export async function mettreDevantQuandPret(logicielId: string | undefined) {
   if (!logicielId) return
   if (attente) clearInterval(attente)
   diffuser('lancement', { id: logicielId, etat: 'attente' })
-  const avant = new Set(fenetresDe(logicielId, await listerFenetres()).map((f) => f.hwnd))
+  const existantes = fenetresDe(logicielId, await listerFenetres())
+  const avant = new Set(existantes.map((f) => f.hwnd))
   const debut = Date.now()
   const misDevant = new Set<number>()
   let pret = false
+  // Déjà ouvert (ex. la Calculatrice) : on le ramène devant tout de suite, sans écran « Ouverture de… ».
+  // Si le logiciel ouvre quand même une nouvelle fenêtre, elle sera ramenée devant à son arrivée.
+  if (existantes.length) {
+    await focusFenetre(existantes[existantes.length - 1].hwnd)
+    pret = true
+    diffuser('lancement', { id: logicielId, etat: 'pret' })
+  }
   attente = setInterval(async () => {
     const liste = fenetresDe(logicielId, await listerFenetres())
     const nouvelles = liste.filter((f) => !avant.has(f.hwnd) && !misDevant.has(f.hwnd))
@@ -38,7 +46,7 @@ export async function mettreDevantQuandPret(logicielId: string | undefined) {
         diffuser('lancement', { id: logicielId, etat: 'pret' })
       }
     }
-    const limite = pret ? 25_000 : 90_000
+    const limite = pret ? (existantes.length ? 8_000 : 25_000) : 90_000
     if (Date.now() - debut > limite) {
       clearInterval(attente!)
       attente = null

@@ -1,6 +1,6 @@
 // Phase 5 : statistiques, score Focus, XP et niveaux, défi du jour, séries, badges, récap de session, export CSV.
 
-import { BrowserWindow, dialog } from 'electron'
+import { BrowserWindow, Notification, dialog } from 'electron'
 import { writeFileSync } from 'fs'
 import { bd, kvLire, kvEcrire, evenement } from './db'
 import { bus, diffuser, etatPartage } from './etat'
@@ -41,9 +41,81 @@ function joursCreation(): Record<string, number> {
   return o
 }
 
+function seuilSerie() {
+  return (reglages().serieSeuilMinutes ?? 60) * 60
+}
+
 export function serie() {
   vider()
-  return calculerSerie(joursCreation(), jourLocal(), (reglages().serieSeuilMinutes ?? 60) * 60)
+  const jours = joursCreation()
+  // jours protégés par un gel de série : comptés comme validés
+  for (const j of kvLire<string[]>('gelsUtilises', [])) jours[j] = Math.max(jours[j] ?? 0, seuilSerie())
+  return calculerSerie(jours, jourLocal(), seuilSerie())
+}
+
+/** Rappel ou bonne nouvelle : capsule dans WorkOS, et notification Windows si WorkOS est derrière un logiciel. */
+function notifier(d: { titre: string; texte: string }) {
+  diffuser('notification', d)
+  const principale = BrowserWindow.getAllWindows().find((w) => w.getTitle() === 'WorkOS' && !w.isDestroyed())
+  if (!principale?.isFocused())
+    try {
+      new Notification({ title: d.titre, body: d.texte, silent: false }).show()
+    } catch {
+      /* ignore */
+    }
+}
+
+// ---------------- Gels de série (comme Duolingo) ----------------
+// Un jour manqué ne casse plus tout : chaque série de 7 jours rapporte un gel (2 au maximum), utilisé
+// automatiquement si tu rates un jour. La recherche de Duolingo montre que cette souplesse fait revenir.
+export function gelsDisponibles() {
+  return kvLire<number>('gelsDispo', 0)
+}
+
+function majGels() {
+  const jour = jourLocal()
+  if (kvLire<string>('gelsVerifie', '') === jour) return
+  kvEcrire('gelsVerifie', jour)
+  const hier = jourPrecedent(jour)
+  const avantHier = jourPrecedent(hier)
+  const jours = joursCreation()
+  const gels = kvLire<string[]>('gelsUtilises', [])
+  const valide = (j: string) => (jours[j] ?? 0) >= seuilSerie() || gels.includes(j)
+  // hier raté alors que la série tenait avant-hier : on utilise un gel
+  if (!valide(hier) && valide(avantHier) && gelsDisponibles() > 0) {
+    kvEcrire('gelsUtilises', [...gels, hier].slice(-30))
+    kvEcrire('gelsDispo', gelsDisponibles() - 1)
+    evenement(jour, 'gel-utilise', { jour: hier })
+    setTimeout(() => notifier({ titre: 'Gel de série utilisé ❄️', texte: 'Tu as manqué hier, mais ta série est sauvée. Reprends aujourd’hui !' }), 6000)
+  }
+}
+
+function gagnerGel() {
+  const s = serie().serie
+  const palier = Math.floor(s / 7)
+  if (palier > kvLire<number>('gelsPalier', 0)) {
+    kvEcrire('gelsPalier', palier)
+    if (gelsDisponibles() < 2) {
+      kvEcrire('gelsDispo', gelsDisponibles() + 1)
+      notifier({ titre: 'Gel de série gagné ❄️', texte: `${s} jours d’affilée ! Si tu rates un jour, ta série sera protégée.` })
+    }
+  } else if (s === 0) kvEcrire('gelsPalier', 0)
+}
+
+// ---------------- Rappel du soir ----------------
+let rappelFait = ''
+function rappelSerie() {
+  const r = reglages()
+  if (r.rappelSerie === false) return
+  const [h, m] = String(r.rappelSerieHeure ?? '19:00').split(':').map(Number)
+  const d = new Date()
+  const jour = jourLocal()
+  if (rappelFait === jour || d.getHours() * 60 + d.getMinutes() < h * 60 + (m || 0)) return
+  rappelFait = jour
+  const reste = Math.ceil((seuilSerie() - secondes(jour, 'creation')) / 60)
+  if (reste <= 0) return
+  const s = serie().serie
+  notifier({ titre: s > 0 ? `Ta série de ${s} jour${s > 1 ? 's' : ''} t’attend 🔥` : 'Lance ta série aujourd’hui 🔥', texte: `Encore ${reste} min de création pour valider ta journée.` })
 }
 
 // ---------------- XP et niveaux ----------------
@@ -309,7 +381,8 @@ const TROPHEES: ModeleTrophee[] = [
   { id: 'polymathe', nom: 'Polymathe', description: '30 min dans 10 catégories de logiciels différentes', icone: 'calques', rarete: 'legendaire', secret: true, test: () => r(categoriesDistinctes(), 10) },
   { id: 'resilience', nom: 'Phénix', description: 'Atteindre ton objectif le jour même d’une pénalité YouTube', icone: 'flamme', rarete: 'epique', secret: true, test: resilience },
   { id: 'mille-heures', nom: 'Au-delà du temps', description: '1000 h de création', icone: 'horloge', rarete: 'legendaire', secret: true, test: () => r(creationTotale(), 1000 * 3600) },
-  { id: 'collectionneur', nom: 'Vitrine pleine', description: 'Obtenir 40 trophées', icone: 'trophee', rarete: 'legendaire', secret: true, test: () => r(nbTrophees(), 40) }
+  { id: 'collectionneur', nom: 'Vitrine pleine', description: 'Obtenir 40 trophées', icone: 'trophee', rarete: 'legendaire', secret: true, test: () => r(nbTrophees(), 40) },
+  { id: 'curieux', nom: 'Curiosité légendaire', description: 'Cliquer 20 fois de suite sur le logo WorkOS', icone: 'etincelle', rarete: 'legendaire', secret: true, test: () => r(kvLire<number>('logoClics', 0), 20) }
 ]
 
 let serieCache = { serie: 0, record: 0 }
@@ -417,7 +490,7 @@ export function resume() {
   const sc = score(jour)
   const s = serie()
   const visee = etatPartage().session?.objectif?.dureeVisee
-  return { score: sc, couleurScore: couleurScore(sc, r.seuilVert ?? 67, r.seuilJaune ?? 34), secondesCreation: secondes(jour, 'creation'), serie: s.serie, record: s.record, objectifMinutes: visee ?? 240 }
+  return { score: sc, couleurScore: couleurScore(sc, r.seuilVert ?? 67, r.seuilJaune ?? 34), secondesCreation: secondes(jour, 'creation'), serie: s.serie, record: s.record, objectifMinutes: visee ?? 240, seuilSerie: (reglages().serieSeuilMinutes ?? 60) * 60, gels: gelsDisponibles() }
 }
 
 /** Récap d'une session : temps, logiciels utilisés (segments), pomodoros, score, XP. */
@@ -458,6 +531,19 @@ export function enregistrerIpcStats() {
   gerer('stats:completes', (p?: 'jour' | 'semaine' | 'mois') => statsCompletes(p))
   gerer('stats:defi', () => defiDuJour())
   gerer('stats:defis', () => defisDuJour())
+  // Trophée secret : 20 clics d'affilée sur le logo (moins de 1,5 s entre deux clics)
+  let dernierClic = 0
+  gerer('trophee:logo', () => {
+    const maintenant = Date.now()
+    const n = maintenant - dernierClic < 1500 ? kvLire<number>('logoClicsSuite', 0) + 1 : 1
+    dernierClic = maintenant
+    kvEcrire('logoClicsSuite', n)
+    if (n >= 20 && kvLire<number>('logoClics', 0) < 20) {
+      kvEcrire('logoClics', 20)
+      verifierBadges()
+    }
+    return n
+  })
   gerer('stats:jardin', () => q<{ jour: string; pousses: number; fanees: number }>(
     'SELECT jour, SUM(sans_distraction) pousses, SUM(1 - sans_distraction) fanees FROM pomodoros GROUP BY jour ORDER BY jour DESC LIMIT 30'
   ))
@@ -502,11 +588,16 @@ modules.push({
     })
     bus.on('session-terminee', () => verifierBadges())
     setTimeout(verifierBadges, 8000)
+    setTimeout(majGels, 5000)
+    gerer('serie:gels', () => gelsDisponibles())
   },
   seconde() {
     if (++tic % 120 === 0) {
       verifierBadges()
       verifierDefi()
+      majGels()
+      gagnerGel()
+      rappelSerie()
     }
   }
 })

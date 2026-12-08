@@ -63,3 +63,11 @@ Le guide officiel d’[Electron](https://www.electronjs.org/docs/latest/tutorial
 | Quick Look | **Coup d’œil** : barre d’espace sur un fichier dans Fichiers pour le voir en grand (image, vidéo, texte, code), flèches pour passer au suivant. |
 | Activités en direct | Pendant un Pomodoro, le temps restant et un petit anneau apparaissent dans la capsule d’état, en haut à droite. |
 | Respect de « Réduire les animations » | WorkOS suit le réglage d’accessibilité de Windows. |
+
+## Version 1.3 : fluidité et motivation
+
+| Source | Leçon | Dans WorkOS |
+| --- | --- | --- |
+| [Adobe, la friction créative](https://www.adobe.com/ai/research/202607/why-creative-friction-can-lead-to-better-outcomes.html), [Forrester pour Adobe, fragmentation](https://www.adobe.com/content/dam/cct/creativecloud/business/teams/whitepapers/pdf/fragmentation-greatest-frustration.pdf) | Ce qui fatigue les créatifs, ce sont les tâches d’organisation (fichiers, téléchargements, passer d’un outil à l’autre), pas la création elle-même. | Étagère des téléchargements (glisser dans le logiciel, ranger dans le projet), banques de sons/images autorisées, liens de confiance, appli déjà ouverte ramenée devant, IA flottante au-dessus des logiciels, vidéo flottante. |
+| [Duolingo, recherche sur la série](https://blog.duolingo.com/duolingo-streak-research/), [Duolingo, améliorer la série](https://blog.duolingo.com/improving-the-streak/) | Une série de 7 jours rend 2,4 fois plus probable le retour le lendemain ; la souplesse (gel de série) évite d’abandonner après un jour raté. | Gel de série (1 par semaine de série, 2 au plus), rappel du soir, temps restant affiché dans la pastille Série. |
+| [Orca (PR 36519)](https://github.com/stablyai/orca/pull/36519), [Freedom (issue 1326)](https://github.com/solardev-xyz/freedom-browser/issues/1326) | Google refuse les navigateurs qui se font passer pour un autre ; l’identité honnête passe. | Connexion Google honnête (1.2.2) ; option navigateur réel (Chrome, Edge, Brave) supervisé. |

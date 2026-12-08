@@ -1,7 +1,13 @@
 {
   "_aide": "Réglages par défaut de WorkOS. La plupart se changent aussi dans l'app (onglet Réglages, mot de passe requis). Les durées sont en minutes sauf indication.",
   "prenom": "Nathan",
-  "pomodoro": { "travail": 25, "pause": 5, "longuePause": 15, "sessionsAvantLonguePause": 4, "ecranPausePleinEcran": true },
+  "pomodoro": {
+    "travail": 25,
+    "pause": 5,
+    "longuePause": 15,
+    "sessionsAvantLonguePause": 4,
+    "ecranPausePleinEcran": true
+  },
   "inactiviteMinutes": 5,
   "serieSeuilMinutes": 60,
   "scoreFocus": {
@@ -11,19 +17,62 @@
     "seuilVert": 67,
     "seuilJaune": 34
   },
-  "sons": { "volumeInterface": 0.35, "muet": false },
+  "sons": {
+    "volumeInterface": 0.35,
+    "muet": false
+  },
   "animationsReduites": false,
   "fondAnime": true,
   "palette": "verre",
-  "theme": { "_aide": "mode : clair, sombre ou auto (sombre entre sombreDebut et sombreFin)", "mode": "clair", "sombreDebut": "20:00", "sombreFin": "07:00" },
-  "nuit": { "actif": true, "debut": "21:00", "filtreEcran": false, "intensite": 0.35, "pauseDans": ["Resolve.exe", "Photoshop.exe", "Lightroom.exe", "lightroom.exe", "Adobe Substance 3D Painter.exe", "Nuke*.exe"] },
-  "yeux": { "actif": true, "intervalleMinutes": 20, "dureeSecondes": 20 },
-  "rappelsPauses": { "eau": true, "etirement": true, "posture": true },
-  "respiration": { "auDemarrage": true, "pendantPauses": true },
-  "finDeJournee": { "actif": true, "heure": "23:00" },
-  "raccourcis": { "accueil": "Ctrl+Shift+Space", "assistant": "Ctrl+Shift+A" },
+  "theme": {
+    "_aide": "mode : clair, sombre ou auto (sombre entre sombreDebut et sombreFin)",
+    "mode": "clair",
+    "sombreDebut": "20:00",
+    "sombreFin": "07:00"
+  },
+  "nuit": {
+    "actif": true,
+    "debut": "21:00",
+    "filtreEcran": false,
+    "intensite": 0.35,
+    "pauseDans": [
+      "Resolve.exe",
+      "Photoshop.exe",
+      "Lightroom.exe",
+      "lightroom.exe",
+      "Adobe Substance 3D Painter.exe",
+      "Nuke*.exe"
+    ]
+  },
+  "yeux": {
+    "actif": true,
+    "intervalleMinutes": 20,
+    "dureeSecondes": 20
+  },
+  "rappelsPauses": {
+    "eau": true,
+    "etirement": true,
+    "posture": true
+  },
+  "respiration": {
+    "auDemarrage": true,
+    "pendantPauses": true
+  },
+  "finDeJournee": {
+    "actif": true,
+    "heure": "23:00"
+  },
+  "raccourcis": {
+    "accueil": "Ctrl+Shift+Space",
+    "assistant": "Ctrl+Shift+A"
+  },
   "cacherBarreWindows": true,
   "antiImpulsionSecondes": 30,
   "tentativesAvantDelai": 5,
-  "demarrage": { "animation": true, "objectif": true }
+  "demarrage": {
+    "animation": true,
+    "objectif": true
+  },
+  "videoFlottante": true,
+  "fondEcranWorkOS": true
 }

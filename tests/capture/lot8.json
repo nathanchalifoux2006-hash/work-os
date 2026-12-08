@@ -1,0 +1,7 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 1500, "js": "(() => { const z = document.getElementById('defilement'); z.scrollTo(0, 0); const b = [...document.querySelectorAll('[role=\"button\"]')].filter(b => b.textContent.startsWith('Photo')); b[0].click(); return 'boutons ' + b.length + ' hauteur ' + innerHeight + ' scroll ' + z.scrollTop })()" },
+  { "attente": 1500, "js": "(() => { const z = document.getElementById('defilement'); const v = [...document.querySelectorAll('span')].find(x => /installés? sur/.test(x.textContent)); const r = v?.closest('.verre')?.getBoundingClientRect(); return 'scroll ' + z.scrollTop + ' panneau ' + (r ? Math.round(r.top) + '-' + Math.round(r.bottom) : '?') + ' max ' + (z.scrollHeight - z.clientHeight) })()" },
+  { "attente": 300, "nom": "h1-categorie" }
+]

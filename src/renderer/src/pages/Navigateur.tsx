@@ -54,7 +54,6 @@ export function Navigateur({ visible }: { visible: boolean }) {
   const [adresse, setAdresse] = useState('')
   const [bloque, setBloque] = useState<Record<number, string | null>>({})
   const [alerte, setAlerte] = useState<{ ongletId: number; url: string; reste: number; douce: boolean } | null>(null)
-  const [telechargements, setTelechargements] = useState<Record<number, any>>({})
   const vues = useRef(new Map<number, WebView>())
   const [, maintenant] = useState(0)
 
@@ -72,14 +71,8 @@ export function Navigateur({ visible }: { visible: boolean }) {
         setBloque((b) => ({ ...b, [actifRef.current]: d.domaine || d.url }))
       }),
       ecouter('nouvel-onglet', (d: { url: string }) => ouvrir(d.url, true)),
-      ecouter('youtube-ferme', () => fermerYoutube()),
-      ecouter('telechargement', (d) => {
-        setTelechargements((t) => ({ ...t, [d.id]: { ...t[d.id], ...d } }))
-        if (d.etat === 'fini') {
-          jouer('succes')
-          toast(`Téléchargé : ${d.nom}`, 'succes')
-        }
-      })
+      ecouter('youtube-ferme', () => fermerYoutube())
+      // les téléchargements s'affichent dans l'étagère (composants/Etagere.tsx)
     ]
     return () => off.forEach((f) => f())
   }, [])
@@ -217,7 +210,6 @@ export function Navigateur({ visible }: { visible: boolean }) {
   }
 
   const resteYoutube = Math.max(0, Math.round((youtubeBloque - Date.now()) / 1000))
-  const dl = Object.values(telechargements).filter((t: any) => t.etat !== 'ferme')
 
   return (
     <div className="flex flex-col gap-3" style={{ display: visible ? 'flex' : 'none', height: 'calc(100vh - 150px)' }}>
@@ -357,29 +349,6 @@ export function Navigateur({ visible }: { visible: boolean }) {
         </AnimatePresence>
       </div>
 
-      <AnimatePresence>
-        {dl.length > 0 && (
-          <motion.div className="fixed right-8 bottom-28 z-50 flex flex-col gap-2" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            {dl.map((t: any) => (
-              <Verre key={t.id} rayon={18} className="px-4 py-3 flex items-center gap-3 text-[13px]" style={{ width: 340 }}>
-                <Icone nom="fichier" taille={16} />
-                <div className="flex-1 min-w-0">
-                  <div className="truncate font-semibold">{t.nom}</div>
-                  <div style={{ color: 'var(--texte2)' }}>{t.etat === 'fini' ? 'Téléchargé dans Téléchargements\\WorkOS' : t.etat === 'echec' ? 'Échec du téléchargement' : `${Math.round(((t.recu ?? 0) / Math.max(1, t.total ?? 1)) * 100)} %`}</div>
-                </div>
-                {t.etat === 'fini' && (
-                  <button className="btn-noir h-8 px-3 text-[12px]" onClick={() => api('navigateur:ouvrir-fichier', t.chemin)}>
-                    Ouvrir
-                  </button>
-                )}
-                <button className="border-0 bg-transparent p-1" aria-label="Fermer" onClick={() => setTelechargements((x) => ({ ...x, [t.id]: { ...x[t.id], etat: 'ferme' } }))}>
-                  <Icone nom="fermer" taille={12} />
-                </button>
-              </Verre>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   )
 }

@@ -2,7 +2,8 @@
 
 import { app, session, webContents, clipboard, ClipboardItem, desktopCapturer, screen, shell, Notification, WebContents } from 'electron'
 import { join } from 'path'
-import { mkdirSync } from 'fs'
+import { mkdirSync, writeFileSync } from 'fs'
+import { dossierData } from './chemins'
 import { lireConfig, ecrireConfig } from './config'
 import { gerer } from './ipc'
 import { bd, kvLire, kvEcrire, evenement } from './db'
@@ -13,7 +14,9 @@ import { classerVideo, dureePenalite, estYoutube } from './logique/youtube'
 import { jourLocal } from './logique/score'
 import { fenetrePrincipale, fenetreIA } from './fenetres'
 import { modules } from './modules'
+import { reglages } from './reglages'
 import type { VideoYoutube } from '../shared/types'
+import { DOMAINES_RESSOURCES } from '../shared/ressources'
 
 export const PARTITION_NAV = 'persist:navigateur'
 export const PARTITION_IA = 'persist:ia'
@@ -42,7 +45,7 @@ export function domainesAutorises(): string[] {
     .map(([d]) => d)
   const formation = (s.formation ?? []).map((f: any) => hoteDe(f.url)).filter(Boolean)
   const youtube = Date.now() < etatPartage().youtubeBloqueJusqua ? [] : ['youtube.com', 'youtu.be']
-  return [...(s.autorises ?? []), ...(s.office ?? []), ...formation, ...ecole, ...ia, ...musique, ...temporaires, ...youtube, 'music.youtube.com', 'udemycdn.com', 'thinkific.com', 'kajabi-cdn.com']
+  return [...(s.autorises ?? []), ...(s.office ?? []), ...DOMAINES_RESSOURCES, ...formation, ...ecole, ...ia, ...musique, ...temporaires, ...youtube, 'music.youtube.com', 'udemycdn.com', 'thinkific.com', 'kajabi-cdn.com']
 }
 
 function domainesTechniques(): string[] {
@@ -92,6 +95,40 @@ export function urlAutorisee(url: string, partition: string = PARTITION_NAV): bo
   return estAutorise(url, domainesAutorises()) || estAutorise(url, domainesTechniques().filter((d) => /accounts\.google|login|auth|microsoftonline|live\.com|office|sharepoint|epicgames|apple\.com|amazon\.com/.test(d)))
 }
 
+// ---------- Liens de confiance ----------
+// Un lien suivi depuis une page autorisée (devoir du prof sur Omnivox, page de connexion pendant une installation,
+// choix du compte Google…) est autorisé lui aussi, et reste ouvert un moment. Seuls les sites de distraction
+// (réseaux sociaux, streaming… liste « distractions » de sites.json) restent bloqués.
+const DISTRACTIONS = ['facebook.com', 'instagram.com', 'tiktok.com', 'twitter.com', 'x.com', 'reddit.com', 'twitch.tv', 'kick.com', 'netflix.com', 'primevideo.com', 'disneyplus.com', 'crunchyroll.com', 'snapchat.com', 'threads.net', '9gag.com', 'tumblr.com', 'roblox.com']
+function estDistraction(url: string) {
+  const h = hoteDe(url) ?? ''
+  const liste: string[] = lireConfig<any>('sites').distractions ?? DISTRACTIONS
+  return liste.some((d) => h === d || h.endsWith('.' + d)) || (/(^|\.)youtube\.com$/.test(h) && !/^music\./.test(h))
+}
+
+export function faireConfiance(url: string, depuis: string | undefined, partition: string): boolean {
+  if (!depuis || !/^https?:/i.test(url) || !/^https?:/i.test(depuis) || estDistraction(url)) return false
+  if (!urlAutorisee(depuis, partition)) return false
+  const d = hoteDe(url)
+  if (!d) return false
+  const minutes = lireConfig<any>('sites').liensDeConfianceMinutes ?? 120
+  majEtat({ sitesTemporaires: { ...etatPartage().sitesTemporaires, [d]: Date.now() + minutes * 60_000 } })
+  journalNavigation(`confiance ${d} (depuis ${hoteDe(depuis)})`)
+  return true
+}
+
+/** Journal des pages bloquées ou ouvertes par confiance (data/navigation.log, 300 dernières lignes) : pour comprendre un blocage. */
+const journal: string[] = []
+function journalNavigation(ligne: string) {
+  journal.push(`${new Date().toLocaleString('fr-CA')} ${ligne}`)
+  if (journal.length > 300) journal.shift()
+  try {
+    writeFileSync(join(dossierData(), 'navigation.log'), journal.join('\n'))
+  } catch {
+    /* ignore */
+  }
+}
+
 function versHote(wc: WebContents, canal: string, d: any) {
   const hote = (wc as any).hostWebContents as WebContents | undefined
   hote?.send(canal, d)
@@ -112,6 +149,9 @@ function configurerSession(partition: string) {
       if (r) return cb({ redirectURL: r }) // ex. Reels ou accueil Instagram → messages
     }
     if (d.resourceType === 'mainFrame' && !urlAutorisee(d.url, partition)) {
+      // lien ou redirection depuis la page actuelle, si elle est autorisée
+      if (d.webContents && faireConfiance(d.url, d.webContents.getURL(), partition)) return cb({})
+      journalNavigation(`bloqué ${d.url.slice(0, 160)} (page : ${d.webContents?.getURL().slice(0, 80) ?? '?'})`)
       if (d.webContents) versHote(d.webContents, 'site-bloque', { url: d.url, domaine: hoteDe(d.url) })
       return cb({ cancel: true })
     }
@@ -159,6 +199,8 @@ export function enregistrerWebviews() {
       const estAuth = /(accounts\.google|appleid\.apple|login\.microsoftonline|login\.live|auth|oauth|signin|login)/i.test(url)
       const panneau = wc.session !== session.fromPartition(PARTITION_NAV)
       const part = partitionDe(wc)
+      // lien ouvert dans un nouvel onglet depuis une page autorisée (ex. devoir sur Omnivox)
+      if (!urlAutorisee(url, part)) faireConfiance(url, wc.getURL(), part)
       if (estAuth && panneau && urlAutorisee(url, part)) {
         return {
           action: 'allow',
@@ -181,7 +223,7 @@ export function enregistrerWebviews() {
       return { action: 'deny' }
     })
     const verifier = (e: Electron.Event, url: string) => {
-      if (!urlAutorisee(url, partitionDe(wc))) {
+      if (!urlAutorisee(url, partitionDe(wc)) && !faireConfiance(url, wc.getURL(), partitionDe(wc))) {
         e.preventDefault()
         versHote(wc, 'site-bloque', { url, domaine: hoteDe(url) })
       }
@@ -290,11 +332,38 @@ export function enregistrerIpcNavigateur() {
   })
 }
 
+// ---------- Vidéo flottante ----------
+// Tu regardes un tuto puis tu passes dans ton logiciel : la vidéo sort en petite fenêtre flottante, au-dessus
+// de tes applis (image dans l'image), au lieu de jouer en fond sans que tu la voies. Elle revient à ta place
+// quand tu reviens dans WorkOS. Musique et messages ne sont pas concernés.
+const CODE_SORTIR = `(async () => {
+  const v = [...document.querySelectorAll('video')].find((v) => !v.paused && !v.ended && v.readyState > 2 && v.videoWidth > 0)
+  if (!v || document.pictureInPictureElement) return false
+  await v.requestPictureInPicture()
+  return true
+})()`
+const CODE_RENTRER = `(document.pictureInPictureElement ? document.exitPictureInPicture().then(() => true) : false)`
+
+export function videoFlottante(sortir: boolean) {
+  if (sortir && reglages().videoFlottante === false) return
+  for (const wc of webContents.getAllWebContents()) {
+    if (wc.isDestroyed() || wc.getType() !== 'webview') continue
+    const p = partitionDe(wc)
+    if (p === PARTITION_MUSIQUE || p === PARTITION_MESSAGES) continue
+    // true = geste de l'utilisateur : nécessaire pour l'image dans l'image
+    wc.executeJavaScript(sortir ? CODE_SORTIR : CODE_RENTRER, true).catch(() => {})
+  }
+}
+
 modules.push({
   nom: 'navigateur',
   demarrer() {
     app.userAgentFallback = nettoyerUserAgent(app.userAgentFallback)
     for (const p of PARTITIONS) configurerSession(p)
+    const w = fenetrePrincipale
+    w?.on('blur', () => setTimeout(() => !w.isDestroyed() && !w.isFocused() && videoFlottante(true), 150))
+    w?.on('minimize', () => videoFlottante(true))
+    w?.on('focus', () => videoFlottante(false))
     enregistrerIpcNavigateur()
   },
   seconde() {

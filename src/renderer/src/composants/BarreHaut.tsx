@@ -6,9 +6,9 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Verre } from './Verre'
 import { Icone, LogoWorkOS } from './Icone'
 import { CentreControle } from './CentreControle'
-import { api } from '../lib/api'
+import { api, ecouter } from '../lib/api'
 import { jouer } from '../lib/sons'
-import { maj, useMagasin, type Onglet } from '../lib/store'
+import { lire, maj, ouvrirNavigateur, useMagasin, type Onglet } from '../lib/store'
 
 const ONGLETS: { id: Onglet; nom: string }[] = [
   { id: 'accueil', nom: 'Accueil' },
@@ -102,6 +102,8 @@ export function BarreHaut({ quitter, ouvrirReglages, basculerNuit }: { quitter: 
   const modeDev = useMagasin((e) => e.modeDev)
   const panneau = useMagasin((e) => e.panneau)
   const [centre, setCentre] = useState(false)
+  // bouton Réglages de la barre du bas
+  useEffect(() => ecouter('ouvrir-centre', () => setCentre(true)), [])
   const sys = useEtatSysteme()
   const i = ONGLETS.findIndex((o) => o.id === onglet)
   const son = sys.s?.son
@@ -109,7 +111,7 @@ export function BarreHaut({ quitter, ouvrirReglages, basculerNuit }: { quitter: 
 
   return (
     <Verre as="header" rayon={24} className="flex items-center gap-3" style={{ padding: '8px 8px 8px 12px' }}>
-      <button className="flex items-center gap-[10px] border-0 bg-transparent p-0" onClick={() => (jouer('onglet'), maj({ onglet: 'accueil' }))} aria-label="Accueil">
+      <button className="flex items-center gap-[10px] border-0 bg-transparent p-0" onClick={() => (jouer('onglet'), maj({ onglet: 'accueil', panneau: null }), api('trophee:logo').catch(() => {}))} aria-label="Accueil">
         <LogoWorkOS taille={36} />
         <span className="text-[17px] font-bold tracking-tight">WorkOS</span>
         {modeDev && (
@@ -138,7 +140,7 @@ export function BarreHaut({ quitter, ouvrirReglages, basculerNuit }: { quitter: 
             key={o.id}
             aria-pressed={o.id === onglet}
             onMouseEnter={() => jouer('tick')}
-            onClick={() => (jouer('onglet'), maj({ onglet: o.id }))}
+            onClick={() => (jouer('onglet'), maj({ onglet: o.id, panneau: null }))}
             className="relative border-0 bg-transparent rounded-xl text-[14px]"
             style={{ width: L, height: 36, fontWeight: o.id === onglet ? 650 : 500, color: o.id === onglet ? 'var(--texte)' : 'var(--texte2)' }}
           >
@@ -166,7 +168,7 @@ export function BarreHaut({ quitter, ouvrirReglages, basculerNuit }: { quitter: 
               onMouseEnter={() => jouer('tick')}
               onClick={() => {
                 jouer('whoosh')
-                if (id === 'navigateur') maj({ onglet: 'navigateur' })
+                if (id === 'navigateur') (lire().reglages as any)?.navigateurExterne ? ouvrirNavigateur('') : maj({ onglet: 'navigateur', panneau: null })
                 else maj({ panneau: panneau === id ? null : id })
               }}
             >

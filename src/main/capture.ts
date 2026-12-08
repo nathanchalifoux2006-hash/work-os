@@ -15,6 +15,17 @@ if (process.env.WORKOS_CAPTURE) {
     const urls = new Map(webContents.getAllWebContents().map((w) => [w.getOSProcessId(), w.getURL().slice(0, 50)]))
     return { ok: true, v: { total: Math.round(m.reduce((a, x) => a + x.cpu.percentCPUUsage, 0)), detail: m.filter((x) => x.cpu.percentCPUUsage > 1).map((x) => x.type + ':' + Math.round(x.cpu.percentCPUUsage) + (urls.get(x.pid) ? '(' + urls.get(x.pid) + ')' : '')).join(' | ') } }
   })
+  // Tests : simuler un événement du processus principal (téléchargement, notification…)
+  ipcMain.handle('debug:diffuser', (_e, canal: string, d: any) => {
+    for (const w of BrowserWindow.getAllWindows()) w.webContents.send(canal, d)
+    return { ok: true, v: true }
+  })
+  // Tests : lancer la vidéo flottante comme si on passait dans un logiciel
+  ipcMain.handle('debug:pip', async (_e, sortir: boolean) => {
+    const { videoFlottante } = await import('./navigateur')
+    videoFlottante(sortir)
+    return { ok: true, v: true }
+  })
 }
 
 export async function lancerCapture(w: BrowserWindow) {

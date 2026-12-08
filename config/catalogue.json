@@ -117,7 +117,11 @@
         "calculatrice"
       ],
       "chemins": [],
-      "logo": ""
+      "logo": "",
+      "titresFenetre": [
+        "Calculator",
+        "Calculatrice"
+      ]
     },
     {
       "id": "capture",
@@ -135,7 +139,11 @@
       "chemins": [
         "%windir%\\System32\\SnippingTool.exe"
       ],
-      "logo": ""
+      "logo": "",
+      "titresFenetre": [
+        "Snipping Tool",
+        "Outil Capture"
+      ]
     },
     {
       "id": "blocnotes",
@@ -168,7 +176,11 @@
       "motsCles": [],
       "chemins": [],
       "logo": "",
-      "web": "ms-settings:"
+      "web": "ms-settings:",
+      "titresFenetre": [
+        "Settings",
+        "Paramètres"
+      ]
     },
     {
       "id": "unreal",

@@ -4,7 +4,7 @@ import { app, globalShortcut, protocol, net, powerMonitor, components } from 'el
 import { join, normalize } from 'path'
 import { pathToFileURL } from 'url'
 import { existsSync } from 'fs'
-import { ouvrirDb } from './db'
+import { ouvrirDb, sauvegarderSiNouvelleVersion } from './db'
 import { scanner } from './detection'
 import { creerFenetrePrincipale, fenetrePrincipale, montrerAccueil } from './fenetres'
 import { enregistrerIpcBase } from './ipc'
@@ -25,6 +25,9 @@ import './dock'
 import './github'
 import './fichiers'
 import './systeme'
+import './fondEcran'
+import './appsFond'
+import './navigateurExterne'
 
 // --- Modes ---
 // MODE_DEV=1 : verrouillage toujours désactivé (développement).
@@ -67,6 +70,7 @@ app.whenReady().then(async () => {
     new Promise((r) => setTimeout(r, 10_000))
   ])
   ouvrirDb()
+  await sauvegarderSiNouvelleVersion()
   initialiserEtat({ verrouillage: KIOSQUE, modeDev: MODE_DEV })
 
   // Sons locaux (sons/ui et sons/ambiance) accessibles par workos-son://ambiance/pluie.mp3

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Verre } from '../composants/Verre'
+import { RESSOURCES } from '../../../shared/ressources'
 import { Icone } from '../composants/Icone'
 import { api, formatDuree, formatMinuteur } from '../lib/api'
 import { jouer } from '../lib/sons'
@@ -119,6 +120,30 @@ export function Tutos() {
           </div>
         </Verre>
       )}
+
+      <Verre rayon={28} className="p-6 flex flex-col gap-4">
+        <div className="flex items-baseline justify-between gap-3 flex-wrap">
+          <h2 className="m-0 text-[17px] font-bold">Sons, images et textures gratuits</h2>
+          <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+            Ce que tu télécharges apparaît en bas à droite : glisse-le dans ton logiciel ou range-le dans ton projet
+          </span>
+        </div>
+        <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
+          {RESSOURCES.map((r) => (
+            <button key={r.id} className="btn-verre souleve p-3 flex items-center gap-3 text-left" style={{ borderRadius: 20 }} onMouseEnter={() => jouer('tick')} onClick={() => (jouer('whoosh'), ouvrirNavigateur(r.url))}>
+              <span className="w-10 h-10 flex-none rounded-2xl flex items-center justify-center" style={{ background: r.type === 'son' ? 'rgba(139,92,246,.14)' : r.type === '3d' ? 'rgba(16,185,129,.14)' : 'rgba(79,124,255,.14)' }}>
+                <Icone nom={r.type === 'son' ? 'note' : r.type === '3d' ? 'cube' : 'image'} taille={18} couleur={r.type === 'son' ? '#8B5CF6' : r.type === '3d' ? '#10B981' : '#4F7CFF'} />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[14px] font-semibold truncate">{r.nom}</span>
+                <span className="block text-[12px] leading-tight font-normal" style={{ color: 'var(--texte2)' }}>
+                  {r.description}
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </Verre>
 
       <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))' }}>
         <Verre rayon={26} className="p-5 flex flex-col gap-3">

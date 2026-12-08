@@ -23,6 +23,7 @@ export function Categories() {
   const [ajout, setAjout] = useState(false)
   const [menu, setMenu] = useState<{ l: LogicielDetecte; x: number; y: number } | null>(null)
   const [voirMasques, setVoirMasques] = useState(false)
+  const panneauApps = useRef<HTMLDivElement>(null)
   const champ = useRef<HTMLInputElement>(null)
 
   // Taper n'importe où filtre les logiciels et les projets.
@@ -54,6 +55,18 @@ export function Categories() {
     jouer('whoosh')
     maj({ categorie: id, recherche: '' })
     setAnim((a) => a + 1)
+    // On fait défiler jusqu'aux logiciels de la catégorie (ils sont sous la grille), en douceur
+    setTimeout(() => {
+      const el = panneauApps.current
+      const zone = document.getElementById('defilement')
+      if (!el || !zone) return
+      const r = el.getBoundingClientRect()
+      // les logiciels au centre de l'écran (s'ils tiennent), sinon leur haut juste sous la barre
+      const haut = 100
+      const visible = window.innerHeight - haut
+      const decalage = r.height < visible ? r.top + r.height / 2 - (haut + visible / 2) : r.top - haut - 10
+      if (Math.abs(decalage) > 40) zone.scrollBy({ top: decalage, behavior: 'smooth' })
+    }, 60)
   }
 
   async function rescanner() {
@@ -157,7 +170,7 @@ export function Categories() {
         })}
       </div>
 
-      <Verre rayon={28} className="p-5 flex flex-col gap-4">
+      <Verre ref={panneauApps} rayon={28} className="p-5 flex flex-col gap-4" style={{ scrollMarginTop: 110 }}>
         {recherche ? (
           <>
             <div className="flex items-center gap-[10px]">

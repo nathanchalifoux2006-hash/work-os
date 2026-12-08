@@ -7,7 +7,7 @@ import { Icone } from './Icone'
 import { Respiration } from './Respiration'
 import { api, ecouter, formatMinuteur } from '../lib/api'
 import { jouer } from '../lib/sons'
-import { useMagasin } from '../lib/store'
+import { useMagasin, VIDE_OBJ } from '../lib/store'
 import { AssistantIA } from '../ia/AssistantIA'
 import { FinDeJournee } from './FinDeJournee'
 import { Celebrations } from './Celebrations'
@@ -24,7 +24,7 @@ function EcranPause() {
   const p = useMagasin((e) => e.etat?.pomodoro)
   const plein = useMagasin((e) => e.reglages.pomodoro?.ecranPausePleinEcran !== false)
   const respirationPauses = useMagasin((e) => e.reglages.respiration?.pendantPauses !== false)
-  const rappels = useMagasin((e) => e.reglages.rappelsPauses ?? {})
+  const rappels = useMagasin((e) => e.reglages.rappelsPauses ?? VIDE_OBJ)
   const [ferme, setFerme] = useState(false)
   const [respire, setRespire] = useState(false)
   const enPause = !!p && p.phase !== 'travail' && p.enCours

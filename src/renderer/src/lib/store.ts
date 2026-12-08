@@ -29,6 +29,8 @@ export interface EtatUI {
   aInstaller: string | null
   panneau: 'musique' | 'messages' | null
   ongletPanneau: Record<string, string>
+  /** demande d'ouvrir le choix des applis d'un panneau (depuis les Réglages) */
+  choisirApps?: 'musique' | 'messages' | null
 }
 
 let etat: EtatUI = {
@@ -61,6 +63,8 @@ const abonnes = new Set<() => void>()
 
 /** Tableau vide stable : un sélecteur ne doit jamais renvoyer un nouveau [] à chaque appel (boucle de rendu). */
 export const VIDE: any[] = Object.freeze([]) as any
+/** Objet vide stable pour les sélecteurs (un {} neuf à chaque lecture ferait boucler React) */
+export const VIDE_OBJ: Record<string, any> = Object.freeze({}) as any
 
 export function lire() {
   return etat
@@ -123,5 +127,10 @@ export function ouvrirPanneau(p: 'musique' | 'messages', service?: string) {
 }
 
 export function ouvrirNavigateur(url: string) {
+  // Navigateur externe choisi (Chrome, Edge, Brave), supervisé par WorkOS : tes mots de passe y sont gardés
+  if ((etat.reglages as any)?.navigateurExterne) {
+    window.workos.appeler('navexterne:ouvrir', url).catch(() => maj({ onglet: 'navigateur', urlNavigateur: url }))
+    return
+  }
   maj({ onglet: 'navigateur', urlNavigateur: url })
 }

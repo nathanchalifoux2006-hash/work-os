@@ -138,8 +138,26 @@ export function Reglages() {
           <Ligne label="Demander l’objectif au démarrage">
             <Interrupteur label="Objectif au démarrage" valeur={r.demarrage?.objectif !== false} changer={(v) => sauver({ demarrage: { objectif: v } })} />
           </Ligne>
+          <Ligne label="Applis de musique et de messages" aide="Celles qui s’affichent dans les panneaux Musique et Messages">
+            <span className="flex gap-2">
+              {(['musique', 'messages'] as const).map((t) => (
+                <button key={t} className="btn-verre h-9 px-3 text-[13px]" onClick={() => (jouer('pop'), maj({ panneau: t, choisirApps: t }))}>
+                  {t === 'musique' ? 'Musique…' : 'Messages…'}
+                </button>
+              ))}
+            </span>
+          </Ligne>
           <Ligne label="Cacher la barre des tâches Windows" aide="Remplacée par la barre WorkOS (bas de l’écran). Remise à la fermeture.">
             <Interrupteur label="Cacher la barre des tâches" valeur={r.cacherBarreWindows !== false} changer={(v) => sauver({ cacherBarreWindows: v })} />
+          </Ligne>
+          <Ligne label="Navigateur" aide="Intégré, ou ton vrai navigateur (profil « WorkOS » : tes mots de passe y sont gardés), surveillé par WorkOS avec les mêmes sites autorisés.">
+            <ChoixNavigateur valeur={r.navigateurExterne ?? ''} changer={(v) => sauver({ navigateurExterne: v || null })} />
+          </Ligne>
+          <Ligne label="Fond d’écran WorkOS" aide="Ton fond d’écran Windows est remplacé par celui de WorkOS (Win+Tab ne montre plus ton bureau). Remis à la fermeture. Prend effet au prochain démarrage.">
+            <Interrupteur label="Fond d’écran WorkOS" valeur={r.fondEcranWorkOS !== false} changer={(v) => sauver({ fondEcranWorkOS: v })} />
+          </Ligne>
+          <Ligne label="Vidéo flottante" aide="Quand tu passes dans un logiciel, la vidéo en cours (tuto) sort en petite fenêtre au-dessus de tes applis.">
+            <Interrupteur label="Vidéo flottante" valeur={r.videoFlottante !== false} changer={(v) => sauver({ videoFlottante: v })} />
           </Ligne>
           <Ligne label="Raccourcis" aide="Accueil · Assistant IA (modifiables dans reglages.json)">
             <span className="text-[13px] font-mono">
@@ -331,5 +349,26 @@ export function Reglages() {
         </Section>
       </div>
     </div>
+  )
+}
+
+function ChoixNavigateur({ valeur, changer }: { valeur: string; changer: (v: string) => void }) {
+  const [liste, setListe] = useState<{ id: string; nom: string }[]>([])
+  useEffect(() => {
+    api('navexterne:liste').then((l) => l && setListe(l))
+  }, [])
+  return (
+    <span className="flex gap-1 flex-wrap justify-end">
+      {[{ id: '', nom: 'Intégré' }, ...liste].map((n) => (
+        <button
+          key={n.id}
+          className="border-0 rounded-full h-9 px-3 text-[13px]"
+          style={{ background: valeur === n.id ? 'var(--bouton)' : 'var(--piste)', color: valeur === n.id ? 'var(--bouton-texte)' : 'var(--texte)', fontWeight: valeur === n.id ? 600 : 500 }}
+          onClick={() => (jouer('tick'), changer(n.id))}
+        >
+          {n.nom}
+        </button>
+      ))}
+    </span>
   )
 }

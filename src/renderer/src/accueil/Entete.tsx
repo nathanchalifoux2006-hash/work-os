@@ -16,6 +16,8 @@ export interface Resume {
   serie: number
   record: number
   objectifMinutes: number
+  seuilSerie?: number
+  gels?: number
 }
 
 const COULEURS = { vert: '#10B981', jaune: '#E5A50A', rouge: '#E8364F' }
@@ -43,10 +45,18 @@ export function Entete({ changerObjectif }: { changerObjectif: () => void }) {
     return () => clearInterval(t)
   }, [])
 
+  // La série ne compte un jour qu'après le temps de création minimum : on dit clairement ce qu'il reste à faire
+  function serieDetail(r: any) {
+    if (!r) return undefined
+    const reste = Math.ceil(((r.seuilSerie || 3600) - r.secondesCreation) / 60)
+    const gels = r.gels ? ` · ❄${r.gels}` : ''
+    return (reste > 0 ? `Série · encore ${reste} min` : 'Série · validée aujourd’hui') + gels
+  }
+
   const pastilles = [
     { val: <><Compteur valeur={r?.score ?? 0} /> %</>, label: 'Focus', couleur: COULEURS[r?.couleurScore ?? 'rouge'], v: (r?.score ?? 0) / 100 },
     { val: <Compteur valeur={r?.secondesCreation ?? 0} format={(n) => formatDuree(Math.round(n))} />, label: 'Création', couleur: '#2F6BFF', v: (r?.secondesCreation ?? 0) / ((r?.objectifMinutes || 240) * 60) },
-    { val: <><Compteur valeur={r?.serie ?? 0} /> jour{(r?.serie ?? 0) > 1 ? 's' : ''}</>, label: 'Série', couleur: '#F2701F', v: r ? r.serie / Math.max(7, r.record || 1) : 0 }
+    { val: <><Compteur valeur={r?.serie ?? 0} /> jour{(r?.serie ?? 0) > 1 ? 's' : ''}</>, label: 'Série', couleur: '#F2701F', v: r ? Math.min(1, r.secondesCreation / (r.seuilSerie || 3600)) : 0, detail: serieDetail(r) }
   ]
 
   return (
@@ -83,7 +93,7 @@ export function Entete({ changerObjectif }: { changerObjectif: () => void }) {
             <div className="flex flex-col">
               <span className="text-[17px] font-bold tracking-tight">{s.val}</span>
               <span className="text-[12px]" style={{ color: 'var(--texte2)' }}>
-                {s.label}
+                {(s as any).detail ?? s.label}
               </span>
             </div>
           </Verre>

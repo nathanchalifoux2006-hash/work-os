@@ -1,12 +1,13 @@
 // Appli « Fichiers » de WorkOS : un explorateur de fichiers intégré (WorkOS remplace le bureau Windows).
 
 import { app, ipcMain, nativeImage, shell } from 'electron'
-import { existsSync, readdirSync, statSync, statfsSync, mkdirSync, renameSync, cpSync, openSync, readSync, closeSync } from 'fs'
+import { existsSync, readdirSync, statSync, statfsSync, mkdirSync, renameSync, cpSync, openSync, readSync, closeSync, readFileSync, unlinkSync } from 'fs'
 import { basename, dirname, extname, join } from 'path'
 import { gerer } from './ipc'
 import { modules } from './modules'
 import { lancerFichier } from './lanceur'
 import { mettreDevantQuandPret } from './premierPlan'
+import { listerProjets } from './projets'
 
 const CACHES = /^(desktop\.ini|thumbs\.db|ntuser\..*|\$recycle\.bin|system volume information|\$windows\..*|pagefile\.sys|hiberfil\.sys|swapfile\.sys|dumpstack\.log.*|config\.msi|recovery)$/i
 
@@ -178,6 +179,32 @@ modules.push({
       } finally {
         closeSync(fd)
       }
+    })
+    // Étagère de téléchargements : écoute d'un son avant de l'utiliser (fichiers de 15 Mo au plus)
+    gerer('fichiers:dataurl', (chemin: string) => {
+      const ext = extname(chemin).toLowerCase().slice(1)
+      const types: Record<string, string> = { mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', flac: 'audio/flac', m4a: 'audio/mp4', aac: 'audio/aac' }
+      if (!types[ext] || statSync(chemin).size > 15 * 1024 * 1024) return null
+      return 'data:' + types[ext] + ';base64,' + readFileSync(chemin).toString('base64')
+    })
+    // « Ranger dans le projet » : le fichier téléchargé va dans le dossier du projet (Sons, Images ou Ressources)
+    gerer('telechargement:ranger', (chemin: string, projetId: number) => {
+      const p = listerProjets().find((x) => x.id === projetId)
+      if (!p) throw new Error('Projet introuvable.')
+      const base = p.fichiers.map((f) => (existsSync(f) && statSync(f).isDirectory() ? f : dirname(f))).find((d) => existsSync(d))
+      if (!base) throw new Error('Ajoute d’abord un dossier ou un fichier au projet (page du projet → + Dossier).')
+      const ext = extname(chemin).toLowerCase()
+      const sous = /^.(mp3|wav|ogg|flac|m4a|aac|aif|aiff)$/.test(ext) ? 'Sons' : /^.(png|jpe?g|webp|gif|tga|tiff?|exr|hdr|psd|svg)$/.test(ext) ? 'Images' : 'Ressources'
+      const dossier = join(base, sous)
+      mkdirSync(dossier, { recursive: true })
+      const dest = nomLibre(dossier, basename(chemin))
+      try {
+        renameSync(chemin, dest)
+      } catch {
+        cpSync(chemin, dest)
+        unlinkSync(chemin)
+      }
+      return dest
     })
     gerer('fichiers:icone', async (chemin: string) => {
       try {

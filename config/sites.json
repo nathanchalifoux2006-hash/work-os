@@ -1,5 +1,5 @@
 {
-  "_aide": "Sites autorisés dans le navigateur de WorkOS. Un domaine autorise aussi ses sous-domaines (ex. epicgames.com autorise dev.epicgames.com). Modifiable dans l'app (Réglages, mot de passe requis).",
+  "_aide": "Sites autorisés dans le navigateur de WorkOS. Un domaine autorise aussi ses sous-domaines (ex. epicgames.com autorise dev.epicgames.com). Modifiable dans l'app (Réglages, mot de passe requis). Un lien suivi depuis un site autorisé est aussi permis pendant liensDeConfianceMinutes, sauf les sites de la liste distractions.",
   "autorises": [
     "dev.epicgames.com",
     "docs.unity.com",
@@ -69,6 +69,31 @@
     "onenote.com"
   ],
   "accesTemporaireMinutes": 10,
+  "liensDeConfianceMinutes": 120,
+  "distractions": [
+    "facebook.com",
+    "instagram.com",
+    "tiktok.com",
+    "twitter.com",
+    "x.com",
+    "reddit.com",
+    "twitch.tv",
+    "kick.com",
+    "netflix.com",
+    "primevideo.com",
+    "disneyplus.com",
+    "crunchyroll.com",
+    "snapchat.com",
+    "threads.net",
+    "9gag.com",
+    "tumblr.com",
+    "roblox.com",
+    "pornhub.com",
+    "xvideos.com",
+    "onlyfans.com",
+    "bet365.com",
+    "stake.com"
+  ],
   "formation": [
     {
       "id": "udemy",

@@ -56,14 +56,16 @@ Autres commandes utiles :
 | **Projets** | Projets, fichiers à lancer, sections, tâches, échéances, % de complétion, projets récents détectés. |
 | **Stats** | Temps par jour / semaine / mois, par logiciel, catégorie, projet et site ; calendrier ; niveau ; badges ; historique ; export CSV. |
 | **Fichiers** | Explorateur de fichiers : accès rapide, disques, recherche, miniatures, clic droit, glisser un fichier vers un logiciel. |
-| **Tutos** | Recherche YouTube sans distractions, sites de formation, historique des tutos. |
+| **Tutos** | Recherche YouTube sans distractions, sites de formation, **sons, images et textures gratuits**, historique des tutos. Quand tu passes dans un logiciel, la vidéo sort en **fenêtre flottante**. |
 | Globe (en haut) | Navigateur intégré, limité aux sites autorisés. |
 | Capsule réseau / son / heure (en haut à droite) | **Centre de contrôle** : réseau, mode nuit, volume, thèmes, verrouiller / veille / redémarrer / éteindre, Réglages (mot de passe), Quitter (mot de passe, puis 30 s pour vérifier que tu le veux vraiment). |
 | Bulle en bas à droite | Assistant IA : Claude, ChatGPT, Gemini, bouton Capture, détachable en fenêtre flottante. |
 | Note (en haut) | Musique intégrée : Spotify, Apple Music, YouTube Music, Deezer, SoundCloud, Tidal, Amazon Music. |
 | Bulle de message (en haut) | Messages : Instagram (messages seulement, sans Reels), Snapchat, WhatsApp, Messenger, Discord, Telegram. |
 | Thèmes | 9 thèmes de couleur, dans le Centre de contrôle. |
-| Barre WorkOS (bas de l’écran) | Au-dessus de tes logiciels : logo (retour à l’accueil), apps ouvertes, minuteur, musique. |
+| Barre WorkOS (bas de l’écran) | Au-dessus de tes logiciels : logo (retour à l’accueil), objectif, **IA flottante** (reste au-dessus de tes applis), Messages, Réglages, conversations épinglées, apps ouvertes, minuteur, musique. |
+| Étagère (bas à droite) | Tes téléchargements : écouter un son, le **glisser dans ton logiciel**, ou le **ranger dans un projet** (dossier Sons / Images / Ressources). |
+| Messages | ★ Épingler une conversation pour la rouvrir d’un clic (aussi dans la barre du bas). Bouton ⚙ : choisir les applis affichées. |
 | Objectif | Case « Verrouiller WorkOS pendant X » : impossible de quitter avant la fin (sauf code de secours). |
 
 Raccourcis clavier :

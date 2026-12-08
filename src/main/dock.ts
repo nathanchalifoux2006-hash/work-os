@@ -16,8 +16,8 @@ import { fenetresOuvertes } from './lanceur'
 import { allerA } from './premierPlan'
 import { fenetreCourante } from './surveillance'
 import { resultatScan } from './detection'
-import { montrerAccueil, fenetrePrincipale } from './fenetres'
-import { etatPartage } from './etat'
+import { montrerAccueil, fenetrePrincipale, creerFenetreIA, fenetreIA } from './fenetres'
+import { etatPartage, diffuser } from './etat'
 import type { FenetreOuverte } from '../shared/types'
 
 let dock: BrowserWindow | null = null
@@ -39,9 +39,12 @@ function charger(w: BrowserWindow) {
 }
 
 let avecObjectif = false
+let nbConversations = 0
 function largeurDock() {
   // logo + objectif + séparateurs + apps + minuteur et musique
-  return Math.min(1500, 520 + (avecObjectif ? 210 : 0) + Math.max(1, ouverts.length) * 54)
+  // + boutons IA, Messages, Réglages et conversations épinglées
+  const conversations = Math.min(4, (reglages().conversations ?? []).length)
+  return Math.min(1600, 520 + 150 + conversations * 42 + (avecObjectif ? 210 : 0) + Math.max(1, ouverts.length) * 54)
 }
 
 function positions() {
@@ -191,6 +194,15 @@ modules.push({
       setTimeout(majOuverts, 800)
     })
     gerer('dock:accueil', () => montrerAccueil())
+    // Assistant IA en fenêtre flottante, au-dessus de tes logiciels (ex. pour régler un problème dans Photoshop)
+    gerer('dock:ia', () => {
+      if (fenetreIA && !fenetreIA.isDestroyed() && fenetreIA.isVisible()) return fenetreIA.hide()
+      creerFenetreIA()
+      diffuser('ia-detache', true)
+    })
+    gerer('dock:messages', () => (montrerAccueil(), diffuser('ouvrir-panneau', 'messages')))
+    gerer('dock:conversation', (cv: any) => (montrerAccueil(), diffuser('ouvrir-conversation', cv)))
+    gerer('dock:reglages', () => (montrerAccueil(), diffuser('ouvrir-centre')))
     gerer('barre:restaurer', () => restaurerBarreWindows())
     if (process.env.WORKOS_CAPTURE) gerer('dock:test-visible', (v: boolean) => (testForce = v, definirVisible(v)))
     // En mode kiosque il n'y a pas de barre Windows (le bureau est remplacé) ; dans les tests automatiques on n'y touche pas.
@@ -204,8 +216,10 @@ modules.push({
     // L'objectif de la session s'affiche dans la barre (il était dans l'ancienne barre du haut) : on l'élargit quand il change
     setInterval(() => {
       const a = !!etatPartage().session?.objectif?.texte
-      if (a !== avecObjectif) {
+      const n = (reglages().conversations ?? []).length
+      if (a !== avecObjectif || n !== nbConversations) {
         avecObjectif = a
+        nbConversations = n
         placer()
       }
     }, 1000)

@@ -1,0 +1,7 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 500, "js": "(async () => { await window.workos.appeler('reglages:modifier', { navigateurExterne: 'chrome' }); await window.workos.appeler('navexterne:ouvrir', 'https://docs.blender.org/'); return 'ouvert' })()" },
+  { "attente": 6000, "js": "(async () => { await window.workos.appeler('navexterne:ouvrir', 'https://www.reddit.com/'); return 'reddit' })()" },
+  { "attente": 8000, "js": "'attendu'" }
+]

@@ -85,7 +85,7 @@ function tick() {
       categorie = 'workos'
     }
   } else {
-    const l = exeVersLogiciel(f.exe, f.chemin)
+    const l = exeVersLogiciel(f.exe, f.chemin, f.titre)
     if (l) {
       creation = true
       cle = l.id

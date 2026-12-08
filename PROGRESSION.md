@@ -18,7 +18,7 @@ Dépôt privé : https://github.com/nathanchalifoux2006-hash/work-os. Chaque mis
 
 ### Comment lancer l’app
 
-- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.2.3.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
+- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.3.0.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
 - **Version de développement** : dans ce dossier, `npm run dev` (verrouillage toujours désactivé).
 
 ### Ce que tu dois faire toi-même
@@ -227,6 +227,32 @@ Logiciels sans l’explorateur Windows : les fenêtres Ouvrir/Enregistrer font p
 
 Les scripts ont été vérifiés par analyse de syntaxe PowerShell, **sans être exécutés**.
 
+## Version 1.3 — fluidité du travail, Windows en arrière-plan
+
+| Ta demande | Ce qui a été fait |
+| --- | --- |
+| Série et stats perdues en changeant de version | Rien n'était perdu : tes données sont gardées d'une version à l'autre. La série ne compte un jour qu'après **60 min de création** : la pastille dit maintenant « Série · encore X min ». **Copie de sécurité automatique** de tes données avant chaque nouvelle version (`data\sauvegardes`, les 5 dernières). |
+| « Ouverture de Calculatrice… » alors qu'elle est déjà ouverte | Les applis « modernes » de Windows (Calculatrice, Paramètres, Outil Capture) sont reconnues. Une appli **déjà ouverte est ramenée devant tout de suite** (comme le dock du Mac), sans en lancer une deuxième. |
+| Pages bloquées (devoir du prof sur Omnivox, connexion pendant une installation, choix du compte Google) | **Liens de confiance** : un lien suivi depuis un site autorisé est permis 2 h. Les sites de distraction (réseaux sociaux, streaming…) restent bloqués. Journal des pages bloquées dans `data\navigation.log`. |
+| Applis de musique coupées | Panneau plus large et page **zoomée pour tenir** (Spotify montre sa mise en page complète). |
+| Fermer Musique en cliquant Accueil ou un autre bouton | Fait (onglets, logo, Navigateur). |
+| Choisir les applis de musique et de messages | À la **première ouverture**, WorkOS demande lesquelles montrer (Snap caché si tu ne l'utilises pas). Bouton ⚙ du panneau ou Réglages → « Applis de musique et de messages ». |
+| Ouvrir une conversation rapidement | **★ Épingler** dans Messages : la conversation apparaît en pastille dans Messages **et dans la barre du bas**, un clic l'ouvre. |
+| Chat IA dans la barre du bas, au-dessus des applis + réglages | Barre du bas : **IA** (fenêtre flottante qui reste au-dessus de Photoshop, etc.), **Messages**, **Réglages** (centre de contrôle). |
+| Vidéo qui joue en fond | **Vidéo flottante** : quand tu passes dans un logiciel, le tuto en cours sort en petite fenêtre au-dessus de tes applis ; il revient quand tu reviens dans WorkOS. |
+| Calendrier gris de Windows | Calendrier WorkOS (verre, Aujourd'hui / Demain / Effacer). |
+| Clic sur une catégorie | La page défile pour montrer ses logiciels **au centre de l'écran**. |
+| Succès caché du logo | Trophée **légendaire secret** (20 clics de suite sur le logo). |
+| Fond d'écran visible avec Win+Tab | Pendant que WorkOS tourne, ton fond d'écran Windows est remplacé par celui de WorkOS, et **remis à la fermeture** (même après un plantage). Réglage « Fond d'écran WorkOS ». |
+| Applis en arrière-plan (Steam, Discord, Epic, Teams, iCloud…) | Centre de contrôle → **Applis en arrière-plan** : mémoire prise par chacune, **Fermer** d'un clic, case **auto** pour les fermer au démarrage de WorkOS. Rien n'est fermé sans ton choix. Lien vers les applis qui démarrent avec Windows. |
+| Télécharger des sons pour un projet, pas fluide | **Étagère des téléchargements** (bas à droite) : écouter un son, **le glisser directement dans ton logiciel**, ou **« Ranger » dans le projet** (dossier `Sons`, `Images` ou `Ressources` du projet). Tutos → **Sons, images et textures gratuits** (Freesound, Pixabay, Mixkit, ZapSplat, BBC, Uppbeat, Poly Haven, ambientCG, Unsplash, Pexels), autorisés. |
+| Le site oublie mes identifiants / Chrome comme appli | Réglages → **Navigateur** : Intégré, **Chrome, Edge ou Brave** avec un profil « WorkOS » (mots de passe gardés, synchronisation Google possible), **surveillé par WorkOS** : une page non autorisée est remplacée par « Site bloqué ». Testé : docs.blender.org reste ouvert, reddit.com est bloqué. |
+| Garder la motivation (rétention) | **Gel de série** (comme Duolingo) : chaque série de 7 jours en rapporte un (2 au plus), utilisé tout seul si tu rates un jour. **Rappel à 19 h** s'il te manque du temps pour valider ta journée. |
+
+Bugs trouvés et corrigés en route : boucle infinie de l'affichage (sélecteurs qui créaient un objet neuf), double Calculatrice, défilement des catégories, centre de contrôle trop haut sur petit écran.
+
+Processeur au repos : toujours **0,0 %**.
+
 ## Version 1.2 — recherche, alternative à Windows, optimisation
 
 J’ai étudié les apps proches (shells Windows, lanceurs, bloqueurs de distractions, apps de focus) : ce qui plaît et ce qui énerve leurs utilisateurs est résumé dans `RECHERCHE.md`, avec les sources.
@@ -264,7 +290,7 @@ Corrigé aussi : cadre visible sur les bords des fenêtres en verre (taille de l
 - Squelettes de chargement dans Fichiers ; Échap ferme d’abord la fenêtre ouverte ; « Réduire les animations » de Windows respecté.
 - Processeur après la finition : 0,1 % au repos, 1,0 % en activité (inchangé).
 
-Installateur : `dist\WorkOS-Installation-1.2.3.exe` (installe par-dessus, tes données sont gardées).
+Installateur : `dist\WorkOS-Installation-1.3.0.exe` (installe par-dessus, tes données sont gardées).
 
 **Correctif 1.2.1** : fermer la fenêtre de WorkOS (X, Alt+F4) laissait la barre WorkOS seule à l’écran, le logo ne répondait plus et la barre des tâches Windows restait cachée. Maintenant, fermer la fenêtre passe par « Tu veux vraiment quitter ? » (mot de passe, verrou de session), et si la fenêtre disparaît quand même, WorkOS se ferme proprement et remet la barre des tâches. Plus de barre de titre dans la version installée, retour automatique en plein écran, et l’affichage se recharge s’il plante. Arrêter ou déconnecter Windows n’est jamais bloqué.
 

@@ -79,8 +79,24 @@ export const lireVolume = () => demander<{ volume: number; muet: boolean }>('vol
 export const definirVolume = (v: number) => demander<boolean>(`volume-definir ${Math.max(0, Math.min(1, v)).toFixed(3)}`)
 export const definirMuet = (m: boolean) => demander<boolean>(`muet-definir ${m ? 1 : 0}`)
 export const definirEtatBarre = (n: number) => demander<boolean>(`barre-definir ${n}`)
+export const lireFondEcran = () => demander<string>('fond-lire')
+export const definirFondEcran = (chemin: string) => demander<boolean>('fond-definir ' + chemin)
 export const cacherBarre = () => demander<boolean>('barre-cacher')
 export const montrerBarre = () => demander<boolean>('barre-montrer')
+
+/** Fond d'écran remis de façon synchrone à la sortie de l'app. */
+export function definirFondSynchrone(chemin: string) {
+  const { execFileSync } = require('child_process') as typeof import('child_process')
+  try {
+    execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', join(dossierScripts(), 'fenetres.ps1')], {
+      input: '1 fond-definir ' + chemin + '\n',
+      windowsHide: true,
+      timeout: 8000
+    })
+  } catch {
+    /* ignore */
+  }
+}
 
 /** Version synchrone pour la sortie de l'app (le script permanent est peut-être déjà arrêté). */
 export function restaurerBarreSynchrone(etat: number) {
