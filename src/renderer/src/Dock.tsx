@@ -10,6 +10,7 @@ import { maj, useMagasin, VIDE } from './lib/store'
 import { Icone, LogoWorkOS } from './composants/Icone'
 
 interface AppOuverte {
+  chemin?: string
   hwnd: number
   nom: string
   titre: string
@@ -43,6 +44,16 @@ export function Dock() {
     return () => off.forEach((f) => f())
   }, [])
 
+  // Une icône par appli (comme la barre de Windows) : les fenêtres d'une même appli sont regroupées
+  const groupes = (() => {
+    const m = new Map<string, AppOuverte[]>()
+    for (const x of apps) {
+      const cle = (x.chemin || x.nom).toLowerCase()
+      m.set(cle, [...(m.get(cle) ?? []), x])
+    }
+    return [...m.values()].map((fenetres) => ({ a: fenetres.find((f) => f.actif) ?? fenetres[0], fenetres }))
+  })()
+
   const texte = sombre ? '#EEF1F7' : '#0F1424'
   const texte2 = sombre ? 'rgba(238,241,247,.65)' : 'rgba(15,20,36,.55)'
   const pastille = sombre ? 'rgba(255,255,255,.10)' : 'rgba(255,255,255,.55)'
@@ -53,7 +64,7 @@ export function Dock() {
       className="h-screen w-screen flex items-center gap-2 px-2 select-none"
       style={{ background: sombre ? 'rgba(14,18,32,.35)' : 'rgba(255,255,255,.32)', color: texte, fontFamily: 'Inter, system-ui, sans-serif' }}
     >
-      <button className="border-0 bg-transparent p-1 rounded-2xl flex-none" aria-label="Revenir à WorkOS" onClick={() => (jouer('pop'), api('dock:accueil'))}>
+      <button className="border-0 bg-transparent p-1 rounded-2xl flex-none" aria-label="Menu Démarrer" onClick={() => api('flottant:basculer', 'demarrer')}>
         <LogoWorkOS taille={44} />
       </button>
       {objectif && (
@@ -112,9 +123,9 @@ export function Dock() {
           </span>
         )}
         <AnimatePresence>
-          {apps.map((a) => (
+          {groupes.map(({ a, fenetres }) => (
             <motion.div
-              key={a.hwnd}
+              key={(a.chemin || a.nom).toLowerCase()}
               layout
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -129,7 +140,12 @@ export function Dock() {
                 whileHover={{ y: -3, scale: 1.08 }}
                 whileTap={{ scale: 0.9 }}
                 aria-label={a.nom}
-                onClick={() => (jouer('pop'), api('dock:aller', a.hwnd))}
+                onClick={() => {
+                  jouer('pop')
+                  // plusieurs fenêtres de la même appli : chaque clic passe à la suivante
+                  const i = fenetres.findIndex((f) => f.actif)
+                  api('dock:aller', fenetres[(i + 1) % fenetres.length].hwnd)
+                }}
               >
                 {a.icone ? (
                   <img src={a.icone} alt="" className="w-8 h-8 object-contain" draggable={false} />
@@ -139,7 +155,11 @@ export function Dock() {
                   <span className="text-white font-bold text-[13px]">{initiales(a.nom)}</span>
                 )}
               </motion.button>
-              <span className="absolute -bottom-[5px] w-1 h-1 rounded-full" style={{ background: a.actif ? texte : texte2, opacity: a.actif ? 1 : 0.5 }} />
+              <span className="absolute -bottom-[5px] flex gap-[3px]">
+                {fenetres.slice(0, 3).map((f) => (
+                  <span key={f.hwnd} className="w-1 h-1 rounded-full" style={{ background: f.actif ? texte : texte2, opacity: f.actif ? 1 : 0.5 }} />
+                ))}
+              </span>
               <AnimatePresence>
                 {survol === a.hwnd && (
                   <motion.button

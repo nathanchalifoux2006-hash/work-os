@@ -3,7 +3,7 @@
 import { app, dialog, ipcMain, BrowserWindow, shell } from 'electron'
 import { basename, join } from 'path'
 import { readdirSync } from 'fs'
-import { dossierSons, dossierConfig } from './chemins'
+import { dossierSons, dossierConfig, dossierRessources } from './chemins'
 import { lireConfig, ecrireConfig } from './config'
 import { kvLire, kvEcrire } from './db'
 import { scanner, resultatScan, detecterMusique, logoLocal, logoCouleur } from './detection'
@@ -48,7 +48,7 @@ export function gerer(canal: string, f: Gestionnaire) {
 }
 
 // Réglages modifiables sans mot de passe (confort, pas de contournement possible).
-const REGLAGES_LIBRES = new Set(['sons', 'animationsReduites', 'fondAnime', 'theme', 'nuit', 'prenom', 'palette', 'panneaux', 'conversations', 'appsFondAFermer', 'fondEcranWorkOS', 'videoFlottante', 'navigateurExterne'])
+const REGLAGES_LIBRES = new Set(['sons', 'animationsReduites', 'fondAnime', 'theme', 'nuit', 'prenom', 'palette', 'panneaux', 'conversations', 'appsFondAFermer', 'fondEcranWorkOS', 'videoFlottante', 'navigateurExterne', 'barreFixe', 'toucheWindows', 'accueilWidgets'])
 
 export function enregistrerIpcBase(opts: { modeDev: boolean; verrouillage: boolean; quitter: () => void }) {
   gerer('init', () => ({
@@ -116,7 +116,13 @@ export function enregistrerIpcBase(opts: { modeDev: boolean; verrouillage: boole
         return []
       }
     }
-    return { ui: lister('ui'), ambiance: lister('ambiance') }
+    let pack: string[] = []
+    try {
+      pack = readdirSync(dossierRessources('assets', 'sons-ui')).filter((f) => /.(wav|mp3|ogg)$/i.test(f))
+    } catch {
+      /* pas de pack */
+    }
+    return { ui: lister('ui'), ambiance: lister('ambiance'), pack }
   })
   gerer('logo', (nom: string) => logoLocal(nom))
   gerer('logo:couleur', (id: string) => logoCouleur(id))

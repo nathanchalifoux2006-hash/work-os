@@ -101,7 +101,7 @@ function Choix({ type, services, actifs, fermer }: { type: 'musique' | 'messages
   )
 }
 
-function Panneau({ type, ouvert }: { type: 'musique' | 'messages'; ouvert: boolean }) {
+export function Panneau({ type, ouvert, integre }: { type: 'musique' | 'messages'; ouvert: boolean; integre?: boolean }) {
   const c = CONFIG[type]
   const [tous, setTous] = useState<Service[]>([])
   const actifs: string[] | undefined = useMagasin((e) => e.reglages.panneaux?.[type])
@@ -176,10 +176,14 @@ function Panneau({ type, ouvert }: { type: 'musique' | 'messages'; ouvert: boole
   const premiereFois = tous.length > 0 && !actifs
   return (
     <motion.div
-      className="verre fixed z-[58] flex flex-col"
-      style={{ right: 24, top: 96, bottom: 24, width: type === 'musique' ? 'min(760px, 56vw)' : 'min(640px, 50vw)', borderRadius: 28, background: 'color-mix(in srgb, var(--fond) 86%, transparent)', backdropFilter: 'blur(30px) saturate(180%)', pointerEvents: ouvert ? 'auto' : 'none' }}
+      className={integre ? 'h-screen flex flex-col' : 'verre fixed z-[58] flex flex-col'}
+      style={
+        integre
+          ? { background: 'color-mix(in srgb, var(--fond) 40%, transparent)' }
+          : { right: 24, top: 96, bottom: 24, width: type === 'musique' ? 'min(760px, 56vw)' : 'min(640px, 50vw)', borderRadius: 28, background: 'color-mix(in srgb, var(--fond) 86%, transparent)', backdropFilter: 'blur(30px) saturate(180%)', pointerEvents: ouvert ? 'auto' : 'none' }
+      }
       initial={false}
-      animate={ouvert ? { x: 0, opacity: 1 } : { x: 820, opacity: 0 }}
+      animate={ouvert || integre ? { x: 0, opacity: 1 } : { x: 820, opacity: 0 }}
       transition={{ type: 'spring', stiffness: 320, damping: 32 }}
       aria-hidden={!ouvert}
     >
@@ -203,7 +207,7 @@ function Panneau({ type, ouvert }: { type: 'musique' | 'messages'; ouvert: boole
           <button className="btn-verre w-8 h-8 flex items-center justify-center p-0" aria-label="Recharger" title="Recharger" onClick={() => actif && vues.current.get(actif)?.reload()}>
             <Icone nom="rafraichir" taille={13} />
           </button>
-          <button className="btn-verre w-8 h-8 flex items-center justify-center p-0" aria-label="Fermer le panneau" title={type === 'musique' ? 'Fermer (la musique continue)' : 'Fermer'} onClick={() => (jouer('whoosh'), maj({ panneau: null }))}>
+          <button className="btn-verre w-8 h-8 flex items-center justify-center p-0" aria-label="Fermer le panneau" title={type === 'musique' ? 'Fermer (la musique continue)' : 'Fermer'} onClick={() => (jouer('whoosh'), integre ? api('flottant:fermer', type) : maj({ panneau: null }))}>
             <Icone nom="fermer" taille={13} />
           </button>
         </div>

@@ -74,5 +74,7 @@
     "objectif": true
   },
   "videoFlottante": true,
-  "fondEcranWorkOS": true
+  "fondEcranWorkOS": true,
+  "barreFixe": false,
+  "toucheWindows": true
 }

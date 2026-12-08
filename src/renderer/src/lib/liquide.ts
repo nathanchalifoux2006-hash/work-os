@@ -46,8 +46,9 @@ function carte(w: number, h: number, r: number, bord: number): string {
       const ext = Math.hypot(Math.max(qx, 0), Math.max(qy, 0))
       const sdf = ext + Math.min(Math.max(qx, qy), 0) - r // < 0 à l'intérieur
       const dist = -sdf // distance au bord, vers l'intérieur
-      let dx = 0
-      let dy = 0
+      // Grossissement léger au centre (liquidGL : refraction 0,01 / magnify) : l'image est tirée vers le milieu
+      let dx = dist > 0 ? -(px / demiL) * 0.1 : 0
+      let dy = dist > 0 ? -(py / demiH) * 0.1 : 0
       if (dist > 0 && dist < bord) {
         // normale vers l'extérieur
         let nx = 0
@@ -59,10 +60,12 @@ function carte(w: number, h: number, r: number, bord: number): string {
         else ny = 1
         nx *= Math.sign(px) || 1
         ny *= Math.sign(py) || 1
+        // Biseau (liquidGL : bevelDepth / bevelWidth) : profil circulaire, doux à l'intérieur et très fort
+        // tout au bord, comme la tranche arrondie d'un vrai verre
         const t = 1 - dist / bord
-        const force = t * t * (3 - 2 * t) // courbe douce (smoothstep) : effet de lentille convexe
-        dx = -nx * force
-        dy = -ny * force
+        const force = 1 - Math.sqrt(Math.max(0, 1 - t * t))
+        dx += -nx * force * 0.9
+        dy += -ny * force * 0.9
       }
       const o = (j * cw + i) * 4
       d[o] = 128 + dx * 127
@@ -81,7 +84,8 @@ export function filtreLiquide(w: number, h: number, rayon: number, intensite = 1
   const W = Math.round(w)
   const H = Math.round(h)
   const r = Math.min(rayon, W / 2, H / 2)
-  const bord = Math.max(10, Math.min(34, Math.min(W, H) * 0.32))
+  // largeur du biseau : 15 % du plus petit côté (comme bevelWidth 0,15 de liquidGL)
+  const bord = Math.max(14, Math.min(48, Math.min(W, H) * 0.15))
   const cle = `${W}x${H}x${Math.round(r)}x${intensite}`
   const deja = cache.get(cle)
   if (deja) return deja
@@ -99,7 +103,7 @@ export function filtreLiquide(w: number, h: number, rayon: number, intensite = 1
   f.innerHTML = `
     <feImage href="${carte(W, H, r, bord)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="carte"/>
     <feDisplacementMap in="SourceGraphic" in2="carte" scale="${echelle}" xChannelSelector="R" yChannelSelector="G" result="r0"/>
-    <feDisplacementMap in="SourceGraphic" in2="carte" scale="${Math.round(echelle * 1.06)}" xChannelSelector="R" yChannelSelector="G" result="b0"/>
+    <feDisplacementMap in="SourceGraphic" in2="carte" scale="${Math.round(echelle * 1.1)}" xChannelSelector="R" yChannelSelector="G" result="b0"/>
     <feColorMatrix in="r0" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="rg"/>
     <feColorMatrix in="b0" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bl"/>
     <feBlend in="rg" in2="bl" mode="screen"/>`

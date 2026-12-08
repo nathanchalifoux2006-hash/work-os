@@ -1,0 +1,169 @@
+// Menu Démarrer de WorkOS (touche Windows ou logo de la barre du bas) : remplace celui de Windows.
+// - Toutes tes applis : raccourcis du menu Démarrer de Windows + logiciels détectés par WorkOS (y compris
+//   les applis « modernes » comme la Calculatrice). Recherche instantanée.
+// - Épinglées : celles que tu choisis (clic droit → Épingler).
+// - Récents : tes derniers fichiers ouverts (dossier « Récent » de Windows).
+// La touche Windows est interceptée par scripts/touche-windows.ps1 : un appui seul ouvre ce menu au lieu de
+// celui de Windows ; les raccourcis (Win+E, Win+Tab, Win+D…) continuent de marcher normalement.
+
+import { app, shell } from 'electron'
+import { spawn, ChildProcessWithoutNullStreams } from 'child_process'
+import { existsSync, readdirSync, statSync } from 'fs'
+import { join, basename, extname } from 'path'
+import { gerer } from './ipc'
+import { modules } from './modules'
+import { reglages } from './reglages'
+import { kvLire, kvEcrire } from './db'
+import { resultatScan } from './detection'
+import { lancerLogiciel } from './lanceur'
+import { dossierScripts } from './chemins'
+import { montrerDock } from './dock'
+import { basculerFlottant } from './flottants'
+
+interface AppDemarrer {
+  id: string // 'lnk:<chemin>' ou 'wos:<id logiciel>'
+  nom: string
+  icone?: string
+}
+
+const IGNORER = /(uninstall|désinstaller|desinstaller|readme|lisez|help|aide|manual|manuel|website|site web|license|licence|release notes|documentation|^ ?support)/i
+let cache: { t: number; liste: AppDemarrer[] } | null = null
+const icones = new Map<string, string>()
+
+function lnksDe(dossier: string, profondeur = 0): string[] {
+  if (!existsSync(dossier) || profondeur > 3) return []
+  const res: string[] = []
+  for (const n of readdirSync(dossier)) {
+    const c = join(dossier, n)
+    try {
+      if (statSync(c).isDirectory()) res.push(...lnksDe(c, profondeur + 1))
+      else if (/\.(lnk|url)$/i.test(n)) res.push(c)
+    } catch {
+      /* ignore */
+    }
+  }
+  return res
+}
+
+async function icone(chemin: string): Promise<string | undefined> {
+  if (icones.has(chemin)) return icones.get(chemin)
+  try {
+    let cible = chemin
+    if (/\.lnk$/i.test(chemin)) {
+      try {
+        const l = shell.readShortcutLink(chemin)
+        if (l.icon && existsSync(l.icon)) cible = l.icon
+        else if (l.target && existsSync(l.target)) cible = l.target
+      } catch {
+        /* raccourci spécial */
+      }
+    }
+    const i = (await app.getFileIcon(cible, { size: 'large' })).toDataURL()
+    icones.set(chemin, i)
+    return i
+  } catch {
+    return undefined
+  }
+}
+
+export async function applisDemarrer(): Promise<AppDemarrer[]> {
+  if (cache && Date.now() - cache.t < 120_000) return cache.liste
+  const dossiers = [join(process.env.ProgramData ?? 'C:\\ProgramData', 'Microsoft\\Windows\\Start Menu\\Programs'), join(app.getPath('appData'), 'Microsoft\\Windows\\Start Menu\\Programs')]
+  const vus = new Set<string>()
+  const liste: AppDemarrer[] = []
+  // d'abord les logiciels connus de WorkOS (beaux logos, applis modernes)
+  for (const l of resultatScan()?.logiciels ?? []) {
+    if (!l.installe || l.aliasDe || l.masque || l.special === 'interne') continue
+    vus.add(l.nom.toLowerCase())
+    liste.push({ id: 'wos:' + l.id, nom: l.nom, icone: l.icone ?? l.logoCouleur })
+  }
+  for (const f of dossiers.flatMap((d) => lnksDe(d))) {
+    const nom = basename(f, extname(f))
+    if (IGNORER.test(nom) || vus.has(nom.toLowerCase()) || /.url$/i.test(f)) continue
+    // seulement des programmes (pas les PDF, pages web ou dossiers de documentation)
+    try {
+      const cible = shell.readShortcutLink(f).target ?? ''
+      if (cible && !/.(exe|msc|bat|cmd)$/i.test(cible)) continue
+    } catch {
+      /* raccourci d'appli moderne : gardé */
+    }
+    vus.add(nom.toLowerCase())
+    liste.push({ id: 'lnk:' + f, nom })
+  }
+  liste.sort((a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' }))
+  // icônes des raccourcis (en parallèle, gardées en mémoire)
+  await Promise.all(liste.filter((a) => !a.icone && a.id.startsWith('lnk:')).map(async (a) => (a.icone = await icone(a.id.slice(4)))))
+  cache = { t: Date.now(), liste }
+  return liste
+}
+
+async function recents() {
+  const dossier = join(app.getPath('appData'), 'Microsoft\\Windows\\Recent')
+  if (!existsSync(dossier)) return []
+  const fichiers = readdirSync(dossier)
+    .filter((n) => /\.lnk$/i.test(n))
+    .map((n) => ({ c: join(dossier, n), t: statSync(join(dossier, n)).mtimeMs }))
+    .sort((a, b) => b.t - a.t)
+  const res: { nom: string; chemin: string; t: number; icone?: string }[] = []
+  for (const f of fichiers) {
+    if (res.length >= 8) break
+    try {
+      const cible = shell.readShortcutLink(f.c).target
+      if (!cible || !existsSync(cible) || statSync(cible).isDirectory()) continue
+      res.push({ nom: basename(cible), chemin: cible, t: f.t, icone: await icone(cible) })
+    } catch {
+      /* raccourci illisible */
+    }
+  }
+  return res
+}
+
+// ---------- Touche Windows ----------
+let crochet: ChildProcessWithoutNullStreams | null = null
+function brancherToucheWindows() {
+  const script = join(dossierScripts(), 'touche-windows.ps1')
+  if (!existsSync(script)) return
+  crochet = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', script], { windowsHide: true })
+  let tampon = ''
+  crochet.stdout.on('data', (d) => {
+    tampon += d.toString()
+    const lignes = tampon.split(/\r?\n/)
+    tampon = lignes.pop() ?? ''
+    for (const l of lignes)
+      if (l.trim() === 'WIN') {
+        montrerDock()
+        basculerFlottant('demarrer')
+      }
+  })
+  crochet.on('exit', () => (crochet = null))
+}
+
+modules.push({
+  nom: 'demarrer',
+  demarrer({ kiosque }) {
+    gerer('demarrer:applis', () => applisDemarrer())
+    gerer('demarrer:recents', () => recents())
+    gerer('demarrer:lancer', async (id: string) => {
+      if (id.startsWith('wos:')) return lancerLogiciel(id.slice(4))
+      const err = await shell.openPath(id.slice(4))
+      if (err) throw new Error(err)
+      return { ok: true }
+    })
+    gerer('demarrer:ouvrir-fichier', (chemin: string) => shell.openPath(chemin))
+    gerer('demarrer:epingles', () => kvLire<string[]>('epinglesDemarrer', []))
+    gerer('demarrer:epingler', (id: string, oui: boolean) => {
+      const l = new Set(kvLire<string[]>('epinglesDemarrer', []))
+      oui ? l.add(id) : l.delete(id)
+      kvEcrire('epinglesDemarrer', [...l])
+      return [...l]
+    })
+    // jamais pendant les tests ni en développement (sauf test explicite) : on ne touche pas à ton clavier
+    const permis = (app.isPackaged || process.env.WORKOS_TEST_TOUCHE) && !process.env.WORKOS_CAPTURE && !kiosque
+    if (permis && reglages().toucheWindows !== false) brancherToucheWindows()
+    // préparation de la liste en arrière-plan : le menu s'ouvre sans attendre
+    setTimeout(() => applisDemarrer().catch(() => {}), 9000)
+  },
+  arreter() {
+    crochet?.kill()
+  }
+})

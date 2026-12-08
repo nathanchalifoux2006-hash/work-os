@@ -6,6 +6,7 @@ import { reglerSons } from './lib/sons'
 import { maj, useMagasin } from './lib/store'
 import { PanneauIA } from './ia/PanneauIA'
 import { Dock } from './Dock'
+import { Flottant } from './Flottant'
 
 function useEtatPartage() {
   useEffect(() => {
@@ -22,6 +23,7 @@ export function Vues({ vue }: { vue: string }) {
     document.documentElement.classList.add('vue-secondaire')
   }, [])
   if (vue === 'dock') return <Dock />
+  if (vue === 'flottant') return <Flottant vue={(new URLSearchParams(location.hash.split('?')[1]).get('vue') ?? 'centre') as any} />
   if (vue === 'ia') return <IAFlottant />
   return null
 }

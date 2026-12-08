@@ -6,6 +6,7 @@ import { BarreHaut } from './composants/BarreHaut'
 import { InfoBulles } from './composants/InfoBulles'
 import { Etagere } from './composants/Etagere'
 import { brancherFondEcran } from './lib/fondEcran'
+import { brancherInclinaison } from './lib/inclinaison'
 import { EcranObjectif } from './composants/Objectif'
 import { CreationMotDePasse, DemandeMotDePasse } from './composants/MotDePasse'
 import { Quitter } from './composants/Quitter'
@@ -21,7 +22,7 @@ import { EcranLancement } from './composants/Lancement'
 import { Palette } from './composants/Palette'
 import { VerrouSession } from './composants/VerrouSession'
 import { api, dansPlage, ecouter } from './lib/api'
-import { definirSonsPersos, jouer, reglerSons } from './lib/sons'
+import { definirSonsPersos, definirPack, jouer, reglerSons } from './lib/sons'
 import { demanderJeton, lire, maj, ouvrirNavigateur, ouvrirPanneau, useMagasin, toast as afficherToast } from './lib/store'
 
 type Etape = 'chargement' | 'intro' | 'mdp' | 'objectif' | 'app'
@@ -150,6 +151,7 @@ export function App() {
     api('sons:liste').then((s) => {
       if (!s) return
       definirSonsPersos(s.ui)
+      definirPack(s.pack ?? [], lire().reglages.sons?.style !== 'synthese')
       definirFichiersAmbiance(s.ambiance)
       restaurerAmbiance()
     })
@@ -164,8 +166,10 @@ export function App() {
       ecouter('premier-plan', (actif: boolean) => document.documentElement.classList.toggle('en-pause', !actif)),
       // X ou Alt+F4 sur la fenêtre : même chemin que le bouton Quitter (verrou, mot de passe, confirmation)
       ecouter('demander-quitter', () => demanderQuitter()),
+      ecouter('ouvrir-reglages', () => ouvrirReglages()),
       ecouter('ouvrir-panneau', (p: 'musique' | 'messages') => ouvrirPanneau(p)),
       brancherFondEcran(),
+      brancherInclinaison(),
       ecouter('notification', (d: { titre: string; texte: string }) => (jouer('pop'), afficherToast(d.titre + ' · ' + d.texte, 'info'))),
       ecouter('kiosque-ferme', (d) => afficherToast(`${d.exe} a été fermé (${d.raison}). Reste concentré !`, 'info')),
       ecouter('installation', (d) =>

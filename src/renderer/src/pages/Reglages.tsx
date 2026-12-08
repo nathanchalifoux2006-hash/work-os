@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { Curseur, Verre } from '../composants/Verre'
 import { Icone } from '../composants/Icone'
 import { api } from '../lib/api'
-import { jouer } from '../lib/sons'
+import { definirPack, jouer } from '../lib/sons'
 import { demanderJeton, maj, toast, useMagasin } from '../lib/store'
 
 function Section({ titre, icone, children }: { titre: string; icone: string; children: React.ReactNode }) {
@@ -153,6 +153,12 @@ export function Reglages() {
           <Ligne label="Navigateur" aide="Intégré, ou ton vrai navigateur (profil « WorkOS » : tes mots de passe y sont gardés), surveillé par WorkOS avec les mêmes sites autorisés.">
             <ChoixNavigateur valeur={r.navigateurExterne ?? ''} changer={(v) => sauver({ navigateurExterne: v || null })} />
           </Ligne>
+          <Ligne label="Barre du bas verrouillée" aide="Toute la largeur, toujours visible, comme la barre de Windows : les fenêtres agrandies s’arrêtent au-dessus.">
+            <Interrupteur label="Barre verrouillée" valeur={r.barreFixe === true} changer={(v) => sauver({ barreFixe: v })} />
+          </Ligne>
+          <Ligne label="Touche Windows" aide="Ouvre le menu Démarrer de WorkOS au lieu de celui de Windows (Win+E, Win+Tab… restent normaux). Prend effet au prochain démarrage.">
+            <Interrupteur label="Touche Windows vers WorkOS" valeur={r.toucheWindows !== false} changer={(v) => sauver({ toucheWindows: v })} />
+          </Ligne>
           <Ligne label="Fond d’écran WorkOS" aide="Ton fond d’écran Windows est remplacé par celui de WorkOS (Win+Tab ne montre plus ton bureau). Remis à la fermeture. Prend effet au prochain démarrage.">
             <Interrupteur label="Fond d’écran WorkOS" valeur={r.fondEcranWorkOS !== false} changer={(v) => sauver({ fondEcranWorkOS: v })} />
           </Ligne>
@@ -190,6 +196,31 @@ export function Reglages() {
           </Ligne>
           <Ligne label="Muet">
             <Interrupteur label="Muet" valeur={!!r.sons?.muet} changer={(v) => api('reglages:modifier', { sons: { muet: v } }).then((x) => maj({ reglages: x }))} />
+          </Ligne>
+          <Ligne label="Style des sons" aide="Verre : sons enregistrés (pack Kenney, CC0). Synthèse : les anciens sons générés.">
+            <span className="flex gap-1">
+              {(
+                [
+                  ['verre', 'Verre'],
+                  ['synthese', 'Synthèse']
+                ] as const
+              ).map(([id, nom]) => (
+                <button
+                  key={id}
+                  className="border-0 rounded-full h-9 px-3 text-[13px]"
+                  style={{ background: (r.sons?.style ?? 'verre') === id ? 'var(--bouton)' : 'var(--piste)', color: (r.sons?.style ?? 'verre') === id ? 'var(--bouton-texte)' : 'var(--texte)' }}
+                  onClick={async () => {
+                    const x = await api('reglages:modifier', { sons: { style: id } })
+                    maj({ reglages: x })
+                    const s = await api('sons:liste')
+                    definirPack(s?.pack ?? [], id === 'verre')
+                    jouer('coche')
+                  }}
+                >
+                  {nom}
+                </button>
+              ))}
+            </span>
           </Ligne>
           <Ligne label="Animations réduites">
             <Interrupteur label="Animations réduites" valeur={!!r.animationsReduites} changer={(v) => api('reglages:modifier', { animationsReduites: v }).then((x) => maj({ reglages: x }))} />

@@ -1,0 +1,10 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 12000, "js": "(async () => { await window.workos.appeler('reduire'); await window.workos.appeler('flottant:basculer', 'demarrer'); return 'ok' })()" },
+  { "attente": 2500, "nom": "i1-demarrer", "ecran": [0, 0, 1920, 1080] },
+  { "attente": 200, "fenetre": "vue=demarrer", "js": "(() => { const i = document.querySelector('input'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'cal'); i.dispatchEvent(new Event('input', { bubbles: true })); return document.querySelectorAll('button').length + ' boutons' })()" },
+  { "attente": 1000, "nom": "i2-recherche", "ecran": [0, 0, 1920, 1080] },
+  { "attente": 300, "js": "(async () => { await window.workos.appeler('flottant:basculer', 'centre'); return 'ok' })()" },
+  { "attente": 2000, "nom": "i3-centre", "ecran": [0, 0, 1920, 1080] }
+]

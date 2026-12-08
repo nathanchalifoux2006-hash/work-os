@@ -11,7 +11,7 @@ import { enregistrerIpcBase } from './ipc'
 import { initialiserEtat, tickPomodoro, etatPartage, terminerSession } from './etat'
 import { reglages } from './reglages'
 import { arreterHelper } from './helper'
-import { dossierSons } from './chemins'
+import { dossierSons, dossierRessources } from './chemins'
 import { modules } from './modules'
 import { lancerCapture } from './capture'
 import { enregistrerIpcProjets } from './projets'
@@ -28,6 +28,8 @@ import './systeme'
 import './fondEcran'
 import './appsFond'
 import './navigateurExterne'
+import './flottants'
+import './demarrer'
 
 // --- Modes ---
 // MODE_DEV=1 : verrouillage toujours désactivé (développement).
@@ -77,8 +79,10 @@ app.whenReady().then(async () => {
   protocol.handle('workos-son', async (req) => {
     const u = new URL(req.url)
     const rel = decodeURIComponent(u.hostname + u.pathname)
-    const f = normalize(join(dossierSons(), rel))
-    if (!f.startsWith(normalize(dossierSons())) || !existsSync(f)) return new Response('', { status: 404 })
+    // pack/ : sons d'interface fournis avec WorkOS (Kenney, CC0) ; sinon tes propres sons
+    const base = u.hostname === 'pack' ? dossierRessources('assets', 'sons-ui') : dossierSons()
+    const f = normalize(join(base, u.hostname === 'pack' ? decodeURIComponent(u.pathname) : rel))
+    if (!f.startsWith(normalize(base)) || !existsSync(f)) return new Response('', { status: 404 })
     const r = await net.fetch(pathToFileURL(f).toString())
     return new Response(r.body, { status: r.status, headers: { 'Content-Type': r.headers.get('Content-Type') ?? 'audio/mpeg', 'Access-Control-Allow-Origin': '*' } })
   })

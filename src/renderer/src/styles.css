@@ -35,10 +35,10 @@
   --texte: #eef1f7;
   --texte2: #9aa3b8;
   --texte3: #c3cadb;
-  --verre-haut: rgba(40, 46, 62, 0.55);
-  --verre-bas: rgba(24, 28, 40, 0.32);
-  --verre-bord: rgba(255, 255, 255, 0.12);
-  --verre-reflet: rgba(255, 255, 255, 0.18);
+  --verre-haut: rgba(44, 50, 68, 0.58);
+  --verre-bas: rgba(22, 26, 38, 0.38);
+  --verre-bord: rgba(255, 255, 255, 0.14);
+  --verre-reflet: rgba(255, 255, 255, 0.22);
   --ombre: rgba(0, 0, 0, 0.45);
   --piste: rgba(255, 255, 255, 0.09);
   --bouton: #eef1f7;
@@ -123,11 +123,13 @@ a {
 .verre {
   background: linear-gradient(165deg, var(--verre-haut), var(--verre-bas));
   border: 1px solid transparent;
+  /* ombres en couches, très diffuses (comme sur iOS / macOS) : une ombre de contact + une ombre lointaine */
   box-shadow:
     inset 0 1px 1px var(--verre-reflet),
     inset 0 -1px 1px rgba(20, 30, 60, 0.05),
     inset 0 0 22px rgba(255, 255, 255, 0.22),
-    0 12px 40px -12px var(--ombre);
+    0 1px 2px rgba(20, 30, 60, 0.06),
+    0 18px 50px -18px var(--ombre);
   backdrop-filter: blur(var(--flou)) saturate(190%);
 }
 
@@ -139,7 +141,11 @@ a {
   border-radius: inherit;
   padding: 1.2px;
   pointer-events: none;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.25) 30%, rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.55) 100%);
+  /* Reflet du bord : la lumière accroche la tranche du verre du côté de la souris (comme iOS 26), en plus
+     du reflet fixe venu d'en haut à gauche. --mx / --my sont mis à jour au survol (lib/api.ts, reflet). */
+  background:
+    radial-gradient(220px circle at var(--mx, 30%) var(--my, -20%), rgba(255, 255, 255, 0.95), transparent 70%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.2) 30%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.45) 100%);
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -153,7 +159,9 @@ a {
 }
 
 .sombre .verre::after {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.06) 35%, rgba(255, 255, 255, 0.02) 60%, rgba(255, 255, 255, 0.2));
+  background:
+    radial-gradient(220px circle at var(--mx, 30%) var(--my, -20%), rgba(255, 255, 255, 0.55), transparent 70%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.06) 35%, rgba(255, 255, 255, 0.02) 60%, rgba(255, 255, 255, 0.2));
 }
 
 .verre::before {
@@ -175,22 +183,55 @@ a {
   opacity: 1;
 }
 
+/* Effet 3D au survol (inspiré de liquidGL : inclinaison de 5° au plus vers la souris, retour en 400 ms).
+   --rx / --ry sont réglés par lib/inclinaison.ts ; les éléments .profondeur à l'intérieur glissent un peu
+   plus que leur carte : on dirait qu'ils flottent au-dessus (parallaxe). */
 .souleve {
+  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition:
-    transform 0.5s cubic-bezier(0.3, 1.5, 0.45, 1),
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 0.4s;
 }
 
 .souleve:hover {
-  transform: translateY(-4px) scale(1.02);
+  transform: perspective(800px) translateY(-4px) scale(1.02) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   box-shadow:
     inset 0 1px 0 var(--verre-reflet),
-    0 22px 50px -16px var(--ombre);
+    calc(var(--px, 0px) * -2) calc(22px - var(--py, 0px) * 2) 50px -16px var(--ombre);
 }
 
 .souleve:active {
-  transform: scale(0.96);
+  transform: perspective(800px) scale(0.96) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition-duration: 0.12s;
+}
+
+.souleve .profondeur {
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.reduit .souleve,
+.reduit .souleve:hover {
+  transform: none;
+}
+
+/* Petits menus flottants (calendrier, menus contextuels, étagère…) : même verre que les panneaux.
+   Fond teinté, flou fort, liseré lumineux et reflet en haut, comme les menus de macOS / iOS. */
+.menu-verre {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 38%),
+    color-mix(in srgb, var(--fond) 74%, transparent);
+  backdrop-filter: blur(30px) saturate(190%);
+  border: 1px solid var(--verre-bord);
+  box-shadow:
+    inset 0 1px 0 var(--verre-reflet),
+    inset 0 0 18px rgba(255, 255, 255, 0.08),
+    0 24px 60px -20px var(--ombre);
+}
+.sombre .menu-verre {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 38%),
+    color-mix(in srgb, var(--fond) 78%, transparent);
 }
 
 .btn-noir {
@@ -505,4 +546,18 @@ webview {
 input[type='date']::-webkit-calendar-picker-indicator {
   opacity: 0.45;
   cursor: pointer;
+}
+
+/* Mode « Personnaliser » de l'accueil : les widgets tremblent légèrement, comme les icônes sur iPhone */
+.tremble {
+  animation: trembler 0.32s ease-in-out infinite alternate;
+  cursor: grab;
+}
+@keyframes trembler {
+  from {
+    transform: rotate(-0.35deg);
+  }
+  to {
+    transform: rotate(0.35deg);
+  }
 }

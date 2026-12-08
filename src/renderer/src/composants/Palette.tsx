@@ -110,8 +110,8 @@ export function Palette() {
       {ouvert && (
         <motion.div className="fixed inset-0 z-[150] flex justify-center pt-[14vh]" style={{ background: 'rgba(15,20,36,.18)', backdropFilter: 'blur(4px)' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(e) => e.target === e.currentTarget && setOuvert(false)}>
           <motion.div
-            className="verre flex flex-col overflow-hidden"
-            style={{ width: 640, maxWidth: '92vw', height: 'fit-content', borderRadius: 26, background: 'linear-gradient(165deg, var(--verre-haut), var(--verre-haut))', backdropFilter: 'blur(30px) saturate(190%)' }}
+            className="menu-verre flex flex-col overflow-hidden"
+            style={{ width: 640, maxWidth: '92vw', height: 'fit-content', borderRadius: 26 }}
             initial={{ y: -14, scale: 0.97 }}
             animate={{ y: 0, scale: 1 }}
             exit={{ y: -10, scale: 0.97 }}

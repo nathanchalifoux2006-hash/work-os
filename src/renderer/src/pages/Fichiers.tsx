@@ -404,8 +404,8 @@ export function Fichiers() {
       <AnimatePresence>
         {menu && (
           <motion.div
-            className="verre fixed z-[90] p-2 flex flex-col gap-0.5 min-w-[220px]"
-            style={{ left: Math.min(menu.x, window.innerWidth - 240), top: Math.min(menu.y, window.innerHeight - 320), borderRadius: 16, background: 'linear-gradient(165deg, var(--verre-haut), var(--verre-haut))', backdropFilter: 'blur(24px) saturate(180%)' }}
+            className="menu-verre fixed z-[90] p-2 flex flex-col gap-0.5 min-w-[220px]"
+            style={{ left: Math.min(menu.x, window.innerWidth - 240), top: Math.min(menu.y, window.innerHeight - 320), borderRadius: 16 }}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}

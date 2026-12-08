@@ -156,7 +156,7 @@ export function Categories() {
               onClick={() => choisirCategorie(c.id)}
               onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && choisirCategorie(c.id)}
             >
-              <span className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: s ? c.couleur : rgba(c.couleur, 0.12), transition: 'background .35s' }}>
+              <span className="profondeur w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: s ? c.couleur : rgba(c.couleur, 0.12), transition: 'background .35s' }}>
                 <Icone nom={c.icone} taille={20} couleur={s ? '#fff' : c.couleur} />
               </span>
               <span className="text-[14px] font-semibold leading-tight" style={{ color: 'var(--texte)' }}>
@@ -226,8 +226,8 @@ export function Categories() {
       <AnimatePresence>
         {menu && (
           <motion.div
-            className="verre fixed z-50 p-2 flex flex-col gap-1"
-            style={{ left: menu.x, top: menu.y, borderRadius: 16, background: 'linear-gradient(165deg, var(--verre-haut), var(--verre-haut))' }}
+            className="menu-verre fixed z-50 p-2 flex flex-col gap-1"
+            style={{ left: menu.x, top: menu.y, borderRadius: 16 }}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}

@@ -1,0 +1,8 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 30000, "js": "'classes=' + document.documentElement.className + ' | ' + document.getAnimations().filter(a => a.playState === 'running').map(a => (a.animationName || a.transitionProperty || a.constructor.name) + ':' + String(a.effect?.target?.className?.baseVal ?? a.effect?.target?.className ?? '').slice(0, 40)).join(' ; ')" },
+  { "attente": 300, "js": "window.workos.appeler('debug:cpu', 5).then(r => 'AVANT ' + JSON.stringify(r))" },
+  { "attente": 6000, "js": "document.getAnimations().forEach(a => a.cancel()); window.workos.appeler('debug:cpu', 5).then(r => 'SANS_ANIMS ' + JSON.stringify(r))" },
+  { "attente": 6000, "js": "'fin'" }
+]

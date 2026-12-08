@@ -11,8 +11,8 @@ import { gerer } from './ipc'
 import { modules } from './modules'
 import { kvLire, kvEcrire } from './db'
 import { reglages } from './reglages'
-import { etatBarre, definirEtatBarre, cacherBarre, montrerBarre, restaurerBarreSynchrone, fermerFenetre } from './helper'
-import { fenetresOuvertes } from './lanceur'
+import { etatBarre, definirEtatBarre, cacherBarre, montrerBarre, restaurerBarreSynchrone, fermerFenetre, listerFenetres, poserAppBar, retirerAppBar, retirerAppBarSynchrone } from './helper'
+import { exeVersLogiciel } from './detection'
 import { allerA } from './premierPlan'
 import { fenetreCourante } from './surveillance'
 import { resultatScan } from './detection'
@@ -44,14 +44,59 @@ function largeurDock() {
   // logo + objectif + séparateurs + apps + minuteur et musique
   // + boutons IA, Messages, Réglages et conversations épinglées
   const conversations = Math.min(4, (reglages().conversations ?? []).length)
-  return Math.min(1600, 520 + 150 + conversations * 42 + (avecObjectif ? 210 : 0) + Math.max(1, ouverts.length) * 54)
+  return Math.min(1600, 520 + 150 + conversations * 42 + (avecObjectif ? 210 : 0) + Math.max(1, new Set(toutes.map((o) => (o.chemin || o.exe).toLowerCase())).size) * 54)
+}
+
+/** Barre « verrouillée » (réglage barreFixe) : toute la largeur, toujours visible, place réservée comme la barre de Windows. */
+export function barreFixe() {
+  return reglages().barreFixe === true
 }
 
 function positions() {
   const zone = screen.getPrimaryDisplay().bounds
+  if (barreFixe()) return { l: zone.width, x: zone.x, yVisible: zone.y + zone.height - HAUTEUR, yCache: zone.y + zone.height - HAUTEUR }
   const l = largeurDock()
   const x = Math.round(zone.x + (zone.width - l) / 2)
   return { l, x, yVisible: zone.y + zone.height - HAUTEUR - MARGE, yCache: zone.y + zone.height + 4 }
+}
+
+/** Où se trouve la barre (pour placer les menus flottants juste au-dessus). */
+export function zoneDock() {
+  const p = positions()
+  return { x: p.x, l: p.l, yHaut: p.yVisible }
+}
+
+// Barre verrouillée : sa place est réservée (AppBar de Windows), les fenêtres agrandies s'arrêtent au-dessus.
+let appbarHwnd = 0
+function majAppBar() {
+  if (!dock || dock.isDestroyed()) return
+  const voulu = barreFixe() && !process.env.WORKOS_CAPTURE
+  if (voulu && !appbarHwnd) {
+    const b = dock.getNativeWindowHandle()
+    appbarHwnd = b.length >= 8 ? Number(b.readBigUInt64LE(0)) : b.readUInt32LE(0)
+    poserAppBar(appbarHwnd, Math.round(HAUTEUR * screen.getPrimaryDisplay().scaleFactor)).catch(() => {})
+    placer()
+    definirVisible(true)
+    dock.webContents.send('dock-fixe', true)
+  } else if (!voulu && appbarHwnd) {
+    retirerAppBar(appbarHwnd).catch(() => {})
+    appbarHwnd = 0
+    placer()
+    dock.webContents.send('dock-fixe', false)
+  }
+}
+
+/** Un menu flottant est ouvert : la barre reste affichée. */
+let garde = false
+export function garderDock(v: boolean) {
+  garde = v
+  if (v) definirVisible(true)
+}
+
+/** Touche Windows : la barre apparaît (et le menu Démarrer de WorkOS s'ouvre). */
+export function montrerDock() {
+  derniereProximite = Date.now() + 1500
+  definirVisible(true)
 }
 
 /**
@@ -122,6 +167,7 @@ function definirVisible(v: boolean) {
 /** Toutes les 100 ms : la souris touche-t-elle le bas de l'écran ? (pas quand WorkOS est devant : il a déjà tout) */
 function suivreSouris() {
   if (!dock || testForce) return
+  if (garde || barreFixe()) return definirVisible(true)
   const p = screen.getCursorScreenPoint()
   const principal = screen.getPrimaryDisplay().bounds
   const d = screen.getDisplayNearestPoint(p).bounds
@@ -136,13 +182,35 @@ function suivreSouris() {
   } else if (visible && Date.now() - derniereProximite > 600) definirVisible(false)
 }
 
+// Toutes les applis ouvertes sur l'ordinateur (pas seulement celles du catalogue de WorkOS) : pour un développeur,
+// son propre programme en cours de test doit apparaître dans la barre. Seules les fenêtres internes de Windows sont ignorées.
+const EXCLUS = /^(workos|electron|textinputhost|shellexperiencehost|searchhost|startmenuexperiencehost|lockapp|searchui|systemsettingsbroker|nvidia share|nvidia overlay|widgets|gamebar|windowsinternal\.composableshell\.experiences\.textinput\.inputapp)\.exe$/i
+let toutes: (FenetreOuverte & { chemin?: string; nom?: string })[] = []
+const icones = new Map<string, string | null>()
+
+function nomDeFenetre(f: { exe: string; titre: string }) {
+  if (/^applicationframehost\.exe$/i.test(f.exe)) return f.titre
+  const parties = f.titre.split(/\s[-—–|]\s/)
+  const fin = parties[parties.length - 1]?.trim()
+  return parties.length > 1 && fin && fin.length <= 32 ? fin : f.exe.replace(/\.exe$/i, '').replace(/^./, (c) => c.toUpperCase())
+}
+
 async function majOuverts() {
-  const liste = await fenetresOuvertes().catch(() => [] as FenetreOuverte[])
-  const avant = JSON.stringify(ouverts.map((o) => o.hwnd))
-  ouverts = liste
+  const brut = (await listerFenetres().catch(() => [])).filter((f) => f?.exe && !EXCLUS.test(f.exe) && f.titre?.trim())
+  const liste = brut
+    .map((f) => ({ hwnd: f.hwnd, pid: f.pid, exe: f.exe, titre: f.titre, chemin: f.chemin, logicielId: exeVersLogiciel(f.exe, f.chemin, f.titre)?.id }))
+  const avant = JSON.stringify(toutes.map((o) => o.hwnd))
+  toutes = liste
+  ouverts = liste.filter((o) => o.logicielId)
+  // icônes des applis inconnues de WorkOS : celle de leur .exe
+  for (const o of liste)
+    if (!o.logicielId && o.chemin && !icones.has(o.chemin)) {
+      icones.set(o.chemin, null)
+      app.getFileIcon(o.chemin, { size: 'large' }).then((i) => (icones.set(o.chemin!, i.toDataURL()), (derniereSignature = ''), envoyer())).catch(() => {})
+    }
   // la barre existe dès que WorkOS tourne (minuteur, musique, retour à l'accueil) ; elle reste cachée sous l'écran
   const d = creerDock()
-  if (JSON.stringify(ouverts.map((o) => o.hwnd)) !== avant) placer()
+  if (JSON.stringify(toutes.map((o) => o.hwnd)) !== avant) placer()
   if (d && !d.isVisible()) d.showInactive()
   envoyer()
 }
@@ -150,10 +218,10 @@ async function majOuverts() {
 function envoyer() {
   const scan = resultatScan()
   const actif = fenetreCourante()?.hwnd
-  const donnees = ouverts.map((o) => {
+  const donnees = toutes.map((o) => {
     const l = scan?.logiciels.find((x) => x.id === o.logicielId)
     const couleur = scan?.categories.find((c) => c.id === l?.categories[0])?.couleur ?? '#5B6478'
-    return { ...o, nom: l?.nom ?? o.exe, icone: l?.icone ?? l?.logoCouleur, logo: l?.logoFichier, couleur, actif: o.hwnd === actif }
+    return { ...o, nom: l?.nom ?? nomDeFenetre(o), icone: l?.icone ?? l?.logoCouleur ?? (o.chemin ? icones.get(o.chemin) ?? undefined : undefined), logo: l?.logoFichier, couleur, actif: o.hwnd === actif }
   })
   // n'envoie que si quelque chose a changé (évite de redessiner l'interface chaque seconde)
   const signature = JSON.stringify(donnees.map((d) => [d.hwnd, d.titre, d.actif]))
@@ -200,9 +268,7 @@ modules.push({
       creerFenetreIA()
       diffuser('ia-detache', true)
     })
-    gerer('dock:messages', () => (montrerAccueil(), diffuser('ouvrir-panneau', 'messages')))
-    gerer('dock:conversation', (cv: any) => (montrerAccueil(), diffuser('ouvrir-conversation', cv)))
-    gerer('dock:reglages', () => (montrerAccueil(), diffuser('ouvrir-centre')))
+    // Messages, conversations et réglages : fenêtres flottantes (voir flottants.ts)
     gerer('barre:restaurer', () => restaurerBarreWindows())
     if (process.env.WORKOS_CAPTURE) gerer('dock:test-visible', (v: boolean) => (testForce = v, definirVisible(v)))
     // En mode kiosque il n'y a pas de barre Windows (le bureau est remplacé) ; dans les tests automatiques on n'y touche pas.
@@ -222,7 +288,9 @@ modules.push({
         nbConversations = n
         placer()
       }
+      majAppBar()
     }, 1000)
+    app.on('will-quit', () => appbarHwnd && retirerAppBarSynchrone(appbarHwnd))
     const cacher = !kiosque && !process.env.WORKOS_CAPTURE && reglages().cacherBarreWindows !== false
     if (cacher) cacherBarreWindows()
     // Filets de sécurité : la barre revient même si WorkOS s'arrête brutalement.

@@ -1,0 +1,22 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 2000, "nom": "j1-accueil" },
+  { "attente": 200, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Personnaliser')?.click(); 'ok'" },
+  { "attente": 900, "nom": "j2-personnaliser" },
+  { "attente": 200, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Ajouter un widget'))?.click(); 'ok'" },
+  { "attente": 900, "nom": "j3-galerie" },
+  { "attente": 200, "js": "[...document.querySelectorAll('[role=dialog] button')].find(b => b.textContent.startsWith('Horloge'))?.click(); 'ok'" },
+  { "attente": 600, "js": "[...document.querySelectorAll('[role=dialog] button, button')].find(b => b.textContent.includes('Ajouter un widget'))?.click(); 'ok'" },
+  { "attente": 600, "js": "[...document.querySelectorAll('[role=dialog] button')].find(b => b.textContent.startsWith('Notes rapides'))?.click(); 'ok'" },
+  { "attente": 600, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Terminé')?.click(); 'ok'" },
+  { "attente": 1200, "nom": "j4-avec-widgets" },
+  { "attente": 200, "js": "(async () => { const r = await window.workos.appeler('reglages:modifier', { palette: 'graphite' }); location.reload(); return 'ok' })()" },
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 2500, "nom": "j5-sombre" },
+  { "attente": 200, "js": "(async () => { await window.workos.appeler('reglages:modifier', { barreFixe: true }); await window.workos.appeler('reduire'); return 'ok' })()" },
+  { "attente": 4000, "nom": "j6-barre-fixe", "ecran": [0, 960, 1920, 120] },
+  { "attente": 200, "js": "(async () => { await window.workos.appeler('reglages:modifier', { barreFixe: false }); return 'ok' })()" },
+  { "attente": 2500, "js": "'fin'" }
+]

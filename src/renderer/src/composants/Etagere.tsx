@@ -125,8 +125,8 @@ function Ligne({ t, retirer }: { t: Telechargement; retirer: () => void }) {
       <AnimatePresence>
         {choix && (
           <motion.div
-            className="absolute right-0 bottom-full mb-2 p-2 flex flex-col gap-1 z-10"
-            style={{ width: 260, borderRadius: 16, background: 'color-mix(in srgb, var(--fond) 92%, transparent)', backdropFilter: 'blur(24px)', border: '1px solid var(--verre-bord)', boxShadow: '0 16px 40px -16px var(--ombre)' }}
+            className="menu-verre absolute right-0 bottom-full mb-2 p-2 flex flex-col gap-1 z-10"
+            style={{ width: 260, borderRadius: 16 }}
             initial={{ opacity: 0, y: 6, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0 }}

@@ -79,17 +79,13 @@ export function ChampDate({ valeur, changer, libelle = 'Échéance', largeur = 1
           {ouvert && (
             <motion.div
               data-calendrier
-              className="fixed z-[150] p-3 flex flex-col gap-2"
+              className="menu-verre fixed z-[150] p-3 flex flex-col gap-2"
               style={{
                 left: pos.x,
                 top: pos.y,
                 y: pos.dessus ? '-100%' : 0,
                 width: 280,
                 borderRadius: 20,
-                background: 'color-mix(in srgb, var(--fond) 86%, transparent)',
-                backdropFilter: 'blur(30px) saturate(190%)',
-                border: '1px solid var(--verre-bord)',
-                boxShadow: '0 24px 60px -20px var(--ombre), inset 0 1px 0 var(--verre-reflet)',
                 transformOrigin: pos.dessus ? 'bottom left' : 'top left'
               }}
               initial={{ opacity: 0, scale: 0.94 }}

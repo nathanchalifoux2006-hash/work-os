@@ -12,7 +12,7 @@ import type { useEtatSysteme } from './BarreHaut'
 
 type Sys = ReturnType<typeof useEtatSysteme>
 
-export function CentreControle({ sys, fermer, quitter, ouvrirReglages, basculerNuit }: { sys: Sys; fermer: () => void; quitter: () => void; ouvrirReglages: () => void; basculerNuit: () => void }) {
+export function CentreControle({ sys, fermer, quitter, ouvrirReglages, basculerNuit, integre }: { sys: Sys; fermer: () => void; quitter: () => void; ouvrirReglages: () => void; basculerNuit: () => void; integre?: boolean }) {
   const nuit = useMagasin((e) => e.etat?.nuitActive)
   const palettes = useMagasin((e) => e.theme?.palettes)
   const palette = useMagasin((e) => e.reglages.palette ?? 'verre')
@@ -28,6 +28,11 @@ export function CentreControle({ sys, fermer, quitter, ouvrirReglages, basculerN
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && fermer()
+    if (integre) {
+      // fenêtre flottante (barre du bas) : elle se ferme d'elle-même quand on clique ailleurs
+      window.addEventListener('keydown', k)
+      return () => window.removeEventListener('keydown', k)
+    }
     const clic = (e: MouseEvent) => !(e.target as HTMLElement).closest('[data-centre]') && !(e.target as HTMLElement).closest('[aria-label="Centre de contrôle"]') && fermer()
     window.addEventListener('keydown', k)
     window.addEventListener('mousedown', clic)
@@ -46,11 +51,15 @@ export function CentreControle({ sys, fermer, quitter, ouvrirReglages, basculerN
   const tuile = (actif: boolean): React.CSSProperties => ({ background: actif ? 'var(--accent)' : 'var(--piste)', color: actif ? '#fff' : 'var(--texte)' })
   const liste = Object.entries(palettes ?? {}).filter(([k]) => !k.startsWith('_')) as [string, any][]
 
-  return createPortal(
+  const contenu = (
     <motion.div
       data-centre
-      className="verre fixed z-[80] p-4 flex flex-col gap-4"
-      style={{ top: pos.top, right: pos.right, transformOrigin: 'top right', width: 360, maxHeight: `calc(100vh - ${pos.top + 16}px)`, overflowY: 'auto', borderRadius: 26, background: 'linear-gradient(165deg, color-mix(in srgb, var(--fond) 62%, transparent), color-mix(in srgb, var(--fond) 78%, transparent))', backdropFilter: 'blur(40px) saturate(190%)' }}
+      className={integre ? 'p-4 flex flex-col gap-4' : 'verre fixed z-[80] p-4 flex flex-col gap-4'}
+      style={
+        integre
+          ? { background: 'color-mix(in srgb, var(--fond) 38%, transparent)' }
+          : { top: pos.top, right: pos.right, transformOrigin: 'top right', width: 360, maxHeight: `calc(100vh - ${pos.top + 16}px)`, overflowY: 'auto', borderRadius: 26, background: 'linear-gradient(165deg, color-mix(in srgb, var(--fond) 62%, transparent), color-mix(in srgb, var(--fond) 78%, transparent))', backdropFilter: 'blur(40px) saturate(190%)' }
+      }
       initial={{ opacity: 0, y: -10, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -10, scale: 0.96 }}
@@ -189,9 +198,9 @@ export function CentreControle({ sys, fermer, quitter, ouvrirReglages, basculerN
           <Icone nom="sortie" taille={15} couleur="currentColor" /> Quitter WorkOS
         </button>
       </div>
-    </motion.div>,
-    document.body
+    </motion.div>
   )
+  return integre ? contenu : createPortal(contenu, document.body)
 }
 
 /** Applis en arrière-plan (Steam, Discord, Epic…) : mémoire prise, fermeture d'un clic, fermeture auto au démarrage. */

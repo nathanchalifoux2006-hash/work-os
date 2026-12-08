@@ -23,6 +23,15 @@ export function contexteAudio() {
 }
 
 let persos: string[] | null = null
+// Sons d'interface fournis avec WorkOS (pack Kenney, CC0) : utilisés si le style « verre » est choisi
+let pack: string[] = []
+let stylePack = true
+export function definirPack(liste: string[], actif: boolean) {
+  pack = liste
+  stylePack = actif
+  fichiers.clear()
+}
+
 export function definirSonsPersos(liste: string[]) {
   persos = liste
 }
@@ -31,10 +40,11 @@ async function fichier(nom: string): Promise<AudioBuffer | null> {
   if (fichiers.has(nom)) return fichiers.get(nom)!
   fichiers.set(nom, null)
   const f = persos?.find((x) => x.replace(/\.[^.]+$/, '').toLowerCase() === nom.toLowerCase())
-  if (!f) return null
+  const p = !f && stylePack ? pack.find((x) => x.replace(/\.[^.]+$/, '').toLowerCase() === nom.toLowerCase()) : undefined
+  if (!f && !p) return null
   {
     try {
-      const r = await fetch(`workos-son://ui/${encodeURIComponent(f)}`)
+      const r = await fetch(f ? `workos-son://ui/${encodeURIComponent(f)}` : `workos-son://pack/${encodeURIComponent(p!)}`)
       if (!r.ok) return null
       const b = await ac().decodeAudioData(await r.arrayBuffer())
       fichiers.set(nom, b)

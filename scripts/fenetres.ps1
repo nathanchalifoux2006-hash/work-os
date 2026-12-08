@@ -115,6 +115,24 @@ public static class WosFen {
   public static string FondLire() { var sb = new StringBuilder(1024); SpiLire(0x73, 1024, sb, 0); return sb.ToString(); }
   public static bool FondDefinir(string chemin) { return SpiEcrire(0x14, 0, chemin, 3); }
 
+  // Barre WorkOS verrouillee : on reserve sa place en bas de l ecran (AppBar), les fenetres agrandies s arretent au-dessus
+  [DllImport("user32.dll")] static extern int GetSystemMetrics(int i);
+  public static bool AppBarPoser(long hwnd, int hauteur) {
+    var d = new APPBARDATA(); d.cbSize = Marshal.SizeOf(typeof(APPBARDATA)); d.hWnd = new IntPtr(hwnd); d.uCallbackMessage = 0x8000 + 77;
+    SHAppBarMessage(0, ref d);
+    int cx = GetSystemMetrics(0), cy = GetSystemMetrics(1);
+    d.uEdge = 3; d.rc.L = 0; d.rc.R = cx; d.rc.T = cy - hauteur; d.rc.B = cy;
+    SHAppBarMessage(2, ref d);
+    d.rc.T = d.rc.B - hauteur;
+    SHAppBarMessage(3, ref d);
+    return true;
+  }
+  public static bool AppBarRetirer(long hwnd) {
+    var d = new APPBARDATA(); d.cbSize = Marshal.SizeOf(typeof(APPBARDATA)); d.hWnd = new IntPtr(hwnd);
+    SHAppBarMessage(1, ref d);
+    return true;
+  }
+
   public static int EtatBarre() {
     var d = new APPBARDATA(); d.cbSize = Marshal.SizeOf(typeof(APPBARDATA));
     return (int)SHAppBarMessage(4, ref d).ToUInt32(); // ABM_GETSTATE : 1 = masquage auto
@@ -222,6 +240,8 @@ while ($true) {
       'muet-definir' { [WosFen]::DefinirMuet($arg -eq '1'); Repondre $id $true }
       'fond-lire' { Repondre $id ([WosFen]::FondLire()) }
       'fond-definir' { Repondre $id ([WosFen]::FondDefinir($arg)) }
+      'appbar-poser' { $p = $arg.Split(' '); Repondre $id ([WosFen]::AppBarPoser([long]$p[0], [int]$p[1])) }
+      'appbar-retirer' { Repondre $id ([WosFen]::AppBarRetirer([long]$arg)) }
       'barre-etat' { Repondre $id ([WosFen]::EtatBarre()) }
       'barre-definir' { [WosFen]::DefinirEtatBarre([int]$arg); Repondre $id $true }
       'barre-cacher' { Repondre $id ([WosFen]::AfficherBarre($false)) }

@@ -47,7 +47,8 @@ Autres commandes utiles :
 
 | Où | Quoi |
 | --- | --- |
-| **Accueil** | Message du jour, objectif, score Focus / temps de création / série, projets en cours, catégories de logiciels, recherche (tape n’importe où), Pomodoro, musique et ambiance, défi du jour. |
+| **Accueil** | Widgets à personnaliser (bouton « Personnaliser » : déplacer, taille S/M/L, retirer, ajouter). |
+| **Accueil (détail)** | Message du jour, objectif, score Focus / temps de création / série, projets en cours, catégories de logiciels, recherche (tape n’importe où), Pomodoro, musique et ambiance, défi du jour. |
 | Logiciel en couleur | Installé : un clic le lance (pour Unreal, choix de la version). |
 | Logiciel grisé | Pas installé : un clic propose de **l’installer** (winget) ou d’ouvrir sa page officielle. |
 | Clic droit sur un logiciel | Épingler aux favoris, masquer (mot de passe). |
@@ -63,7 +64,7 @@ Autres commandes utiles :
 | Note (en haut) | Musique intégrée : Spotify, Apple Music, YouTube Music, Deezer, SoundCloud, Tidal, Amazon Music. |
 | Bulle de message (en haut) | Messages : Instagram (messages seulement, sans Reels), Snapchat, WhatsApp, Messenger, Discord, Telegram. |
 | Thèmes | 9 thèmes de couleur, dans le Centre de contrôle. |
-| Barre WorkOS (bas de l’écran) | Au-dessus de tes logiciels : logo (retour à l’accueil), objectif, **IA flottante** (reste au-dessus de tes applis), Messages, Réglages, conversations épinglées, apps ouvertes, minuteur, musique. |
+| Barre WorkOS (bas de l’écran) | Au-dessus de tes logiciels : logo (**menu Démarrer**), Centre de contrôle et Messages **flottants** (par-dessus ton logiciel), toutes tes fenêtres ouvertes (regroupées par appli), objectif, **IA flottante** (reste au-dessus de tes applis), Messages, Réglages, conversations épinglées, apps ouvertes, minuteur, musique. |
 | Étagère (bas à droite) | Tes téléchargements : écouter un son, le **glisser dans ton logiciel**, ou le **ranger dans un projet** (dossier Sons / Images / Ressources). |
 | Messages | ★ Épingler une conversation pour la rouvrir d’un clic (aussi dans la barre du bas). Bouton ⚙ : choisir les applis affichées. |
 | Objectif | Case « Verrouiller WorkOS pendant X » : impossible de quitter avant la fin (sauf code de secours). |
@@ -74,6 +75,7 @@ Raccourcis clavier :
 | --- | --- |
 | **Ctrl+Maj+Espace** | revenir à l’accueil de WorkOS, de n’importe où |
 | **Ctrl+Maj+A** | ouvrir / fermer l’assistant IA |
+| **Touche Windows** (seule) | menu Démarrer de WorkOS (version installée ; réglage « Touche Windows ») |
 | **Ctrl+K** ou **Alt+Espace** | palette : lancer un logiciel, un projet, une action en tapant son nom |
 | Flèches, Entrée, Échap | naviguer entre les tuiles, lancer, revenir |
 | **Espace** (dans Fichiers) | coup d’œil : voir un fichier en grand sans l’ouvrir (flèches pour le suivant) |
