@@ -1,8 +1,7 @@
 [
   { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
   { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
-  { "attente": 500, "js": "document.querySelector('[aria-label^=\"Ouvrir l’assistant IA\"]').click(); 'ok'" },
-  { "attente": 1500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Gemini')?.click(); 'ok'" },
-  { "attente": 9000, "js": "(async () => { const w = [...document.querySelectorAll('webview')].find(v => /gemini|google/.test(v.getURL())); if (!w) return 'pas de webview'; await w.loadURL('https://accounts.google.com/ServiceLogin?continue=https://gemini.google.com/app'); await new Promise(r => setTimeout(r, 5000)); return [w.getURL(), await w.executeJavaScript('[navigator.userAgent, String(navigator.userAgentData), typeof window.chrome, document.title, document.body.innerText.slice(0,200)]')] })()" },
-  { "attente": 500, "nom": "95-google" }
+  { "attente": 300, "js": "const w = document.createElement('webview'); w.id = 'testg'; w.setAttribute('partition', 'persist:ia'); w.src = 'https://accounts.google.com/v3/signin/identifier?flowName=GlifWebSignIn&continue=https%3A%2F%2Fgemini.google.com%2F'; w.style.cssText = 'position:fixed;left:560px;top:120px;width:800px;height:800px;z-index:9999;background:#fff'; document.body.appendChild(w); 'ok'" },
+  { "attente": 9000, "js": "document.getElementById('testg').executeJavaScript('JSON.stringify({ url: location.href, titre: document.title, ua: navigator.userAgent, refus: /rejected|may not be secure|pas sécurisé/i.test(document.body.innerText) })')" },
+  { "attente": 200, "nom": "g1-google" }
 ]

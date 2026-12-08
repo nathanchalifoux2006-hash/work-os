@@ -17,6 +17,7 @@ import { allerA } from './premierPlan'
 import { fenetreCourante } from './surveillance'
 import { resultatScan } from './detection'
 import { montrerAccueil, fenetrePrincipale } from './fenetres'
+import { etatPartage } from './etat'
 import type { FenetreOuverte } from '../shared/types'
 
 let dock: BrowserWindow | null = null
@@ -37,9 +38,10 @@ function charger(w: BrowserWindow) {
   else w.loadFile(join(__dirname, '../renderer/index.html'), { hash: '/dock' })
 }
 
+let avecObjectif = false
 function largeurDock() {
-  // logo + séparateurs + apps + minuteur et musique
-  return Math.min(1400, 520 + Math.max(1, ouverts.length) * 54)
+  // logo + objectif + séparateurs + apps + minuteur et musique
+  return Math.min(1500, 520 + (avecObjectif ? 210 : 0) + Math.max(1, ouverts.length) * 54)
 }
 
 function positions() {
@@ -199,6 +201,14 @@ modules.push({
     }
     majTheme()
     setInterval(majTheme, 5000)
+    // L'objectif de la session s'affiche dans la barre (il était dans l'ancienne barre du haut) : on l'élargit quand il change
+    setInterval(() => {
+      const a = !!etatPartage().session?.objectif?.texte
+      if (a !== avecObjectif) {
+        avecObjectif = a
+        placer()
+      }
+    }, 1000)
     const cacher = !kiosque && !process.env.WORKOS_CAPTURE && reglages().cacherBarreWindows !== false
     if (cacher) cacherBarreWindows()
     // Filets de sécurité : la barre revient même si WorkOS s'arrête brutalement.

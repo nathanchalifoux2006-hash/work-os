@@ -24,6 +24,7 @@ export function Dock() {
   const [survol, setSurvol] = useState<number | null>(null)
   const p = useMagasin((e) => e.etat?.pomodoro)
   const morceau = useMagasin((e) => e.etat?.morceau)
+  const objectif = useMagasin((e) => e.etat?.session?.objectif?.texte)
   const sombre = useMagasin((e) => !!e.theme?.palettes?.[e.reglages.palette ?? 'verre']?.sombre)
 
   useEffect(() => {
@@ -47,6 +48,17 @@ export function Dock() {
       <button className="border-0 bg-transparent p-1 rounded-2xl flex-none" title="Revenir à WorkOS (Ctrl+Maj+Espace)" aria-label="Revenir à WorkOS" onClick={() => (jouer('pop'), api('dock:accueil'))}>
         <LogoWorkOS taille={44} />
       </button>
+      {objectif && (
+        <button
+          className="border-0 rounded-full flex items-center gap-2 h-10 pl-3 pr-4 flex-none text-left"
+          style={{ background: pastille, color: texte, maxWidth: 200 }}
+          title={`Objectif : ${objectif} (clique pour revenir à WorkOS)`}
+          onClick={() => (jouer('pop'), api('dock:accueil'))}
+        >
+          <Icone nom="cible" taille={14} couleur={couleurPomo} epaisseur={2.2} />
+          <span className="text-[12.5px] font-semibold truncate">{objectif}</span>
+        </button>
+      )}
       <span className="w-px h-8 mx-1 flex-none" style={{ background: texte2, opacity: 0.35 }} />
 
       <div className="flex items-center gap-2 flex-1 min-w-0 overflow-hidden">

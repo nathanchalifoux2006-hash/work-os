@@ -1,10 +1,9 @@
-// Création des fenêtres : accueil (plein écran), mini-barre flottante, panneau IA détaché.
+// Création des fenêtres : accueil (plein écran) et panneau IA détaché. (La barre du bas est dans dock.ts.)
 
 import { BrowserWindow, screen, shell } from 'electron'
 import { join } from 'path'
 
 export let fenetrePrincipale: BrowserWindow | null = null
-export let miniBarre: BrowserWindow | null = null
 export let fenetreIA: BrowserWindow | null = null
 let pleinEcranVoulu = false
 
@@ -68,33 +67,6 @@ export function creerFenetrePrincipale(opts: { pleinEcran: boolean; kiosque: boo
     if (d.reason !== 'clean-exit') setTimeout(() => fenetrePrincipale?.webContents.reload(), 500)
   })
   return fenetrePrincipale
-}
-
-export function creerMiniBarre() {
-  if (miniBarre && !miniBarre.isDestroyed()) return miniBarre
-  const zone = screen.getPrimaryDisplay().workArea
-  const largeur = 560
-  miniBarre = new BrowserWindow({
-    width: largeur,
-    height: 64,
-    x: Math.round(zone.x + (zone.width - largeur) / 2),
-    y: zone.y + 8,
-    frame: false,
-    transparent: true,
-    resizable: false,
-    skipTaskbar: true,
-    alwaysOnTop: true,
-    focusable: true,
-    show: false,
-    hasShadow: false,
-    webPreferences: { preload: preload(), contextIsolation: true, sandbox: false, backgroundThrottling: false }
-  })
-  miniBarre.setAlwaysOnTop(true, 'screen-saver')
-  miniBarre.setVisibleOnAllWorkspaces(true)
-  securiserLiens(miniBarre)
-  charger(miniBarre, 'minibarre')
-  miniBarre.on('closed', () => (miniBarre = null))
-  return miniBarre
 }
 
 export function creerFenetreIA(id?: string) {

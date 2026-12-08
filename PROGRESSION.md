@@ -14,7 +14,7 @@ Vérifié : 23 tests automatiques (`npm test`), vérification TypeScript, captur
 
 ### Comment lancer l’app
 
-- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.2.1.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
+- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.2.2.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
 - **Version de développement** : dans ce dossier, `npm run dev` (verrouillage toujours désactivé).
 
 ### Ce que tu dois faire toi-même
@@ -260,9 +260,14 @@ Corrigé aussi : cadre visible sur les bords des fenêtres en verre (taille de l
 - Squelettes de chargement dans Fichiers ; Échap ferme d’abord la fenêtre ouverte ; « Réduire les animations » de Windows respecté.
 - Processeur après la finition : 0,1 % au repos, 1,0 % en activité (inchangé).
 
-Installateur : `dist\WorkOS-Installation-1.2.1.exe` (installe par-dessus, tes données sont gardées).
+Installateur : `dist\WorkOS-Installation-1.2.2.exe` (installe par-dessus, tes données sont gardées).
 
 **Correctif 1.2.1** : fermer la fenêtre de WorkOS (X, Alt+F4) laissait la barre WorkOS seule à l’écran, le logo ne répondait plus et la barre des tâches Windows restait cachée. Maintenant, fermer la fenêtre passe par « Tu veux vraiment quitter ? » (mot de passe, verrou de session), et si la fenêtre disparaît quand même, WorkOS se ferme proprement et remet la barre des tâches. Plus de barre de titre dans la version installée, retour automatique en plein écran, et l’affichage se recharge s’il plante. Arrêter ou déconnecter Windows n’est jamais bloqué.
+
+**Correctif 1.2.2** :
+
+- **Ancienne barre du haut supprimée pour de bon** : elle revenait parce que ton réglage personnel (enregistré dans WorkOS) la gardait allumée. Elle n’existe plus dans le code ni dans les Réglages. Tout est dans la barre du bas : logo (retour à WorkOS), **ton objectif**, apps ouvertes, minuteur, musique.
+- **Connexion Google** : Google refuse tout navigateur qui se fait passer pour un autre ; l’ancien déguisement en Firefox était justement rejeté. Sur les pages de connexion Google, WorkOS se présente maintenant honnêtement (Chromium + Electron), la méthode mesurée comme fonctionnelle par d’autres apps du même genre ([Orca](https://github.com/stablyai/orca/pull/36519), [Freedom](https://github.com/solardev-xyz/freedom-browser/issues/1326)). **À essayer avec ton compte** : je ne peux pas me connecter à ta place.
 
 ## Version 1.1 — tes modifications du 8 décembre
 
@@ -299,7 +304,7 @@ Installateur : `dist\WorkOS-Installation-1.1.0.exe` (installe par-dessus la 1.0,
 ## Bugs connus et limites
 
 - **Non testé sur le compte Creation** : je ne peux pas me connecter à un autre compte Windows. Les tests des sorties (README, section 6) sont à faire par toi.
-- **Connexion Google** dans les fenêtres intégrées : peut être refusée par Google malgré l’identifiant de navigateur nettoyé (voir phase 4).
+- **Connexion Google** dans les fenêtres intégrées : méthode changée en 1.2.2 (identité honnête). Si Google refuse encore, connecte-toi à l’IA avec ton adresse courriel plutôt qu’avec le bouton Google, ou dis-le-moi.
 - **Widevine dans l’app installée** : fonctionne en développement ; si un service refuse de lire dans l’app installée, voir « En attente de ta permission » (signature castLabs gratuite).
 - **App non signée** : avertissement SmartScreen au premier lancement de l’installateur (normal sans certificat payant).
 - Le mot de passe de la connexion automatique (option `-ConnexionAuto`) est stocké en clair par Windows : préfère l’outil Autologon de Sysinternals.

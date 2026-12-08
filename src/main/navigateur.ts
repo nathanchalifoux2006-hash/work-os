@@ -21,10 +21,14 @@ export const PARTITION_MUSIQUE = 'persist:musique'
 export const PARTITION_MESSAGES = 'persist:messages'
 const PARTITIONS = [PARTITION_NAV, PARTITION_IA, PARTITION_MUSIQUE, PARTITION_MESSAGES]
 
-// Connexion Google : Google refuse les fenêtres intégrées qui se présentent comme un Chrome modifié
-// (« This browser or app may not be secure »). Sur ses pages de connexion seulement, WorkOS se présente
-// donc comme Firefox, de façon cohérente : en-têtes HTTP ici, propriétés JavaScript dans preload/webview.ts.
-export const UA_FIREFOX = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0'
+// Connexion Google : Google refuse tout navigateur qui se fait passer pour un autre (« This browser or app may
+// not be secure ») : un faux Firefox (ancienne méthode de WorkOS) comme un faux Chrome sont rejetés. Ce qui passe,
+// mesuré par d'autres apps Electron (Orca, Freedom) : l'identité honnête, Chromium + « Electron/x ».
+// Sur les pages de connexion Google seulement, WorkOS envoie donc cette identité, sans toucher aux indices
+// client (sec-ch-ua) ; la même valeur est donnée au JavaScript de la page dans preload/webview.ts.
+export function uaGoogle(ua: string) {
+  return /Electron\//.test(ua) ? ua : ua.replace(/ Safari\/[\d.]+$/, ` Electron/${process.versions.electron}$&`)
+}
 const PAGES_CONNEXION_GOOGLE = ['https://accounts.google.com/*', 'https://accounts.youtube.com/*', 'https://myaccount.google.com/*']
 
 /** Tous les domaines autorisés en ce moment (liste blanche + école + IA + musique + accès temporaires). */
@@ -118,8 +122,7 @@ function configurerSession(partition: string) {
   })
   s.webRequest.onBeforeSendHeaders({ urls: PAGES_CONNEXION_GOOGLE }, (d, cb) => {
     const h = { ...d.requestHeaders }
-    for (const k of Object.keys(h)) if (/^sec-ch-ua/i.test(k)) delete h[k]
-    h['User-Agent'] = UA_FIREFOX
+    h['User-Agent'] = uaGoogle(h['User-Agent'] ?? s.getUserAgent())
     cb({ requestHeaders: h })
   })
   s.setPermissionRequestHandler((_wc, permission, cb) => {

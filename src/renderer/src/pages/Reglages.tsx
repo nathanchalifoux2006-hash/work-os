@@ -141,9 +141,6 @@ export function Reglages() {
           <Ligne label="Cacher la barre des tâches Windows" aide="Remplacée par la barre WorkOS (bas de l’écran). Remise à la fermeture.">
             <Interrupteur label="Cacher la barre des tâches" valeur={r.cacherBarreWindows !== false} changer={(v) => sauver({ cacherBarreWindows: v })} />
           </Ligne>
-          <Ligne label="Mini-barre flottante" aide="Au-dessus de tes logiciels">
-            <Interrupteur label="Mini-barre" valeur={r.miniBarre?.active !== false} changer={(v) => sauver({ miniBarre: { active: v } })} />
-          </Ligne>
           <Ligne label="Raccourcis" aide="Accueil · Assistant IA (modifiables dans reglages.json)">
             <span className="text-[13px] font-mono">
               {r.raccourcis?.accueil} · {r.raccourcis?.assistant}

@@ -48,7 +48,7 @@ export function gerer(canal: string, f: Gestionnaire) {
 }
 
 // Réglages modifiables sans mot de passe (confort, pas de contournement possible).
-const REGLAGES_LIBRES = new Set(['sons', 'animationsReduites', 'fondAnime', 'theme', 'nuit', 'miniBarre', 'prenom', 'palette'])
+const REGLAGES_LIBRES = new Set(['sons', 'animationsReduites', 'fondAnime', 'theme', 'nuit', 'prenom', 'palette'])
 
 export function enregistrerIpcBase(opts: { modeDev: boolean; verrouillage: boolean; quitter: () => void }) {
   gerer('init', () => ({

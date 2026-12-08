@@ -4,18 +4,15 @@
 
 import { ipcRenderer, webFrame } from 'electron'
 
-// Pages de connexion Google : se présenter comme Firefox (cohérent avec l'en-tête envoyé par navigateur.ts),
-// sinon Google affiche « This browser or app may not be secure ». Exécuté avant les scripts de la page.
+// Pages de connexion Google : même identité honnête que l'en-tête envoyé par navigateur.ts (Chromium + Electron/x),
+// pour que le JavaScript de la page et la requête disent la même chose. Rien d'autre n'est maquillé.
 if (/^(accounts\.google\.com|accounts\.youtube\.com|myaccount\.google\.com)$/.test(location.hostname)) {
+  const ua = /Electron\//.test(navigator.userAgent) ? navigator.userAgent : navigator.userAgent.replace(/ Safari\/[\d.]+$/, ` Electron/${process.versions.electron}$&`)
   webFrame.executeJavaScript(`(() => {
-    const ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0';
+    const ua = ${JSON.stringify(ua)};
     const def = (o, k, v) => { try { Object.defineProperty(o, k, { get: () => v, configurable: true }) } catch (e) {} };
     def(Navigator.prototype, 'userAgent', ua);
-    def(Navigator.prototype, 'appVersion', '5.0 (Windows)');
-    def(Navigator.prototype, 'vendor', '');
-    def(Navigator.prototype, 'userAgentData', undefined);
-    def(Navigator.prototype, 'webdriver', false);
-    try { delete window.chrome } catch (e) {}
+    def(Navigator.prototype, 'appVersion', ua.replace(/^Mozilla\\//, ''));
   })()`)
 }
 
