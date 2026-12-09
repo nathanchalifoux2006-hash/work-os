@@ -18,7 +18,7 @@ Dépôt privé : https://github.com/nathanchalifoux2006-hash/work-os. Chaque mis
 
 ### Comment lancer l’app
 
-- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.5.5.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
+- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.5.6.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
 - **Version de développement** : dans ce dossier, `npm run dev` (verrouillage toujours désactivé).
 
 ### Ce que tu dois faire toi-même
@@ -276,6 +276,8 @@ Processeur au repos : **0,0 %** (mesuré). Les menus Démarrer et Centre de cont
 
 **Version 1.5.5** : **les IA dans les catégories**, dans une rangée « Avec l’IA » sous les logiciels : Claude Code, Cursor, Windsurf, GitHub Copilot et ChatGPT en dev ; Gemini, Midjourney, Adobe Firefly, Leonardo, Ideogram et Krea en graphisme, photo ou dessin ; Runway, Sora, Google Flow (Veo), Kling, Pika et Luma en vidéo ; Suno, Udio et ElevenLabs en audio ; Meshy, Tripo et Luma en 3D ; Claude, Perplexity et NotebookLM en références. Les outils en ligne sont toujours disponibles (ils s’ouvrent dans ton navigateur) et leurs sites sont reconnus comme du travail.
 
+**Version 1.5.6** : **vinyle** dans le widget Musique de la barre : il tourne quand la musique joue et s’améliore avec ton temps d’écoute total (gardé d’une session à l’autre) : noir, étiquette colorée (2 h), translucide (10 h), or (30 h), holographique animé (75 h), puis **en feu** avec des flammes animées (150 h). Le survol montre le niveau et le prochain palier ; une notification annonce chaque nouveau niveau. **Trophées de musique** : Première face (1 h), Étiquette colorée (2 h), Vinyle translucide (10 h), Disque d’or (30 h), Holographique (75 h), Disque en feu (150 h, légendaire).
+
 ## Version 1.3 — fluidité du travail, Windows en arrière-plan
 
 | Ta demande | Ce qui a été fait |
@@ -339,7 +341,7 @@ Corrigé aussi : cadre visible sur les bords des fenêtres en verre (taille de l
 - Squelettes de chargement dans Fichiers ; Échap ferme d’abord la fenêtre ouverte ; « Réduire les animations » de Windows respecté.
 - Processeur après la finition : 0,1 % au repos, 1,0 % en activité (inchangé).
 
-Installateur : `dist\WorkOS-Installation-1.5.5.exe` (installe par-dessus, tes données sont gardées).
+Installateur : `dist\WorkOS-Installation-1.5.6.exe` (installe par-dessus, tes données sont gardées).
 
 **Correctif 1.2.1** : fermer la fenêtre de WorkOS (X, Alt+F4) laissait la barre WorkOS seule à l’écran, le logo ne répondait plus et la barre des tâches Windows restait cachée. Maintenant, fermer la fenêtre passe par « Tu veux vraiment quitter ? » (mot de passe, verrou de session), et si la fenêtre disparaît quand même, WorkOS se ferme proprement et remet la barre des tâches. Plus de barre de titre dans la version installée, retour automatique en plein écran, et l’affichage se recharge s’il plante. Arrêter ou déconnecter Windows n’est jamais bloqué.
 

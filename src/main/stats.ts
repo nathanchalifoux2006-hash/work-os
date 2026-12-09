@@ -341,6 +341,8 @@ const TROPHEES: ModeleTrophee[] = [
   { id: 'explorateur', nom: 'Explorateur', description: 'Utiliser 3 logiciels différents', icone: 'calques', rarete: 'commun', test: () => r(appsDistinctes(), 3) },
   { id: 'heures-10', nom: 'Apprenti assidu', description: '10 h de création', icone: 'trophee', rarete: 'commun', test: () => r(creationTotale(), 36000) },
   { id: 'niveau-3', nom: 'Bricoleur', description: 'Atteindre le niveau 3', icone: 'etincelle', rarete: 'commun', test: () => r(niveauActuel(), 3) },
+  { id: 'musique-1h', nom: 'Première face', description: '1 h de musique en créant', icone: 'note', rarete: 'commun', test: () => r(kvLire<number>('musiqueSecondes', 0), 3600) },
+  { id: 'musique-2h', nom: 'Étiquette colorée', description: '2 h de musique : ton vinyle prend des couleurs', icone: 'note', rarete: 'commun', test: () => r(kvLire<number>('musiqueSecondes', 0), 2 * 3600) },
   // --- Rares ---
   { id: 'heure-unreal', nom: 'Architecte irréel', description: '1 h sur Unreal Engine', icone: 'manette', rarete: 'rare', test: () => r(appSecondes('unreal'), 3600) },
   { id: 'heure-uefn', nom: 'Bâtisseur d’îles', description: '1 h sur UEFN', icone: 'manette', rarete: 'rare', test: () => r(appSecondes('uefn'), 3600) },
@@ -358,6 +360,7 @@ const TROPHEES: ModeleTrophee[] = [
   { id: 'objectifs-10', nom: 'Tireur d’élite', description: 'Atteindre 10 objectifs de session', icone: 'cible', rarete: 'rare', test: () => r(objectifsAtteints(), 10) },
   { id: 'heures-50', nom: 'Artisan', description: '50 h de création', icone: 'trophee', rarete: 'rare', test: () => r(creationTotale(), 50 * 3600) },
   { id: 'niveau-6', nom: 'Créateur', description: 'Atteindre le niveau 6', icone: 'etincelle', rarete: 'rare', test: () => r(niveauActuel(), 6) },
+  { id: 'musique-10h', nom: 'Vinyle translucide', description: '10 h de musique écoutée', icone: 'note', rarete: 'rare', test: () => r(kvLire<number>('musiqueSecondes', 0), 10 * 3600) },
   // --- Épiques ---
   { id: 'serie-30', nom: 'Inarrêtable', description: 'Série de 30 jours', icone: 'flamme', rarete: 'epique', test: () => r(serieCache.record, 30) },
   { id: 'heures-100', nom: 'Centurion', description: '100 h de création', icone: 'trophee', rarete: 'epique', test: () => r(creationTotale(), 100 * 3600) },
@@ -372,11 +375,14 @@ const TROPHEES: ModeleTrophee[] = [
   { id: 'journee-6h', nom: 'Journée marathon', description: '6 h de création en une journée', icone: 'soleil', rarete: 'epique', test: () => r(creationMaxJour(), 6 * 3600) },
   { id: 'niveau-10', nom: 'Maître artisan', description: 'Atteindre le niveau 10', icone: 'trophee', rarete: 'epique', test: () => r(niveauActuel(), 10) },
   { id: 'tutos-50h', nom: 'Bibliothèque vivante', description: '50 h de tutos regardés', icone: 'youtube', rarete: 'epique', test: () => r(tutosSec(), 50 * 3600) },
+  { id: 'musique-30h', nom: 'Disque d’or', description: '30 h de musique : ton vinyle devient or', icone: 'note', rarete: 'epique', test: () => r(kvLire<number>('musiqueSecondes', 0), 30 * 3600) },
+  { id: 'musique-75h', nom: 'Holographique', description: '75 h de musique écoutée', icone: 'note', rarete: 'epique', test: () => r(kvLire<number>('musiqueSecondes', 0), 75 * 3600) },
   // --- Légendaires ---
   { id: 'heures-500', nom: 'Légende de l’atelier', description: '500 h de création', icone: 'trophee', rarete: 'legendaire', test: () => r(creationTotale(), 500 * 3600) },
   { id: 'serie-100', nom: 'Centenaire', description: 'Série de 100 jours', icone: 'flamme', rarete: 'legendaire', test: () => r(serieCache.record, 100) },
   { id: 'pomodoros-500', nom: 'Empire de la tomate', description: '500 pomodoros', icone: 'horloge', rarete: 'legendaire', test: () => r(pomosTotal(), 500) },
   { id: 'niveau-20', nom: 'Légende', description: 'Atteindre le niveau 20', icone: 'etincelle', rarete: 'legendaire', test: () => r(niveauActuel(), 20) },
+  { id: 'musique-150h', nom: 'Disque en feu', description: '150 h de musique : ton vinyle prend feu', icone: 'note', rarete: 'legendaire', test: () => r(kvLire<number>('musiqueSecondes', 0), 150 * 3600) },
   // --- Secrets (la condition n'est jamais affichée avant de les obtenir) ---
   { id: 'semaine-parfaite', nom: 'Semaine parfaite', description: '7 jours d’affilée avec 2 h de création et 80 % de focus', icone: 'etincelle', rarete: 'legendaire', secret: true, test: semaineParfaite },
   { id: 'polymathe', nom: 'Polymathe', description: '30 min dans 10 catégories de logiciels différentes', icone: 'calques', rarete: 'legendaire', secret: true, test: () => r(categoriesDistinctes(), 10) },

@@ -10,6 +10,7 @@ import { fenetrePrincipale, montrerAccueil, creerFenetreIA, fenetreIA } from './
 import { morceauEnCours, toucheMedia, definirGamma, gammaNormalSynchrone } from './helper'
 import { kvLire, kvEcrire } from './db'
 import { couleurTemperature, temperatureDepuisIntensite } from './logique/nuit'
+import { niveauVinyle } from '../shared/vinyle'
 import { gerer } from './ipc'
 import { correspondJoker } from './logique/correspondance'
 import { detecterMusique } from './detection'
@@ -95,6 +96,31 @@ function tickFinDeJournee() {
   }
 }
 
+// ---------- Temps d'écoute (vinyle du widget Musique) ----------
+// Compté seulement quand un morceau joue vraiment ; gardé dans la base, d'une session à l'autre.
+let musiqueSecondes = -1
+function compterMusique() {
+  if (musiqueSecondes < 0) {
+    musiqueSecondes = kvLire<number>('musiqueSecondes', 0)
+    majEtat({ musiqueSecondes })
+  }
+  if (!etatPartage().morceau?.lecture) return
+  const avant = niveauVinyle(musiqueSecondes).actuel
+  musiqueSecondes++
+  if (musiqueSecondes % 15 === 0) kvEcrire('musiqueSecondes', musiqueSecondes)
+  if (musiqueSecondes % 60 === 0) majEtat({ musiqueSecondes })
+  const apres = niveauVinyle(musiqueSecondes).actuel
+  if (apres.niveau > avant.niveau) {
+    majEtat({ musiqueSecondes })
+    diffuser('vinyle-niveau', apres)
+    try {
+      new Notification({ title: `Ton vinyle évolue : ${apres.nom} !`, body: `${apres.heures} h de musique écoutée. Continue, le prochain niveau t’attend.`, silent: true }).show()
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
 async function sonderMorceau() {
   const m = await morceauEnCours().catch(() => null)
   const actuel = etatPartage().morceau
@@ -103,6 +129,12 @@ async function sonderMorceau() {
 }
 
 export function enregistrerIpcFocus() {
+  // Tests automatiques seulement : voir chaque niveau du vinyle
+  if (process.env.WORKOS_CAPTURE)
+    gerer('debug:musique', (secondes: number, lecture: boolean) => {
+      musiqueSecondes = secondes
+      majEtat({ musiqueSecondes, morceau: { titre: 'Lofi pour créer', artiste: 'Test', app: 'Spotify', lecture } })
+    })
   gerer('media', async (a: 'play' | 'next' | 'prev') => {
     await toucheMedia(a)
     setTimeout(sonderMorceau, 600)
@@ -158,6 +190,7 @@ modules.push({
     sonderFenetre()
     tickBienEtre()
     if (compteurSecondes % 3 === 0) sonderMorceau()
+    compterMusique()
     // mode nuit : suit l'heure, ton bouton et l'intensité choisie (vérifié toutes les 2 s)
     if (compteurSecondes % 2 === 0) majFiltreNuit(fenetreCourante())
     if (compteurSecondes % 20 === 0) tickFinDeJournee()

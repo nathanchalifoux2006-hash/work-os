@@ -268,3 +268,18 @@ describe('mode nuit (température de couleur)', () => {
     expect(temperatureDepuisIntensite(1)).toBe(3400)
   })
 })
+
+import { niveauVinyle } from '../src/shared/vinyle'
+
+describe('vinyle du widget Musique', () => {
+  it('commence noir, finit en feu', () => {
+    expect(niveauVinyle(0).actuel.nom).toBe('Vinyle noir')
+    expect(niveauVinyle(2 * 3600).actuel.niveau).toBe(1)
+    expect(niveauVinyle(29.9 * 3600).actuel.niveau).toBe(2)
+    expect(niveauVinyle(150 * 3600).actuel.nom).toBe('Vinyle en feu')
+    expect(niveauVinyle(999 * 3600).suivant).toBe(null)
+  })
+  it('progression vers le niveau suivant', () => {
+    expect(niveauVinyle(6 * 3600).progression).toBeCloseTo(0.5, 5)
+  })
+})

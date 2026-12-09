@@ -99,6 +99,8 @@ export interface EtatPartage {
   session: Session | null
   pomodoro: EtatPomodoro
   morceau: MorceauEnCours | null
+  /** temps d'écoute de musique total (secondes), pour le vinyle du widget Musique */
+  musiqueSecondes?: number
   logicielActif: string | null
   projetActifId: number | null
   verrouillage: boolean

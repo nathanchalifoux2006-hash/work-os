@@ -1,6 +1,7 @@
 // Petits widgets de la barre du bas, au choix (Réglages → Widgets de la barre, ou clic droit sur la barre).
 // Pomodoro, Musique (clic : panneau Musique flottant par-dessus ton logiciel), Horloge, Série, Ressources, Volume.
 
+import { Vinyle } from './composants/Vinyle'
 import { useEffect, useState } from 'react'
 import { api, formatMinuteur } from './lib/api'
 import { jouer } from './lib/sons'
@@ -40,12 +41,11 @@ function Pomodoro({ c }: { c: Couleurs }) {
 
 function Musique({ c }: { c: Couleurs }) {
   const m = useMagasin((e) => e.etat?.morceau)
+  const musiqueSecondes = useMagasin((e) => e.etat?.musiqueSecondes ?? 0)
   return (
     <div className="flex items-center gap-1 flex-none rounded-full pl-1 pr-1 h-12" style={{ background: c.pastille }}>
       <button className="border-0 bg-transparent flex items-center gap-2 pl-1 pr-2 h-full text-left" aria-label="Ouvrir le panneau Musique" onClick={() => (jouer('pop'), api('dock:musique'))}>
-        <span className="w-9 h-9 rounded-xl flex items-center justify-center flex-none" style={{ background: 'linear-gradient(150deg, #FF5C8A, #8B5CF6)' }}>
-          <Icone nom="note" taille={16} couleur="#fff" epaisseur={2.2} />
-        </span>
+        <Vinyle secondes={musiqueSecondes} lecture={!!m?.lecture} />
         <span className="flex flex-col min-w-0" style={{ width: 150 }}>
           <span className="text-[12px] font-semibold truncate">{m?.titre || 'Musique'}</span>
           <span className="text-[10.5px] truncate" style={{ color: c.texte2 }}>
