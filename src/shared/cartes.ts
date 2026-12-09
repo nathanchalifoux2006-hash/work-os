@@ -212,12 +212,18 @@ export const ECLATS_DOUBLE: Record<Rarete, number> = { C: 5, P: 10, R: 25, E: 60
 export const COUT_FABRIQUER: Partial<Record<Rarete, number>> = { C: 40, P: 80, R: 200, E: 500, L: 1200, M: 3000 }
 export const fabricable = (c: CarteDef) => !estEclat(c) && COUT_FABRIQUER[c.r] !== undefined
 
+/** 30 minutes de création = un booster. */
+export const SECONDES_BOOSTER = 1800
+
 /** État de la collection (gardé sur le PC). */
 export interface EtatCartes {
   /** boosters en attente (la brillance est tirée à l'ouverture) */
   stock: number
   ouverts: number
+  /** ancien compteur (une heure = un booster), gardé pour reprendre là où on en était */
   heuresCreditees: number
+  /** tranches de 30 min de création déjà changées en boosters */
+  tranchesCreditees?: number
   collection: Record<number, number>
   eclats: number
   sansLegendaire: number

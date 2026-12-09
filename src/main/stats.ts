@@ -134,6 +134,15 @@ export function ajouterXp(montant: number, raison: string) {
   }
 }
 
+/** Retire de l'XP (appli de distraction gardée malgré l'alerte). Jamais en dessous de zéro au total. */
+export function retirerXp(montant: number, raison: string) {
+  const m = Math.min(Math.max(0, Math.round(montant)), totalXp())
+  if (!m) return 0
+  bd().prepare('INSERT INTO xp (ts, jour, montant, raison) VALUES (?, ?, ?, ?)').run(Date.now(), jourLocal(), -m, raison)
+  diffuser('xp-perdue', { montant: m, raison })
+  return m
+}
+
 // ---------------- Défis du jour ----------------
 // 1 défi général + jusqu'à 2 défis tirés de TES projets (tâches à cocher, section à finir, échéance proche…).
 interface ModeleDefi {

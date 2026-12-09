@@ -751,3 +751,33 @@ input[type='date']::-webkit-calendar-picker-indicator {
 .deb-recap{position:fixed;z-index:6;left:0;right:0;bottom:6vh;display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 16px}
 .deb-recap>p{color:#fff;font-size:17px;text-align:center;margin:0}
 .deb-bt{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/* Tuiles « Trophées, cartes et plus » (Stats, Accueil) : l'icône se dandine et un reflet passe au survol */
+.tuile-coffre-reflet {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.18) 48%, transparent 62%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.tuile-coffre:hover .tuile-coffre-reflet {
+  transition: transform 0.9s ease;
+  transform: translateX(120%);
+}
+.tuile-coffre:hover .tuile-coffre-icone {
+  animation: coffre-dandine 0.7s ease-in-out;
+}
+@keyframes coffre-dandine {
+  0%, 100% { transform: rotate(0) scale(1); }
+  25% { transform: rotate(-9deg) scale(1.08); }
+  55% { transform: rotate(7deg) scale(1.1); }
+  80% { transform: rotate(-3deg) scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tuile-coffre:hover .tuile-coffre-icone { animation: none; }
+}
+
+/* Réglages : pendant une recherche, une section sans ligne trouvée (et dont le titre ne correspond pas) disparaît */
+.recherche-active .section-reglages:not([data-titre-trouve]):not(:has(.ligne-reglage)) {
+  display: none;
+}

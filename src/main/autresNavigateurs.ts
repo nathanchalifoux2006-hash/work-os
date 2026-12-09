@@ -1,7 +1,7 @@
 // Navigateurs ordinaires ouverts hors de WorkOS : ton Chrome habituel (lien cliqué dans Discord ou VS Code,
 // raccourci du bureau), Firefox, Opera, Vivaldi, Arc, Tor, Yandex… Ils échapperaient aux restrictions.
 // Dès qu'une de leurs fenêtres passe au premier plan, WorkOS lit son adresse, la ferme poliment et rouvre la page
-// dans son navigateur supervisé (Chrome / Edge / Brave au profil « WorkOS », sinon l'app Internet de WorkOS).
+// dans le même navigateur, supervisé (profil « WorkOS ») ; Firefox & cie : dans ton navigateur choisi (ou l'app Internet).
 // - Le navigateur supervisé est reconnu à sa ligne de commande (lancé avec un profil « WorkOS ») : jamais fermé.
 // - Seulement quand WorkOS est ouvert (pas en arrière-plan), dans la version installée, hors mode verrouillé
 //   (qui ferme lui-même les navigateurs). Réglage « rapatrierNavigateurs » (Réglages → Navigateur), activé par défaut.
@@ -13,7 +13,7 @@ import { reglages } from './reglages'
 import { fenetreCourante } from './surveillance'
 import { fermerFenetre, ligneDeCommande, urlNavigateur, InfoFenetre } from './helper'
 import { ouvrirInternet } from './internet'
-import { dossierProfilsNavigateur } from './navigateurExterne'
+import { dossierProfilsNavigateur, navigateurSupervisablePour } from './navigateurExterne'
 import { kiosqueActif } from './kiosque'
 import { evenement } from './db'
 import { jourLocal } from './logique/score'
@@ -55,7 +55,8 @@ async function rapatrier(f: InfoFenetre, nom: string) {
   if (fenetreCourante()?.hwnd !== f.hwnd) return
   rapatries.set(f.pid, Date.now())
   await fermerFenetre(f.hwnd)
-  await ouvrirInternet(url ?? undefined)
+  // Edge rouvert dans Edge supervisé, Opera dans Opera… ; Firefox & cie : dans ton navigateur choisi
+  await ouvrirInternet(url ?? undefined, navigateurSupervisablePour(f.chemin)?.id)
   evenement(jourLocal(), 'navigateur-rapatrie', { navigateur: nom, url })
   if (Date.now() - dernierAvis > 10 * 60_000) {
     dernierAvis = Date.now()

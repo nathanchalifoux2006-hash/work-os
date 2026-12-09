@@ -11,7 +11,7 @@ import { gerer } from './ipc'
 import { modules } from './modules'
 import { kvLire, kvEcrire } from './db'
 import { reglages } from './reglages'
-import { etatBarre, definirEtatBarre, cacherBarre, montrerBarre, restaurerBarreSynchrone, fermerFenetre, listerFenetres, poserAppBar, retirerAppBar, retirerAppBarSynchrone } from './helper'
+import { fenetreActive, reduireFenetre, etatBarre, definirEtatBarre, cacherBarre, montrerBarre, restaurerBarreSynchrone, fermerFenetre, listerFenetres, poserAppBar, retirerAppBar, retirerAppBarSynchrone } from './helper'
 import { exeVersLogiciel } from './detection'
 import { allerA } from './premierPlan'
 import { fenetreCourante } from './surveillance'
@@ -291,6 +291,17 @@ modules.push({
   demarrer({ kiosque }) {
     modeKiosque = kiosque
     gerer('dock:aller', (hwnd: number) => allerA(hwnd))
+    // clic sur l'icône de l'appli déjà au premier plan : elle se réduit (comme la barre des tâches de Windows)
+    gerer('dock:basculer', async (hwnd: number) => {
+      const devant = (await fenetreActive().catch(() => null))?.hwnd ?? fenetreCourante()?.hwnd
+      if (devant === hwnd) {
+        await reduireFenetre(hwnd)
+        setTimeout(majOuverts, 300)
+        return 'reduite'
+      }
+      await allerA(hwnd)
+      return 'devant'
+    })
     gerer('dock:fermer', async (hwnd: number) => {
       await fermerFenetre(hwnd)
       setTimeout(majOuverts, 800)

@@ -266,4 +266,4 @@ export interface VideoYoutube {
   chaine: string
 }
 
-export type VerdictVideo = 'tuto' | 'divertissement' | 'incertain'
+export type VerdictVideo = 'tuto' | 'musique' | 'divertissement' | 'incertain'

@@ -53,7 +53,7 @@ export function Collection() {
         <div>
           <h2 className="m-0 text-[17px] font-bold">Collection Élan</h2>
           <div className="text-[13px] mt-1" style={{ color: 'var(--texte2)' }}>
-            1 heure de création = 1 booster de 5 cartes. Prochain booster dans {formatDuree(e.prochainDans)} de création.
+            30 minutes de création = 1 booster de 5 cartes. Prochain booster dans {formatDuree(e.prochainDans)} de création.
           </div>
         </div>
         {e.stock > 0 && (

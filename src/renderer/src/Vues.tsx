@@ -11,6 +11,7 @@ import { Veille } from './Veille'
 import { Flottant } from './Flottant'
 import { FenetreInternet } from './FenetreInternet'
 import { BoosterBarre } from './cartes/BoosterBarre'
+import { AlerteAppli } from './AlerteAppli'
 
 // Le déballage 3D (et le moteur three.js) n'est chargé que par la fenêtre de déballage, pas par les autres fenêtres
 const Deballage = lazy(() => import('./cartes/Deballage').then((m) => ({ default: m.Deballage })))
@@ -42,6 +43,7 @@ export function Vues({ vue }: { vue: string }) {
       </Suspense>
     )
   if (vue === 'booster-barre') return <BoosterBarre />
+  if (vue === 'alerte-appli') return <AlerteAppli />
   return null
 }
 

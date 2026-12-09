@@ -1,4 +1,4 @@
-// Classe une vidéo YouTube en « tuto » ou « divertissement ».
+// Classe une vidéo YouTube en « tuto », « musique » (écouter en travaillant : jamais bloqué) ou « divertissement ».
 // Règle : la catégorie officielle d'abord, puis les mots-clés forts du titre et de la description.
 // En cas de doute, on renvoie « incertain » : l'app avertit sans punir.
 
@@ -9,7 +9,13 @@ export interface ReglesYoutube {
   categoriesDivertissement: string[]
   motsClesForts: string[]
   motsClesDivertissement: string[]
+  motsClesMusique?: string[]
 }
+
+/** Mots d'une vidéo pour écouter de la musique (playlist, lofi…), si config/youtube.json n'en donne pas. */
+const MOTS_MUSIQUE = ['playlist', 'lofi', 'lo-fi', 'beats', 'music', 'musique', 'mix', 'phonk', 'ost', 'soundtrack', 'instrumental', 'songs', 'chansons', 'album', 'full album', 'remix', 'lock in', 'to study', 'to work', 'focus music', 'ambient', 'jazz', 'piano', 'synthwave', 'official audio', 'audio officiel', 'lyrics', 'paroles', 'clip officiel', 'official video', 'official music video']
+/** Pas de la musique, même avec ces mots (« reaction to my playlist », « music gameplay »…). */
+const PAS_MUSIQUE = ['reaction', 'réaction', 'prank', 'gameplay', "let's play", 'funny', 'drôle', 'meme', 'fails', 'vlog', 'trailer', 'highlights', 'speedrun', 'stream']
 
 export function sansAccents(s: string): string {
   return s
@@ -35,6 +41,11 @@ export function classerVideo(v: VideoYoutube, r: ReglesYoutube): VerdictVideo {
   const fortsTitre = compterMots(v.titre, r.motsClesForts)
   const fortsDesc = compterMots(v.description.slice(0, 1500), r.motsClesForts)
   const divTitre = compterMots(v.titre, r.motsClesDivertissement)
+  // Musique : catégorie « Music », ou un titre de playlist / mix sans indice de divertissement
+  const musiqueTitre = compterMots(v.titre, r.motsClesMusique ?? MOTS_MUSIQUE)
+  const pasMusique = compterMots(v.titre, PAS_MUSIQUE)
+  if (cat === 'music' && pasMusique === 0) return 'musique'
+  if (musiqueTitre >= 1 && pasMusique === 0 && fortsTitre === 0) return 'musique'
 
   if (estTutoCat) {
     // Catégorie éducative : tuto, sauf si le titre crie le divertissement sans aucun mot de tuto.

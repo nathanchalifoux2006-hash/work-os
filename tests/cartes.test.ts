@@ -86,13 +86,18 @@ describe('tirage des boosters', () => {
 })
 
 describe('collection', () => {
-  it('le premier booster est offert, les heures d’avant ne comptent pas', () => {
-    const e = etatVide(40)
+  it('le premier booster est offert, le temps d’avant ne compte pas ; 30 min = 1 booster', () => {
+    const e = etatVide(80) // 40 h déjà faites
     expect(e.stock).toBe(1)
-    expect(crediterHeures(e, 40.9 * 3600).gagnes).toBe(0)
-    const { etat, gagnes } = crediterHeures(e, 42.2 * 3600)
-    expect(gagnes).toBe(2)
-    expect(etat.stock).toBe(3)
+    expect(crediterHeures(e, 40.4 * 3600).gagnes).toBe(0)
+    const { etat, gagnes } = crediterHeures(e, 41.6 * 3600)
+    expect(gagnes).toBe(3)
+    expect(etat.stock).toBe(4)
+  })
+  it('un ancien état (compté en heures) reprend sans donner de boosters en trop', () => {
+    const ancien = { ...etatVide(0), heuresCreditees: 40, tranchesCreditees: undefined }
+    expect(crediterHeures(ancien, 40.2 * 3600).gagnes).toBe(0)
+    expect(crediterHeures(ancien, 40.6 * 3600).gagnes).toBe(1)
   })
   it('les doubles donnent des éclats d’étoile, le stock baisse', () => {
     const e = etatVide(0)

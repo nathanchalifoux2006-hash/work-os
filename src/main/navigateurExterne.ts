@@ -12,7 +12,7 @@ import { CODE_SANS_APERCU, CODE_RESTER_ACTIF } from '../shared/sansApercu'
 import { codeAlerteVideo } from '../shared/alerteVideo'
 import { spawn } from 'child_process'
 import { existsSync, mkdirSync } from 'fs'
-import { join } from 'path'
+import { dirname, join } from 'path'
 import { app } from 'electron'
 import { gerer } from './ipc'
 import { modules } from './modules'
@@ -25,19 +25,39 @@ import { hoteDe } from './logique/domaines'
 import { CODE_INFOS_PAGE } from './logique/sites'
 import { classerVideo, estUrlVideo, estYoutube, idShort, lireVideoHtml } from './logique/youtube'
 
-const PORT = 9333
-const NAVIGATEURS: Record<string, { nom: string; chemins: string[] }> = {
-  chrome: { nom: 'Google Chrome', chemins: ['%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe', '%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe', '%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe'] },
-  edge: { nom: 'Microsoft Edge', chemins: ['%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe', '%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe'] },
-  brave: { nom: 'Brave', chemins: ['%ProgramFiles%\\BraveSoftware\\Brave-Browser\\Application\\brave.exe', '%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\Application\\brave.exe'] }
+/**
+ * Navigateurs à base de Chromium que WorkOS sait surveiller : chacun s'ouvre avec son propre profil « WorkOS »
+ * et son propre port de débogage local (deux navigateurs supervisés peuvent donc tourner en même temps).
+ * Firefox n'en fait pas partie : ses fenêtres sont rouvertes dans ton navigateur choisi (voir autresNavigateurs.ts).
+ */
+const NAVIGATEURS: Record<string, { nom: string; port: number; chemins: string[] }> = {
+  chrome: { nom: 'Google Chrome', port: 9333, chemins: ['%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe', '%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe', '%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe'] },
+  edge: { nom: 'Microsoft Edge', port: 9334, chemins: ['%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe', '%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe'] },
+  brave: { nom: 'Brave', port: 9335, chemins: ['%ProgramFiles%\\BraveSoftware\\Brave-Browser\\Application\\brave.exe', '%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\Application\\brave.exe'] },
+  opera: { nom: 'Opera', port: 9336, chemins: ['%LOCALAPPDATA%\\Programs\\Opera\\opera.exe', '%LOCALAPPDATA%\\Programs\\Opera\\launcher.exe', '%ProgramFiles%\\Opera\\opera.exe', '%ProgramFiles%\\Opera\\launcher.exe'] },
+  operagx: { nom: 'Opera GX', port: 9337, chemins: ['%LOCALAPPDATA%\\Programs\\Opera GX\\opera.exe', '%LOCALAPPDATA%\\Programs\\Opera GX\\launcher.exe', '%ProgramFiles%\\Opera GX\\opera.exe', '%ProgramFiles%\\Opera GX\\launcher.exe'] },
+  vivaldi: { nom: 'Vivaldi', port: 9338, chemins: ['%LOCALAPPDATA%\\Vivaldi\\Application\\vivaldi.exe', '%ProgramFiles%\\Vivaldi\\Application\\vivaldi.exe'] },
+  chromium: { nom: 'Chromium', port: 9339, chemins: ['%LOCALAPPDATA%\\Chromium\\Application\\chrome.exe', '%ProgramFiles%\\Chromium\\Application\\chrome.exe'] },
+  yandex: { nom: 'Yandex', port: 9340, chemins: ['%LOCALAPPDATA%\\Yandex\\YandexBrowser\\Application\\browser.exe'] }
 }
 
 const env = (p: string) => p.replace(/%([^%]+)%/g, (_, k) => process.env[k] ?? '')
 
-export function navigateursInstalles() {
-  return Object.entries(NAVIGATEURS)
-    .map(([id, n]) => ({ id, nom: n.nom, chemin: n.chemins.map(env).find((c) => existsSync(c)) }))
-    .filter((n) => n.chemin) as { id: string; nom: string; chemin: string }[]
+export interface NavigateurInstalle {
+  id: string
+  nom: string
+  port: number
+  chemin: string
+}
+
+let cacheInstalles: { t: number; liste: NavigateurInstalle[] } | null = null
+export function navigateursInstalles(): NavigateurInstalle[] {
+  if (cacheInstalles && Date.now() - cacheInstalles.t < 60_000) return cacheInstalles.liste
+  const liste = Object.entries(NAVIGATEURS)
+    .map(([id, n]) => ({ id, nom: n.nom, port: n.port, chemin: n.chemins.map(env).find((c) => existsSync(c)) }))
+    .filter((n) => n.chemin) as NavigateurInstalle[]
+  cacheInstalles = { t: Date.now(), liste }
+  return liste
 }
 
 function choisi() {
@@ -45,29 +65,42 @@ function choisi() {
   return id ? navigateursInstalles().find((n) => n.id === id) : undefined
 }
 
+/** Le programme (chemin d'un raccourci ou d'une fenêtre) est-il un navigateur que WorkOS sait surveiller ? Lequel ? */
+export function navigateurSupervisablePour(chemin: string): NavigateurInstalle | undefined {
+  const c = chemin.trim().toLowerCase().replace(/\//g, '\\')
+  if (!c) return undefined
+  return navigateursInstalles().find((n) => c.startsWith(dirname(n.chemin).toLowerCase() + '\\'))
+}
+
 /** Dossier des profils « WorkOS » : un navigateur lancé avec l'un d'eux est supervisé. */
 export const dossierProfilsNavigateur = () => join(app.getPath('userData'), 'navigateur-externe')
 
-/** Ouvre une adresse dans le navigateur choisi (nouvel onglet si déjà ouvert : même profil). */
-export function ouvrirDansNavigateurExterne(url: string) {
-  const n = choisi()
+/**
+ * Ouvre une adresse dans un navigateur supervisé : celui demandé (Edge, Opera…) ou, sans précision, celui choisi
+ * dans les Réglages. Nouvel onglet s'il est déjà ouvert (même profil).
+ */
+export function ouvrirDansNavigateurExterne(url: string, id?: string) {
+  const n = id ? navigateursInstalles().find((x) => x.id === id) : choisi()
   if (!n) throw new Error('Aucun navigateur choisi.')
   const profil = join(dossierProfilsNavigateur(), n.id)
   mkdirSync(profil, { recursive: true })
-  spawn(n.chemin, [`--remote-debugging-port=${PORT}`, '--remote-allow-origins=http://127.0.0.1', `--user-data-dir=${profil}`, '--no-first-run', '--no-default-browser-check', url || 'about:blank'], {
+  spawn(n.chemin, [`--remote-debugging-port=${n.port}`, '--remote-allow-origins=http://127.0.0.1', `--user-data-dir=${profil}`, '--no-first-run', '--no-default-browser-check', url || 'about:blank'], {
     detached: true,
     stdio: 'ignore'
   }).unref()
+  actifs.add(n.id)
   surveiller()
 }
 
 /**
- * Processus principal du navigateur supervisé (profil « WorkOS »), s'il est ouvert. Sert à ne jamais confondre
- * ses fenêtres avec celles d'un Chrome ordinaire (ton profil habituel, sans les restrictions).
+ * Processus principal d'un navigateur supervisé (profil « WorkOS »), s'il est ouvert : celui demandé, sinon celui
+ * choisi dans les Réglages. Sert à ne jamais confondre ses fenêtres avec celles d'un navigateur ordinaire.
  */
-export async function pidNavigateurSupervise(): Promise<number | undefined> {
+export async function pidNavigateurSupervise(id?: string): Promise<number | undefined> {
+  const n = id ? navigateursInstalles().find((x) => x.id === id) : choisi()
+  if (!n) return undefined
   try {
-    const v = await (await fetch(`http://127.0.0.1:${PORT}/json/version`, { signal: AbortSignal.timeout(1500) })).json()
+    const v = await (await fetch(`http://127.0.0.1:${n.port}/json/version`, { signal: AbortSignal.timeout(1500) })).json()
     if (!v?.webSocketDebuggerUrl) return undefined
     return await new Promise<number | undefined>((ok) => {
       const s = new WebSocket(v.webSocketDebuggerUrl)
@@ -90,6 +123,7 @@ export async function pidNavigateurSupervise(): Promise<number | undefined> {
 // ---------- Surveillance des onglets ----------
 const precedente = new Map<string, string>() // onglet → dernière adresse autorisée
 let minuterie: NodeJS.Timeout | null = null
+const actifs = new Set<string>() // navigateurs supervisés ouverts (id)
 
 function pageBloquee(url: string, raison?: string) {
   const d = hoteDe(url) ?? url
@@ -189,23 +223,29 @@ async function verifierOnglets() {
   if (occupe) return
   occupe = true
   try {
-    await verifierOngletsUneFois()
+    for (const id of [...actifs]) {
+      const n = navigateursInstalles().find((x) => x.id === id)
+      if (!n || !(await verifierOngletsUneFois(n.port))) actifs.delete(id)
+    }
+    // plus aucun navigateur supervisé ouvert : on arrête de surveiller
+    if (!actifs.size && minuterie) {
+      clearInterval(minuterie)
+      minuterie = null
+      precedente.clear()
+    }
   } finally {
     occupe = false
   }
 }
 
-async function verifierOngletsUneFois() {
+/** Vérifie les onglets d'un navigateur supervisé. false : il est fermé. */
+async function verifierOngletsUneFois(port: number): Promise<boolean> {
   let onglets: { id: string; type: string; url: string; webSocketDebuggerUrl?: string }[]
   try {
-    const r = await fetch(`http://127.0.0.1:${PORT}/json/list`, { signal: AbortSignal.timeout(1500) })
+    const r = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(1500) })
     onglets = await r.json()
   } catch {
-    // navigateur fermé : on arrête de surveiller
-    if (minuterie) clearInterval(minuterie)
-    minuterie = null
-    precedente.clear()
-    return
+    return false // navigateur fermé
   }
   for (const o of onglets) {
     if (o.type !== 'page' || !/^https?:/i.test(o.url)) continue
@@ -231,6 +271,13 @@ async function verifierOngletsUneFois() {
     const raison = estYoutube(o.url) && reste > 0 ? `YouTube est bloqué encore ${reste} min : tu regardais du divertissement.` : raisonBlocage(o.url)
     if (o.webSocketDebuggerUrl) await naviguer(o.webSocketDebuggerUrl, pageBloquee(o.url, raison))
   }
+  return true
+}
+
+/** Reprend la surveillance des navigateurs supervisés peut-être restés ouverts (session précédente, retour d'arrière-plan). */
+function reprendre() {
+  for (const n of navigateursInstalles()) actifs.add(n.id)
+  surveiller()
 }
 
 function surveiller() {
@@ -243,8 +290,8 @@ modules.push({
   demarrer() {
     gerer('navexterne:liste', () => navigateursInstalles().map(({ id, nom }) => ({ id, nom })))
     gerer('navexterne:ouvrir', (url: string) => ouvrirDansNavigateurExterne(url))
-    // déjà ouvert d'une session précédente : on reprend la surveillance
-    if (reglages().navigateurExterne) surveiller()
+    // déjà ouverts d'une session précédente : on reprend la surveillance (ceux qui sont fermés sont oubliés au 1er tour)
+    reprendre()
   },
   arreter() {
     if (minuterie) clearInterval(minuterie)
@@ -253,6 +300,6 @@ modules.push({
     if (actif) {
       if (minuterie) clearInterval(minuterie)
       minuterie = null
-    } else if (reglages().navigateurExterne) surveiller()
+    } else reprendre()
   }
 })

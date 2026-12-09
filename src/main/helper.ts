@@ -95,6 +95,16 @@ export function retirerAppBarSynchrone(hwnd: number) {
     /* ignore */
   }
 }
+/** Centre de contrôle : Wi-Fi / Bluetooth, luminosité (portables), thème clair ou sombre de Windows. */
+export const radios = async () => {
+  const r = await demander<unknown>('radios', 8000)
+  return Array.isArray(r) ? (r as { type: string; actif: boolean; nom: string }[]) : []
+}
+export const definirRadio = (type: string, actif: boolean) => demander<boolean>(`radio-definir ${type.replace(/\s/g, '')} ${actif ? 1 : 0}`, 8000)
+export const luminosite = () => demander<number | null>('luminosite', 6000)
+export const definirLuminosite = (v: number) => demander<boolean>(`luminosite-definir ${Math.round(Math.max(0, Math.min(100, v)))}`, 6000)
+export const themeSombreWindows = () => demander<boolean>('theme-sombre')
+export const definirThemeSombreWindows = (s: boolean) => demander<boolean>(`theme-sombre-definir ${s ? 1 : 0}`)
 /** Ligne de commande d'un processus (null si illisible : processus administrateur, déjà fermé). */
 export const ligneDeCommande = async (pid: number) => {
   const r = await demander<unknown>(`cmdline ${Math.trunc(pid)}`, 6000)

@@ -1,13 +1,14 @@
 // Onglet Stats : tableau de bord du temps de création, score Focus, niveau, badges, historique.
 
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Anneau, Verre } from '../composants/Verre'
 import { Icone } from '../composants/Icone'
 import { Plante } from '../composants/Plante'
 import { api, formatDuree } from '../lib/api'
 import { jouer } from '../lib/sons'
-import { toast, useMagasin } from '../lib/store'
+import { maj, toast, useMagasin } from '../lib/store'
+import { Modale } from '../composants/Modale'
 import type { Stats as TStats } from '../../../shared/types'
 import { TempsEcran } from '../accueil/TempsEcran'
 const Collection = lazy(() => import('../cartes/Collection').then((m) => ({ default: m.Collection })))
@@ -57,6 +58,172 @@ export function Stats() {
   const span = finJ.getTime() - debutJ.getTime()
   const maintenant = ((Date.now() - debutJ.getTime()) / span) * 100
 
+  // Chaque bloc de la page : on les retire, les réordonne et en ajoute (bouton « Personnaliser »)
+  const blocs: Record<string, React.ReactNode> = {
+    resume: (
+      <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
+        <Kpi titre="Aujourd’hui" valeur={formatDuree(s.aujourdhui.secondesCreation)} sous={`${s.aujourdhui.pomodoros} pomodoro${s.aujourdhui.pomodoros > 1 ? 's' : ''}`} icone="horloge" couleur="#2F6BFF" />
+        <Kpi titre="Cette semaine" valeur={formatDuree(s.semaine)} sous="7 derniers jours" icone="calendrier" couleur="#8B5CF6" />
+        <Kpi titre="Ce mois" valeur={formatDuree(s.mois)} sous="30 derniers jours" icone="stats" couleur="#0E9AAE" />
+        <Verre rayon={24} className="p-4 flex items-center gap-4">
+          <Anneau valeur={s.aujourdhui.score / 100} couleur={COUL_SCORE(s.aujourdhui.score)} taille={64} epaisseur={7}>
+            <span className="text-[15px] font-bold">{s.aujourdhui.score}</span>
+          </Anneau>
+          <div>
+            <div className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+              Score Focus
+            </div>
+            <div className="text-[13px] font-semibold">{s.aujourdhui.score >= 67 ? 'Super concentration !' : s.aujourdhui.score >= 34 ? 'Pas mal, continue' : 'Chaque minute compte'}</div>
+          </div>
+        </Verre>
+        <Verre rayon={24} className="p-4 flex items-center gap-4">
+          <div className="w-16 h-16 rounded-2xl flex items-center justify-center" style={{ background: 'rgba(242,112,31,.12)' }}>
+            <Icone nom="flamme" taille={30} couleur="#F2701F" />
+          </div>
+          <div>
+            <div className="text-[22px] font-bold">
+              {s.serie} jour{s.serie > 1 ? 's' : ''}
+            </div>
+            <div className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+              Série · record {s.record}
+            </div>
+          </div>
+        </Verre>
+      </div>
+    ),
+    tempsEcran: <TempsEcran periode={periode} />,
+    niveau: (
+      <Verre rayon={28} className="p-6 flex flex-col gap-3">
+        <div className="flex items-center gap-4 flex-wrap">
+          <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-[22px] font-bold text-white" style={{ background: 'linear-gradient(150deg,#5B9BFF,#1D4ED8)' }}>
+            {n.niveau}
+          </div>
+          <div className="flex-1 min-w-[220px]">
+            <div className="text-[18px] font-bold">
+              Niveau {n.niveau} · {n.titre}
+            </div>
+            <div className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+              {n.xp} XP · encore {n.xpSuivant - n.xp} XP pour le niveau {n.niveau + 1}
+            </div>
+          </div>
+          <span className="text-[13px] font-semibold rounded-full px-3 py-1" style={{ color: '#11845A', background: 'rgba(16,185,129,.14)' }}>
+            +{s.aujourdhui.xp} XP aujourd’hui
+          </span>
+        </div>
+        <div className="h-3 rounded-full overflow-hidden" style={{ background: 'var(--piste)' }}>
+          <motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg,#5B9BFF,#1D4ED8)' }} initial={{ width: 0 }} animate={{ width: `${pctNiveau * 100}%` }} transition={{ duration: 1, ease: [0.3, 1.2, 0.45, 1] }} />
+        </div>
+      </Verre>
+    ),
+    journee: (
+      <Verre rayon={28} className="p-6 flex flex-col gap-3" style={{ height: '100%', minWidth: 0 }}>
+        <div className="flex justify-between items-center">
+          <h2 className="m-0 text-[17px] font-bold">Ta journée</h2>
+          <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+            {formatDuree(s.aujourdhui.secondesCreation)} de création
+          </span>
+        </div>
+        <div className="relative h-10 rounded-xl overflow-hidden" style={{ background: 'var(--piste)' }}>
+          {segments.map((g, i) => {
+            const l = Math.max(0, ((g.debut - debutJ.getTime()) / span) * 100)
+            const w = Math.max(0.25, ((g.fin - g.debut) / span) * 100)
+            return (
+              <motion.div
+                key={i}
+                title={`${g.nom} · ${formatDuree((g.fin - g.debut) / 1000)}`}
+                className="absolute top-[6px] bottom-[6px] rounded-md"
+                style={{ left: `${l}%`, width: `${w}%`, background: couleurCat(g.categorie), opacity: g.creation ? 1 : 0.45, transformOrigin: 'left' }}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ delay: i * 0.01, duration: 0.5 }}
+              />
+            )
+          })}
+          {maintenant > 0 && maintenant < 100 && <div className="absolute top-0 bottom-0 w-[2px]" style={{ left: `${maintenant}%`, background: 'var(--texte)' }} />}
+        </div>
+        <div className="flex justify-between text-[12px]" style={{ color: 'var(--texte2)' }}>
+          {['6 h', '9 h', '12 h', '15 h', '18 h', '21 h', '24 h'].map((h) => (
+            <span key={h}>{h}</span>
+          ))}
+        </div>
+        {segments.length === 0 && (
+          <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+            Lance un logiciel : ta journée se dessine ici.
+          </span>
+        )}
+      </Verre>
+    ),
+    semaine: (
+      <Verre rayon={28} className="p-6 flex flex-col gap-3" style={{ height: '100%' }}>
+        <div className="flex justify-between items-center">
+          <h2 className="m-0 text-[17px] font-bold">Ta semaine</h2>
+          <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+            Objectif {objectifH} h / jour
+          </span>
+        </div>
+        <div className="relative flex items-end gap-[10px]" style={{ height: 120 }}>
+          <div className="absolute left-0 right-0" style={{ bottom: (objectifH * 3600 / maxSemaine) * 120, borderTop: '1px dashed var(--texte2)', opacity: 0.5 }} />
+          {s.semaineJours.map((j, i) => {
+            const h = Math.max(4, (j.secondes / maxSemaine) * 120)
+            const atteint = j.secondes >= objectifH * 3600
+            return (
+              <motion.div
+                key={j.jour}
+                title={`${j.jour} · ${formatDuree(j.secondes)}`}
+                className="flex-1 rounded-md"
+                style={{ background: atteint ? '#10B981' : i === 6 ? '#2F6BFF' : 'rgba(47,107,255,.35)' }}
+                initial={{ height: 0 }}
+                animate={{ height: h }}
+                transition={{ delay: i * 0.05, type: 'spring', stiffness: 200, damping: 18 }}
+              />
+            )
+          })}
+        </div>
+        <div className="flex gap-[10px] text-[12px]" style={{ color: 'var(--texte2)' }}>
+          {s.semaineJours.map((j, i) => (
+            <span key={j.jour} className="flex-1 text-center" style={{ fontWeight: i === 6 ? 700 : 400, color: i === 6 ? 'var(--texte)' : undefined }}>
+              {JOURS[new Date(j.jour + 'T12:00').getDay()]}
+            </span>
+          ))}
+        </div>
+      </Verre>
+    ),
+    logiciels: <Barres titre="Par logiciel" donnees={s.parLogiciel} />,
+    categories: <Barres titre="Par catégorie" donnees={s.parCategorie} />,
+    projets: <Barres titre="Par projet" donnees={s.parProjet} vide="Lance un projet pour suivre son temps." />,
+    sites: <Barres titre="Par site" donnees={s.parSite} vide="Le temps passé sur les sites (WorkOS et tes navigateurs) apparaîtra ici." />,
+    calendrier: (
+      <Verre rayon={28} className="p-6 flex flex-col gap-3">
+        <div className="flex justify-between items-center">
+          <h2 className="m-0 text-[17px] font-bold">Calendrier de création</h2>
+          <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+            26 dernières semaines
+          </span>
+        </div>
+        <div className="overflow-x-auto">
+          <div className="grid gap-[4px]" style={{ gridTemplateRows: 'repeat(7, 14px)', gridAutoFlow: 'column', gridAutoColumns: '14px' }}>
+            {s.calendrier.map((c, i) => {
+              const h = c.secondes / 3600
+              const niv = h === 0 ? 0 : h < 0.5 ? 1 : h < 1.5 ? 2 : h < 3 ? 3 : 4
+              return (
+                <motion.div
+                  key={c.jour}
+                  title={`${c.jour} · ${formatDuree(c.secondes)}`}
+                  className="rounded-[4px]"
+                  style={{ background: niv === 0 ? 'var(--piste)' : `rgba(16,185,129,${[0, 0.3, 0.5, 0.75, 1][niv]})` }}
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: i * 0.002 }}
+                />
+              )
+            })}
+          </div>
+        </div>
+      </Verre>
+    ),
+    coffres: <Coffres s={s} />
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-end justify-between gap-4 flex-wrap">
@@ -88,178 +255,16 @@ export function Stats() {
         </div>
       </div>
 
-      <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
-        <Kpi titre="Aujourd’hui" valeur={formatDuree(s.aujourdhui.secondesCreation)} sous={`${s.aujourdhui.pomodoros} pomodoro${s.aujourdhui.pomodoros > 1 ? 's' : ''}`} icone="horloge" couleur="#2F6BFF" />
-        <Kpi titre="Cette semaine" valeur={formatDuree(s.semaine)} sous="7 derniers jours" icone="calendrier" couleur="#8B5CF6" />
-        <Kpi titre="Ce mois" valeur={formatDuree(s.mois)} sous="30 derniers jours" icone="stats" couleur="#0E9AAE" />
-        <Verre rayon={24} className="p-4 flex items-center gap-4">
-          <Anneau valeur={s.aujourdhui.score / 100} couleur={COUL_SCORE(s.aujourdhui.score)} taille={64} epaisseur={7}>
-            <span className="text-[15px] font-bold">{s.aujourdhui.score}</span>
-          </Anneau>
-          <div>
-            <div className="text-[13px]" style={{ color: 'var(--texte2)' }}>
-              Score Focus
-            </div>
-            <div className="text-[13px] font-semibold">{s.aujourdhui.score >= 67 ? 'Super concentration !' : s.aujourdhui.score >= 34 ? 'Pas mal, continue' : 'Chaque minute compte'}</div>
-          </div>
-        </Verre>
-        <Verre rayon={24} className="p-4 flex items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl flex items-center justify-center" style={{ background: 'rgba(242,112,31,.12)' }}>
-            <Icone nom="flamme" taille={30} couleur="#F2701F" />
-          </div>
-          <div>
-            <div className="text-[22px] font-bold">
-              {s.serie} jour{s.serie > 1 ? 's' : ''}
-            </div>
-            <div className="text-[13px]" style={{ color: 'var(--texte2)' }}>
-              Série · record {s.record}
-            </div>
-          </div>
-        </Verre>
-      </div>
+      <GrilleStats blocs={blocs} />
+    </div>
+  )
+}
 
-      <TempsEcran periode={periode} />
 
-      <Verre rayon={28} className="p-6 flex flex-col gap-3">
-        <div className="flex items-center gap-4 flex-wrap">
-          <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-[22px] font-bold text-white" style={{ background: 'linear-gradient(150deg,#5B9BFF,#1D4ED8)' }}>
-            {n.niveau}
-          </div>
-          <div className="flex-1 min-w-[220px]">
-            <div className="text-[18px] font-bold">
-              Niveau {n.niveau} · {n.titre}
-            </div>
-            <div className="text-[13px]" style={{ color: 'var(--texte2)' }}>
-              {n.xp} XP · encore {n.xpSuivant - n.xp} XP pour le niveau {n.niveau + 1}
-            </div>
-          </div>
-          <span className="text-[13px] font-semibold rounded-full px-3 py-1" style={{ color: '#11845A', background: 'rgba(16,185,129,.14)' }}>
-            +{s.aujourdhui.xp} XP aujourd’hui
-          </span>
-        </div>
-        <div className="h-3 rounded-full overflow-hidden" style={{ background: 'var(--piste)' }}>
-          <motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg,#5B9BFF,#1D4ED8)' }} initial={{ width: 0 }} animate={{ width: `${pctNiveau * 100}%` }} transition={{ duration: 1, ease: [0.3, 1.2, 0.45, 1] }} />
-        </div>
-      </Verre>
-
-      <div className="flex flex-wrap gap-5">
-        <Verre rayon={28} className="p-6 flex flex-col gap-3" style={{ flex: '999 1 620px', minWidth: 0 }}>
-          <div className="flex justify-between items-center">
-            <h2 className="m-0 text-[17px] font-bold">Ta journée</h2>
-            <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
-              {formatDuree(s.aujourdhui.secondesCreation)} de création
-            </span>
-          </div>
-          <div className="relative h-10 rounded-xl overflow-hidden" style={{ background: 'var(--piste)' }}>
-            {segments.map((g, i) => {
-              const l = Math.max(0, ((g.debut - debutJ.getTime()) / span) * 100)
-              const w = Math.max(0.25, ((g.fin - g.debut) / span) * 100)
-              return (
-                <motion.div
-                  key={i}
-                  title={`${g.nom} · ${formatDuree((g.fin - g.debut) / 1000)}`}
-                  className="absolute top-[6px] bottom-[6px] rounded-md"
-                  style={{ left: `${l}%`, width: `${w}%`, background: couleurCat(g.categorie), opacity: g.creation ? 1 : 0.45, transformOrigin: 'left' }}
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ delay: i * 0.01, duration: 0.5 }}
-                />
-              )
-            })}
-            {maintenant > 0 && maintenant < 100 && <div className="absolute top-0 bottom-0 w-[2px]" style={{ left: `${maintenant}%`, background: 'var(--texte)' }} />}
-          </div>
-          <div className="flex justify-between text-[12px]" style={{ color: 'var(--texte2)' }}>
-            {['6 h', '9 h', '12 h', '15 h', '18 h', '21 h', '24 h'].map((h) => (
-              <span key={h}>{h}</span>
-            ))}
-          </div>
-          {segments.length === 0 && (
-            <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
-              Lance un logiciel : ta journée se dessine ici.
-            </span>
-          )}
-        </Verre>
-
-        <Verre rayon={28} className="p-6 flex flex-col gap-3" style={{ flex: '1 1 340px' }}>
-          <div className="flex justify-between items-center">
-            <h2 className="m-0 text-[17px] font-bold">Ta semaine</h2>
-            <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
-              Objectif {objectifH} h / jour
-            </span>
-          </div>
-          <div className="relative flex items-end gap-[10px]" style={{ height: 120 }}>
-            <div className="absolute left-0 right-0" style={{ bottom: (objectifH * 3600 / maxSemaine) * 120, borderTop: '1px dashed var(--texte2)', opacity: 0.5 }} />
-            {s.semaineJours.map((j, i) => {
-              const h = Math.max(4, (j.secondes / maxSemaine) * 120)
-              const atteint = j.secondes >= objectifH * 3600
-              return (
-                <motion.div
-                  key={j.jour}
-                  title={`${j.jour} · ${formatDuree(j.secondes)}`}
-                  className="flex-1 rounded-md"
-                  style={{ background: atteint ? '#10B981' : i === 6 ? '#2F6BFF' : 'rgba(47,107,255,.35)' }}
-                  initial={{ height: 0 }}
-                  animate={{ height: h }}
-                  transition={{ delay: i * 0.05, type: 'spring', stiffness: 200, damping: 18 }}
-                />
-              )
-            })}
-          </div>
-          <div className="flex gap-[10px] text-[12px]" style={{ color: 'var(--texte2)' }}>
-            {s.semaineJours.map((j, i) => (
-              <span key={j.jour} className="flex-1 text-center" style={{ fontWeight: i === 6 ? 700 : 400, color: i === 6 ? 'var(--texte)' : undefined }}>
-                {JOURS[new Date(j.jour + 'T12:00').getDay()]}
-              </span>
-            ))}
-          </div>
-        </Verre>
-      </div>
-
-      <div className="grid gap-5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
-        <Barres titre="Par logiciel" donnees={s.parLogiciel} />
-        <Barres titre="Par catégorie" donnees={s.parCategorie} />
-        <Barres titre="Par projet" donnees={s.parProjet} vide="Lance un projet pour suivre son temps." />
-        <Barres titre="Par site" donnees={s.parSite} vide="Le temps passé sur les sites (WorkOS et tes navigateurs) apparaîtra ici." />
-      </div>
-
-      <Verre rayon={28} className="p-6 flex flex-col gap-3">
-        <div className="flex justify-between items-center">
-          <h2 className="m-0 text-[17px] font-bold">Calendrier de création</h2>
-          <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
-            26 dernières semaines
-          </span>
-        </div>
-        <div className="overflow-x-auto">
-          <div className="grid gap-[4px]" style={{ gridTemplateRows: 'repeat(7, 14px)', gridAutoFlow: 'column', gridAutoColumns: '14px' }}>
-            {s.calendrier.map((c, i) => {
-              const h = c.secondes / 3600
-              const niv = h === 0 ? 0 : h < 0.5 ? 1 : h < 1.5 ? 2 : h < 3 ? 3 : 4
-              return (
-                <motion.div
-                  key={c.jour}
-                  title={`${c.jour} · ${formatDuree(c.secondes)}`}
-                  className="rounded-[4px]"
-                  style={{ background: niv === 0 ? 'var(--piste)' : `rgba(16,185,129,${[0, 0.3, 0.5, 0.75, 1][niv]})` }}
-                  initial={{ opacity: 0, scale: 0.5 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: i * 0.002 }}
-                />
-              )
-            })}
-          </div>
-        </div>
-      </Verre>
-
-      <Jardin />
-
-      <Trophees badges={s.badges} />
-      <Suspense fallback={null}>
-        <Collection />
-      </Suspense>
-
-      <SectionGithub />
-
-            <Verre rayon={28} className="p-6 flex flex-col gap-3">
+/** Historique des sessions (ouvert depuis sa tuile). */
+function Historique({ s }: { s: TStats }) {
+  return (
+            <div className="flex flex-col gap-3">
         <h2 className="m-0 text-[17px] font-bold">Historique des sessions</h2>
         {s.historique.length === 0 && (
           <span className="text-[14px]" style={{ color: 'var(--texte2)' }}>
@@ -280,8 +285,7 @@ export function Stats() {
             </div>
           ))}
         </div>
-      </Verre>
-    </div>
+      </div>
   )
 }
 
@@ -307,7 +311,7 @@ function Kpi({ titre, valeur, sous, icone, couleur }: { titre: string; valeur: s
 function Barres({ titre, donnees, vide }: { titre: string; donnees: { cle: string; nom: string; secondes: number; couleur: string }[]; vide?: string }) {
   const max = Math.max(1, ...donnees.map((d) => d.secondes))
   return (
-    <Verre rayon={28} className="p-6 flex flex-col gap-3">
+    <Verre rayon={28} className="p-6 flex flex-col gap-3 h-full">
       <h2 className="m-0 text-[17px] font-bold">{titre}</h2>
       {donnees.length === 0 && (
         <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
@@ -569,5 +573,240 @@ function Jardin() {
         </div>
       )}
     </Verre>
+  )
+}
+
+// ---------- Page personnalisable (comme l'accueil) ----------
+interface DefBloc {
+  id: string
+  nom: string
+  description: string
+  icone: string
+  colonnes: number // sur 6
+}
+
+export const BLOCS_STATS: DefBloc[] = [
+  { id: 'resume', nom: 'Résumé', description: 'Aujourd’hui, semaine, mois, score Focus et série', icone: 'stats', colonnes: 6 },
+  { id: 'coffres', nom: 'Trophées, cartes et plus', description: 'Trophées, collection Élan, jardin, GitHub, historique', icone: 'trophee', colonnes: 6 },
+  { id: 'tempsEcran', nom: 'Temps d’écran', description: 'Ton temps sur le PC, par appli et par site', icone: 'horloge', colonnes: 6 },
+  { id: 'journee', nom: 'Ta journée', description: 'Ta journée heure par heure', icone: 'calendrier', colonnes: 4 },
+  { id: 'semaine', nom: 'Ta semaine', description: 'Tes 7 derniers jours et ton objectif', icone: 'stats', colonnes: 2 },
+  { id: 'logiciels', nom: 'Par logiciel', description: 'Temps dans chaque logiciel', icone: 'cube', colonnes: 2 },
+  { id: 'categories', nom: 'Par catégorie', description: 'Graphisme, audio, dev…', icone: 'calques', colonnes: 2 },
+  { id: 'projets', nom: 'Par projet', description: 'Temps sur chaque projet', icone: 'dossier', colonnes: 2 },
+  { id: 'sites', nom: 'Par site', description: 'Temps sur chaque site', icone: 'globe', colonnes: 2 },
+  { id: 'niveau', nom: 'Niveau et XP', description: 'Ton niveau et l’XP pour le suivant', icone: 'etincelle', colonnes: 6 },
+  { id: 'calendrier', nom: 'Calendrier de création', description: 'Les 26 dernières semaines', icone: 'calendrier', colonnes: 6 }
+]
+const DEFAUT_STATS = ['resume', 'coffres', 'tempsEcran', 'journee', 'semaine', 'logiciels', 'categories', 'projets']
+
+function GrilleStats({ blocs }: { blocs: Record<string, React.ReactNode> }) {
+  const enregistre: string[] | undefined = useMagasin((e) => e.reglages.statsBlocs)
+  const [ids, setIds] = useState<string[]>(enregistre?.length ? enregistre : DEFAUT_STATS)
+  const [edition, setEdition] = useState(false)
+  const [galerie, setGalerie] = useState(false)
+  const [glisse, setGlisse] = useState<number | null>(null)
+  useEffect(() => {
+    if (enregistre?.length && !edition) setIds(enregistre)
+  }, [enregistre])
+  const sauver = (l: string[]) => {
+    setIds(l)
+    api('reglages:modifier', { statsBlocs: l })
+      .then((r) => r && maj({ reglages: r }))
+      .catch(() => {})
+  }
+  function deplacer(de: number, vers: number) {
+    if (de === vers) return
+    const l = [...ids]
+    const [x] = l.splice(de, 1)
+    l.splice(vers, 0, x)
+    setIds(l)
+    setGlisse(vers)
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex justify-end gap-2 -mt-2">
+        <AnimatePresence>
+          {edition && (
+            <motion.span initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} className="flex gap-2">
+              <button className="btn-verre h-9 px-4 text-[13px] flex items-center gap-1" onClick={() => (jouer('pop'), setGalerie(true))}>
+                <Icone nom="plus" taille={14} /> Ajouter
+              </button>
+              <button className="btn-verre h-9 px-4 text-[13px]" onClick={() => (jouer('tick'), setIds(DEFAUT_STATS))}>
+                Par défaut
+              </button>
+            </motion.span>
+          )}
+        </AnimatePresence>
+        <button
+          className={edition ? 'btn-noir h-9 px-4 text-[13px]' : 'btn-verre h-9 px-4 text-[13px] flex items-center gap-1'}
+          onClick={() => {
+            jouer(edition ? 'coche' : 'pop')
+            if (edition) sauver(ids)
+            setEdition((e) => !e)
+          }}
+        >
+          {edition ? (
+            'Terminé'
+          ) : (
+            <>
+              <Icone nom="crayon" taille={13} /> Personnaliser
+            </>
+          )}
+        </button>
+      </div>
+
+      <div className="grid gap-5 items-stretch" style={{ gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gridAutoFlow: 'row dense' }}>
+        {ids.map((id, i) => {
+          const d = BLOCS_STATS.find((b) => b.id === id)
+          if (!d || !(id in blocs)) return null
+          return (
+            <motion.div
+              key={id}
+              layout
+              transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+              className="relative min-w-0"
+              style={{ gridColumn: `span ${d.colonnes}`, opacity: glisse === i ? 0.6 : 1 }}
+              draggable={edition}
+              onDragStart={() => (setGlisse(i), jouer('tick'))}
+              onDragEnter={() => glisse !== null && deplacer(glisse, i)}
+              onDragOver={(e) => edition && e.preventDefault()}
+              onDragEnd={() => setGlisse(null)}
+            >
+              <div className={edition ? 'tremble' : ''} style={{ pointerEvents: edition ? 'none' : 'auto', height: '100%', animationDelay: `${(i % 4) * -0.12}s`, borderRadius: 28, outline: edition ? '2px dashed color-mix(in srgb, var(--texte2) 35%, transparent)' : undefined, outlineOffset: 4 }}>
+                {blocs[id]}
+              </div>
+              <AnimatePresence>
+                {edition && (
+                  <motion.button
+                    className="absolute -top-3 -left-3 z-10 w-8 h-8 rounded-full border-0 flex items-center justify-center p-0 shadow-lg"
+                    style={{ background: '#E8364F' }}
+                    initial={{ opacity: 0, scale: 0.6 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.6 }}
+                    aria-label={`Retirer ${d.nom}`}
+                    onClick={() => (jouer('whoosh'), setIds((l) => l.filter((x) => x !== id)))}
+                  >
+                    <Icone nom="fermer" taille={14} couleur="#fff" epaisseur={3} />
+                  </motion.button>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          )
+        })}
+      </div>
+
+      <AnimatePresence>
+        {galerie && (
+          <Modale titre="Ajouter aux stats" fermer={() => setGalerie(false)} largeur={620}>
+            <div className="grid grid-cols-2 gap-2">
+              {BLOCS_STATS.map((b) => {
+                const deja = ids.includes(b.id)
+                return (
+                  <button key={b.id} disabled={deja} className="border-0 rounded-2xl p-3 flex items-center gap-3 text-left" style={{ background: 'var(--piste)', opacity: deja ? 0.45 : 1 }} onClick={() => (jouer('coche'), setIds((l) => [...l, b.id]), setGalerie(false))}>
+                    <span className="w-10 h-10 rounded-xl flex items-center justify-center flex-none" style={{ background: 'color-mix(in srgb, var(--accent) 14%, transparent)' }}>
+                      <Icone nom={b.icone} taille={18} couleur="var(--accent)" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[14px] font-semibold">{b.nom}</span>
+                      <span className="block text-[12px]" style={{ color: 'var(--texte2)' }}>
+                        {deja ? 'Déjà affiché' : b.description}
+                      </span>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+            <p className="m-0 text-[12.5px]" style={{ color: 'var(--texte2)' }}>
+              Astuce : sur l’Accueil, « Personnaliser » → « Ajouter un widget » permet aussi d’y mettre ton temps d’écran, tes stats du jour, tes trophées ou ta collection.
+            </p>
+          </Modale>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+// ---------- Tuiles qui ouvrent trophées, cartes, jardin, GitHub, historique ----------
+type Coffre = 'trophees' | 'collection' | 'jardin' | 'github' | 'historique'
+const COFFRES: { id: Coffre; nom: string; icone: string; degrade: [string, string] }[] = [
+  { id: 'trophees', nom: 'Trophées', icone: 'trophee', degrade: ['#FFD54A', '#F2701F'] },
+  { id: 'collection', nom: 'Cartes Élan', icone: 'calques', degrade: ['#C084FC', '#6D28D9'] },
+  { id: 'jardin', nom: 'Jardin', icone: 'goutte', degrade: ['#6EE7B7', '#059669'] },
+  { id: 'github', nom: 'GitHub', icone: 'code', degrade: ['#94A3B8', '#334155'] },
+  { id: 'historique', nom: 'Historique', icone: 'horloge', degrade: ['#7DB4FF', '#1D4ED8'] }
+]
+
+/** Une tuile animée : l'icône flotte et brille au survol, un clic ouvre le contenu en grand. */
+export function TuileCoffre({ nom, icone, degrade, detail, ouvrir, i = 0 }: { nom: string; icone: string; degrade: [string, string]; detail?: string; ouvrir: () => void; i?: number }) {
+  return (
+    <motion.button
+      className="tuile-coffre relative border-0 p-4 rounded-[24px] flex flex-col items-center gap-2 overflow-hidden"
+      style={{ background: 'var(--piste)', color: 'var(--texte)' }}
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: i * 0.05, type: 'spring', stiffness: 300, damping: 24 }}
+      whileHover={{ y: -4, scale: 1.03 }}
+      whileTap={{ scale: 0.96 }}
+      onClick={() => (jouer('pop'), ouvrir())}
+      aria-label={`Ouvrir ${nom}`}
+    >
+      <span className="tuile-coffre-reflet" aria-hidden />
+      <span className="tuile-coffre-icone w-16 h-16 rounded-[20px] flex items-center justify-center" style={{ background: `linear-gradient(150deg, ${degrade[0]}, ${degrade[1]})`, boxShadow: `0 12px 28px -10px ${degrade[1]}` }}>
+        <Icone nom={icone} taille={30} couleur="#fff" epaisseur={2.2} />
+      </span>
+      <span className="text-[14px] font-bold">{nom}</span>
+      {detail && (
+        <span className="text-[12px] -mt-1" style={{ color: 'var(--texte2)' }}>
+          {detail}
+        </span>
+      )}
+    </motion.button>
+  )
+}
+
+/** Contenu d'un coffre, en grand (fenêtre). */
+export function ContenuCoffre({ id, badges, s, fermer }: { id: Coffre; badges?: TStats['badges']; s?: TStats | null; fermer: () => void }) {
+  const c = COFFRES.find((x) => x.id === id)!
+  return (
+    // pas de titre : chaque contenu a déjà le sien
+    <Modale fermer={fermer} largeur={1180}>
+      {id === 'trophees' && badges && <Trophees badges={badges} />}
+      {id === 'collection' && (
+        <Suspense fallback={<span style={{ color: 'var(--texte2)' }}>Chargement…</span>}>
+          <Collection />
+        </Suspense>
+      )}
+      {id === 'jardin' && <Jardin />}
+      {id === 'github' && <SectionGithub />}
+      {id === 'historique' && s && <Historique s={s} />}
+    </Modale>
+  )
+}
+
+function Coffres({ s }: { s: TStats }) {
+  const [ouvert, setOuvert] = useState<Coffre | null>(null)
+  const [cartes, setCartes] = useState<{ differentes: number; total: number } | null>(null)
+  useEffect(() => {
+    api('cartes:etat').then(setCartes).catch(() => {})
+  }, [])
+  const obtenus = s.badges.filter((b) => b.obtenu).length
+  const detail: Record<Coffre, string> = {
+    trophees: `${obtenus} sur ${s.badges.length}`,
+    collection: cartes ? `${cartes.differentes} sur ${cartes.total}` : '…',
+    jardin: 'Tes plantes',
+    github: 'Tes commits',
+    historique: `${s.historique.length} session${s.historique.length > 1 ? 's' : ''}`
+  }
+  return (
+    <>
+      <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
+        {COFFRES.map((c, i) => (
+          <TuileCoffre key={c.id} i={i} nom={c.nom} icone={c.icone} degrade={c.degrade} detail={detail[c.id]} ouvrir={() => setOuvert(c.id)} />
+        ))}
+      </div>
+      <AnimatePresence>{ouvert && <ContenuCoffre id={ouvert} badges={s.badges} s={s} fermer={() => setOuvert(null)} />}</AnimatePresence>
+    </>
   )
 }

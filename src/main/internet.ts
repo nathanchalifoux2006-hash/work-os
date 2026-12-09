@@ -31,19 +31,20 @@ async function retourAuTravail() {
 }
 
 /**
- * Ouvre Internet avec les restrictions : le navigateur supervisé (Chrome / Edge / Brave au profil « WorkOS »),
+ * Ouvre Internet avec les restrictions : un navigateur supervisé (celui demandé, ou celui choisi dans les Réglages,
+ * au profil « WorkOS »),
  * sinon l'app Internet de WorkOS. Jamais un Chrome ordinaire : s'il y en a un d'ouvert, on ne le ramène pas.
  */
-export async function ouvrirInternet(url?: string) {
-  if (!reglages().navigateurExterne) return ouvrirFenetreInternet(url)
+export async function ouvrirInternet(url?: string, navigateur?: string) {
+  if (!navigateur && !reglages().navigateurExterne) return ouvrirFenetreInternet(url)
   if (!url) {
     // déjà ouvert : on ramène sa fenêtre (seulement celle du profil WorkOS)
-    const pid = await pidNavigateurSupervise()
+    const pid = await pidNavigateurSupervise(navigateur)
     const nav = pid ? (await listerFenetres().catch(() => [])).find((w) => w.pid === pid) : undefined
     if (nav) return allerA(nav.hwnd)
   }
   try {
-    return ouvrirDansNavigateurExterne(url || 'https://www.google.com')
+    return ouvrirDansNavigateurExterne(url || 'https://www.google.com', navigateur)
   } catch {
     return ouvrirFenetreInternet(url) // navigateur choisi désinstallé : l'app Internet de WorkOS
   }

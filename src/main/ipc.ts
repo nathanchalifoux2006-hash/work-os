@@ -147,6 +147,8 @@ export function enregistrerIpcBase(opts: { modeDev: boolean; verrouillage: boole
     // Réglages modifiables sans mot de passe (ta demande) ; seuls les réglages de sécurité le demandent encore
     if (Object.keys(partiel).some((k) => REGLAGES_PROTEGES.has(k))) exigerJeton(jeton)
     const r = modifierReglages(partiel)
+    // mode nuit choisi à la main : appliqué tout de suite, sans attendre l'accueil (caché quand tu es dans Photoshop…)
+    if (partiel.nuitManuelle && typeof partiel.nuitManuelle.valeur === 'boolean') majEtat({ nuitActive: partiel.nuitManuelle.valeur })
     for (const w of BrowserWindow.getAllWindows()) w.webContents.send('reglages', r)
     return r
   })

@@ -18,6 +18,7 @@ import { Pomodoro } from './Pomodoro'
 import { MusiqueAmbiance } from './MusiqueAmbiance'
 import { DefiDuJour } from './Defi'
 import { useProjets } from '../lib/projets'
+import { CollectionWidget, StatsDuJour, TempsEcranWidget, TropheesWidget } from './WidgetsStats'
 
 type Taille = 1 | 2 | 3
 interface Place {
@@ -199,7 +200,11 @@ const CATALOGUE: DefWidget[] = [
   { id: 'echeances', nom: 'Échéances', description: 'Tes prochaines tâches à rendre', icone: 'calendrier', taille: 1, tailles: [1, 2], rendu: () => <Echeances /> },
   { id: 'citation', nom: 'Citation du jour', description: 'Une phrase pour se motiver', icone: 'etincelle', taille: 1, tailles: [1, 2], rendu: () => <Citation /> },
   { id: 'raccourcis', nom: 'Lancement rapide', description: 'Tes logiciels favoris', icone: 'etincelle', taille: 1, tailles: [1, 2], rendu: () => <Raccourcis /> },
-  { id: 'apprendre', nom: 'Apprendre', description: 'Tutos et banques de ressources', icone: 'chapeau', taille: 1, tailles: [1], rendu: () => <Formations /> }
+  { id: 'apprendre', nom: 'Apprendre', description: 'Tutos et banques de ressources', icone: 'chapeau', taille: 1, tailles: [1], rendu: () => <Formations /> },
+  { id: 'statsJour', nom: 'Stats du jour', description: 'Création, score Focus et série', icone: 'stats', taille: 1, tailles: [1, 2], rendu: () => <StatsDuJour /> },
+  { id: 'tempsEcran', nom: 'Temps d’écran', description: 'Ton temps sur le PC aujourd’hui', icone: 'horloge', taille: 3, tailles: [2, 3], rendu: () => <TempsEcranWidget /> },
+  { id: 'trophees', nom: 'Trophées', description: 'Tes trophées, d’un clic', icone: 'trophee', taille: 1, tailles: [1], rendu: () => <TropheesWidget /> },
+  { id: 'collection', nom: 'Cartes Élan', description: 'Ta collection de cartes', icone: 'calques', taille: 1, tailles: [1], rendu: () => <CollectionWidget /> }
 ]
 
 // Disposition par défaut : Pomodoro compact à côté de Musique (et des défis)

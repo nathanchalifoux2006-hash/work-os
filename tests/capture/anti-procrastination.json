@@ -1,0 +1,7 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 24000, "fenetre": "alerte-appli", "nom": "p1-alerte" },
+  { "attente": 9000, "fenetre": "alerte-appli", "nom": "p2-penalite" },
+  { "attente": 6000, "js": "'fin'" }
+]

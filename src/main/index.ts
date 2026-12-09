@@ -37,6 +37,7 @@ import './apercus'
 import './veille'
 import './cartes'
 import './autresNavigateurs'
+import './antiProcrastination'
 
 // --- Modes ---
 // MODE_DEV=1 : verrouillage toujours désactivé (développement).

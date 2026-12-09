@@ -321,6 +321,43 @@ function Morceau {
   return @{ titre = "$($p.Title)"; artiste = "$($p.Artist)"; app = "$($s.SourceAppUserModelId)"; lecture = ($etat -eq 'Playing') }
 }
 
+# Wi-Fi et Bluetooth (centre de contrôle) : API « Radios » de Windows
+function Radios-Liste {
+  if ($null -eq $script:asTask) { Initialiser-Smtc }
+  if ($null -eq $script:radios) {
+    [Windows.Devices.Radios.Radio, Windows.System.Devices, ContentType = WindowsRuntime] | Out-Null
+    Attendre ([Windows.Devices.Radios.Radio]::RequestAccessAsync()) ([Windows.Devices.Radios.RadioAccessStatus]) | Out-Null
+    $script:radios = $true
+  }
+  return @(Attendre ([Windows.Devices.Radios.Radio]::GetRadiosAsync()) ([System.Collections.Generic.IReadOnlyList[Windows.Devices.Radios.Radio]]))
+}
+function Radios {
+  return @(Radios-Liste | ForEach-Object { @{ type = "$($_.Kind)"; actif = ("$($_.State)" -eq 'On'); nom = "$($_.Name)" } })
+}
+function Definir-Radio($type, $actif) {
+  $etat = if ($actif) { [Windows.Devices.Radios.RadioState]::On } else { [Windows.Devices.Radios.RadioState]::Off }
+  $ok = $false
+  foreach ($r in (Radios-Liste)) {
+    if ($type -eq '*' -or "$($r.Kind)" -eq $type) { $res = Attendre ($r.SetStateAsync($etat)) ([Windows.Devices.Radios.RadioAccessStatus]); $ok = ("$res" -eq 'Allowed') }
+  }
+  return $ok
+}
+# Luminosité (écrans de portable seulement) et thème clair/sombre de Windows
+function Luminosite {
+  try { return [int](Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightness -ErrorAction Stop | Select-Object -First 1).CurrentBrightness } catch { return $null }
+}
+function Definir-Luminosite([int]$v) {
+  try { Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightnessMethods -ErrorAction Stop | Invoke-CimMethod -MethodName WmiSetBrightness -Arguments @{ Timeout = 1; Brightness = [byte]$v } | Out-Null; return $true } catch { return $false }
+}
+$script:cleTheme = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+function ThemeSombre { return ((Get-ItemProperty $script:cleTheme -ErrorAction SilentlyContinue).AppsUseLightTheme -eq 0) }
+function Definir-ThemeSombre($sombre) {
+  $v = if ($sombre) { 0 } else { 1 }
+  Set-ItemProperty $script:cleTheme -Name AppsUseLightTheme -Value $v -Type DWord
+  Set-ItemProperty $script:cleTheme -Name SystemUsesLightTheme -Value $v -Type DWord
+  return $true
+}
+
 function Repondre($id, $r) {
   $json = @{ id = $id; r = $r } | ConvertTo-Json -Compress -Depth 5
   [Console]::Out.WriteLine($json)
@@ -357,6 +394,12 @@ while ($true) {
       'appbar-poser' { $p = $arg.Split(' '); Repondre $id ([WosFen]::AppBarPoser([long]$p[0], [int]$p[1])) }
       'appbar-retirer' { Repondre $id ([WosFen]::AppBarRetirer([long]$arg)) }
       'processus' { Repondre $id @([WosFen]::Processus()) }
+      'radios' { Repondre $id @(Radios) }
+      'radio-definir' { $p = $arg.Split(' '); Repondre $id (Definir-Radio $p[0] ($p[1] -eq '1')) }
+      'luminosite' { Repondre $id (Luminosite) }
+      'luminosite-definir' { Repondre $id (Definir-Luminosite ([int]$arg)) }
+      'theme-sombre' { Repondre $id (ThemeSombre) }
+      'theme-sombre-definir' { Repondre $id (Definir-ThemeSombre ($arg -eq '1')) }
       'cmdline' {
         # ligne de commande d'un processus (navigateur supervisé = lancé avec le profil « WorkOS »)
         $p = Get-CimInstance Win32_Process -Filter "ProcessId=$([int]$arg)" -ErrorAction SilentlyContinue

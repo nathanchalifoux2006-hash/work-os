@@ -12,6 +12,18 @@ interface App {
   id: string
   nom: string
   icone?: string
+  exe?: string
+  distraction?: string | null
+}
+
+/** Petite pastille rouge sur une appli de distraction (jeu, Netflix, TikTok…). */
+function Distraction({ a }: { a: App }) {
+  if (!a.distraction) return null
+  return (
+    <span className="text-[10.5px] font-semibold rounded-full px-2 py-[1px] flex-none" style={{ background: 'rgba(232,54,79,.14)', color: '#E8364F' }} title={`Distraction : ${a.distraction}. WorkOS te demandera de retourner travailler.`}>
+      Distraction
+    </span>
+  )
 }
 
 function normaliser(t: string) {
@@ -152,6 +164,7 @@ export function Demarrer({ fermer }: { fermer: () => void }) {
               <button key={a.id} className="border-0 rounded-2xl px-3 py-2 flex items-center gap-3 text-left text-[14px] font-medium" style={{ background: i === sel ? 'var(--piste)' : 'transparent' }} onMouseEnter={() => setSel(i)} onClick={() => lancer(a)} onContextMenu={(e) => (e.preventDefault(), e.stopPropagation(), setMenu({ a, x: e.clientX, y: e.clientY }))}>
                 <IconeApp a={a} taille={32} />
                 <span className="flex-1 truncate">{a.nom}</span>
+                <Distraction a={a} />
                 {i === sel && (
                   <span className="text-[11px] rounded-md px-2 py-[2px]" style={{ background: 'var(--bouton)', color: 'var(--bouton-texte)' }}>
                     Entrée
@@ -173,7 +186,8 @@ export function Demarrer({ fermer }: { fermer: () => void }) {
                 {applis.map((a) => (
                   <button key={a.id} className="border-0 rounded-xl px-3 py-[7px] flex items-center gap-3 text-left text-[13.5px] bg-transparent hover:bg-[var(--piste)]" onClick={() => lancer(a)} onContextMenu={(e) => (e.preventDefault(), e.stopPropagation(), setMenu({ a, x: e.clientX, y: e.clientY }))}>
                     <IconeApp a={a} taille={26} />
-                    <span className="truncate">{a.nom}</span>
+                    <span className="truncate flex-1">{a.nom}</span>
+                    <Distraction a={a} />
                   </button>
                 ))}
               </div>
@@ -190,7 +204,10 @@ export function Demarrer({ fermer }: { fermer: () => void }) {
                       onClick={() => lancer(a)}
                       onContextMenu={(e) => (e.preventDefault(), e.stopPropagation(), setMenu({ a, x: e.clientX, y: e.clientY }))}
                     >
-                      <IconeApp a={a} />
+                      <span className="relative">
+                        <IconeApp a={a} />
+                        {a.distraction && <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full" style={{ background: '#E8364F', boxShadow: '0 0 0 2px var(--fond)' }} title="Distraction" />}
+                      </span>
                       <span className="text-[11.5px] leading-tight text-center line-clamp-2 w-full">{a.nom}</span>
                     </motion.button>
                   ))}
@@ -257,6 +274,20 @@ export function Demarrer({ fermer }: { fermer: () => void }) {
             <button className="border-0 bg-transparent rounded-lg text-left px-3 py-2 text-[13px] hover:bg-[var(--piste)]" onClick={() => epingler(menu.a, !epingles.includes(menu.a.id))}>
               {epingles.includes(menu.a.id) ? 'Désépingler' : 'Épingler au menu'}
             </button>
+            {menu.a.id !== 'app:internet' && (
+              <button
+                className="border-0 bg-transparent rounded-lg text-left px-3 py-2 text-[13px] hover:bg-[var(--piste)]"
+                style={{ color: menu.a.distraction ? 'var(--texte)' : '#E8364F' }}
+                onClick={async () => {
+                  jouer('tick')
+                  await api('demarrer:distraction', (menu.a.exe || menu.a.nom).toLowerCase(), !menu.a.distraction)
+                  setMenu(null)
+                  charger()
+                }}
+              >
+                {menu.a.distraction ? 'Ce n’est pas une distraction' : 'C’est une distraction'}
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

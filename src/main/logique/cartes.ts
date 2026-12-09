@@ -16,6 +16,7 @@ import {
   TAUX_5,
   TAUX_BRILLANT,
   COUT_FABRIQUER,
+  SECONDES_BOOSTER,
   fabricable,
   carte,
   type EtatCartes,
@@ -25,7 +26,7 @@ import {
 
 export type Hasard = () => number
 
-export const etatVide = (heures = 0): EtatCartes => ({ stock: 1, ouverts: 0, heuresCreditees: heures, collection: {}, eclats: 0, sansLegendaire: 0, premierOffert: true, brillantsOuverts: 0 })
+export const etatVide = (tranches = 0): EtatCartes => ({ stock: 1, ouverts: 0, heuresCreditees: Math.floor((tranches * SECONDES_BOOSTER) / 3600), tranchesCreditees: tranches, collection: {}, eclats: 0, sansLegendaire: 0, premierOffert: true, brillantsOuverts: 0 })
 
 export function tirerRarete(taux: Partial<Record<Rarete, number>>, h: Hasard): Rarete {
   const total = Object.values(taux).reduce((a, b) => a + (b ?? 0), 0)
@@ -112,12 +113,16 @@ export function fabriquer(etat: EtatCartes, n: number): EtatCartes | null {
   return { ...etat, eclats: etat.eclats - cout, collection: { ...etat.collection, [n]: 1 } }
 }
 
-/** Une heure de création = un booster. Les heures faites avant l'arrivée des boosters ne comptent pas. */
+/** Tranches de 30 min déjà changées en boosters (anciens états : comptés en heures). */
+export const tranchesCreditees = (e: EtatCartes) => e.tranchesCreditees ?? Math.floor((e.heuresCreditees * 3600) / SECONDES_BOOSTER)
+
+/** 30 minutes de création = un booster. Le temps fait avant l'arrivée des boosters ne compte pas. */
 export function crediterHeures(etat: EtatCartes, secondesCreation: number): { etat: EtatCartes; gagnes: number } {
-  const heures = Math.floor(secondesCreation / 3600)
-  const gagnes = Math.max(0, heures - etat.heuresCreditees)
+  const tranches = Math.floor(secondesCreation / SECONDES_BOOSTER)
+  const deja = tranchesCreditees(etat)
+  const gagnes = Math.max(0, tranches - deja)
   if (!gagnes) return { etat, gagnes: 0 }
-  return { etat: { ...etat, stock: etat.stock + gagnes, heuresCreditees: heures }, gagnes }
+  return { etat: { ...etat, stock: etat.stock + gagnes, tranchesCreditees: tranches, heuresCreditees: Math.floor(secondesCreation / 3600) }, gagnes }
 }
 
 export const nbDifferentes = (etat: EtatCartes) => Object.keys(etat.collection).filter((k) => etat.collection[+k] > 0).length

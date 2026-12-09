@@ -220,9 +220,10 @@ export function Dock() {
                 aria-label={a.nom}
                 onClick={() => {
                   jouer('pop')
-                  // plusieurs fenêtres de la même appli : chaque clic passe à la suivante
+                  // une fenêtre déjà devant : le clic la réduit (comme Windows) ; plusieurs : chaque clic passe à la suivante
                   const i = fenetres.findIndex((f) => f.actif)
-                  api('dock:aller', fenetres[(i + 1) % fenetres.length].hwnd)
+                  if (fenetres.length === 1) api('dock:basculer', fenetres[0].hwnd)
+                  else api('dock:aller', fenetres[(i + 1) % fenetres.length].hwnd)
                 }}
               >
                 {a.icone ? (

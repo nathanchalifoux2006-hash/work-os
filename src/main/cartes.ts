@@ -1,4 +1,4 @@
-// Cartes à collectionner Élan : 1 heure de création = 1 booster de 5 cartes.
+// Cartes à collectionner Élan : 30 minutes de création = 1 booster de 5 cartes.
 // - le premier booster est offert (sa dernière carte est une Légendaire) ;
 // - les heures faites avant l'arrivée des boosters ne comptent pas ;
 // - la fenêtre de déballage n'existe que pendant le déballage (détruite ensuite : ni mémoire ni carte graphique gardées).
@@ -9,9 +9,9 @@ import { bd, kvLire, kvEcrire, evenement } from './db'
 import { gerer } from './ipc'
 import { modules } from './modules'
 import { diffuser } from './etat'
-import { appliquerBooster, crediterHeures, etatVide, fabriquer, nbDifferentes, tirerBooster } from './logique/cartes'
+import { appliquerBooster, crediterHeures, etatVide, fabriquer, nbDifferentes, tirerBooster, tranchesCreditees } from './logique/cartes'
 import { boosterActif, bloquerBooster, definirSlot, rectBooster } from './boosterBarre'
-import { GARANTIE_LEGENDAIRE, NB_CARTES, type EtatCartes } from '../shared/cartes'
+import { GARANTIE_LEGENDAIRE, NB_CARTES, SECONDES_BOOSTER, type EtatCartes } from '../shared/cartes'
 import { jourLocal } from './logique/score'
 
 const CLE = 'cartes'
@@ -24,7 +24,7 @@ const secondesCreation = () => (bd().prepare("SELECT COALESCE(SUM(secondes),0) s
 function lire(): EtatCartes {
   if (etat) return etat
   const sauve = kvLire<EtatCartes | null>(CLE, null)
-  etat = sauve ?? etatVide(Math.floor(secondesCreation() / 3600))
+  etat = sauve ?? etatVide(Math.floor(secondesCreation() / SECONDES_BOOSTER))
   if (!sauve) kvEcrire(CLE, etat)
   return etat
 }
@@ -56,7 +56,7 @@ function resume() {
     garantie: GARANTIE_LEGENDAIRE,
     differentes: nbDifferentes(e),
     total: NB_CARTES,
-    prochainDans: Math.max(0, (e.heuresCreditees + 1) * 3600 - s)
+    prochainDans: Math.max(0, (tranchesCreditees(e) + 1) * SECONDES_BOOSTER - s)
   }
 }
 
@@ -144,14 +144,14 @@ modules.push({
     })
     publier()
   },
-  // toutes les 30 s : les heures de création terminées deviennent des boosters
+  // toutes les 30 s : chaque demi-heure de création terminée devient un booster
   seconde() {
     if (++tic % 30) return
     const { etat: n, gagnes } = crediterHeures(lire(), secondesCreation())
     if (!gagnes) return
     ecrire(n)
     try {
-      new Notification({ title: gagnes > 1 ? `${gagnes} nouveaux boosters !` : 'Nouveau booster !', body: 'Une heure de création de plus : ton booster t’attend dans la barre du bas.', silent: true }).show()
+      new Notification({ title: gagnes > 1 ? `${gagnes} nouveaux boosters !` : 'Nouveau booster !', body: '30 minutes de création de plus : ton booster t’attend dans la barre du bas.', silent: true }).show()
     } catch {}
   },
   arreter() {

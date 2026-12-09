@@ -29,7 +29,7 @@ type WebView = HTMLElement & {
 }
 
 let compteur = 1
-const verdicts = new Map<string, 'tuto' | 'divertissement' | 'incertain'>()
+const verdicts = new Map<string, 'tuto' | 'musique' | 'divertissement' | 'incertain'>()
 
 function versUrl(saisie: string) {
   const s = saisie.trim()
@@ -470,7 +470,7 @@ export function Navigateur({ visible, fenetre = false }: { visible: boolean; fen
               )}
               {alerte.douce ? (
                 <Verre rayon={20} className="absolute top-4 left-1/2 -translate-x-1/2 px-5 py-3 text-[14px] flex items-center gap-3" style={{ pointerEvents: 'auto' }}>
-                  <Icone nom="cible" taille={16} couleur="#E5A50A" /> Hmm, je ne suis pas sûr que ce soit un tuto. Reste concentré !
+                  <Icone nom="cible" taille={16} couleur="#E5A50A" /> Hmm, ça ressemble à de la distraction. Reste concentré !
                 </Verre>
               ) : (
                 <motion.div initial={{ x: 0 }} animate={{ x: [0, -12, 12, -8, 8, -4, 0] }} transition={{ duration: 0.5 }}>
@@ -478,7 +478,7 @@ export function Navigateur({ visible, fenetre = false }: { visible: boolean; fen
                   <motion.span key={alerte.reste} className="text-[52px] font-bold" style={{ fontVariantNumeric: 'tabular-nums', color: '#E8364F' }} initial={{ scale: 1.4, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }}>
                     {alerte.reste}
                   </motion.span>
-                  <h2 className="m-0 text-[22px] font-bold">Ce n’est pas un tuto, tu reviens ?</h2>
+                  <h2 className="m-0 text-[22px] font-bold">C’est de la distraction, tu reviens ?</h2>
                   <p className="m-0 text-[14px] font-medium" style={{ color: 'var(--texte)' }}>
                     Si tu restes sur cette vidéo, YouTube sera bloqué 30 minutes.
                   </p>

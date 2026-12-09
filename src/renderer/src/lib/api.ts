@@ -77,6 +77,27 @@ export function heureVersMinutes(hhmm: string) {
 }
 
 /** Vrai si l'heure actuelle est dans la plage [debut, fin[ (la plage peut passer minuit). */
+/** Mode nuit automatique en ce moment (réglage « à partir de » jusqu'au matin) ? */
+export function nuitAutomatique(reglages: any, d = new Date()) {
+  const n = reglages?.nuit ?? {}
+  return n.actif !== false && dansPlage(n.debut ?? '21:00', reglages?.theme?.sombreFin ?? '07:00', d)
+}
+
+/**
+ * Mode nuit réel : ton choix manuel (centre de contrôle) gagne jusqu'au prochain changement automatique.
+ * Avant, l'accueil remettait l'automatique chaque minute : le mode nuit désactivé se rallumait tout seul.
+ */
+export function nuitVoulue(reglages: any, d = new Date()) {
+  const auto = nuitAutomatique(reglages, d)
+  const m = reglages?.nuitManuelle
+  return m && m.auto === auto ? !!m.valeur : auto
+}
+
+/** Allume ou éteint le mode nuit à la main (gardé jusqu'au prochain changement automatique). */
+export function basculerModeNuit(reglages: any) {
+  return api('reglages:modifier', { nuitManuelle: { valeur: !nuitVoulue(reglages), auto: nuitAutomatique(reglages) } })
+}
+
 export function dansPlage(debut: string, fin: string, d = new Date()) {
   const n = d.getHours() * 60 + d.getMinutes()
   const a = heureVersMinutes(debut)

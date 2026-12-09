@@ -15,7 +15,7 @@ import { fenetreCourante } from './surveillance'
 
 type Vue = 'centre' | 'messages' | 'demarrer' | 'musique'
 const TAILLES: Record<Vue, { l: number; h: number; ancre: 'gauche' | 'centre' | 'droite' }> = {
-  centre: { l: 392, h: 660, ancre: 'droite' },
+  centre: { l: 392, h: 760, ancre: 'gauche' }, // au-dessus du bouton Réglages, à gauche de la barre
   messages: { l: 760, h: 840, ancre: 'gauche' },
   demarrer: { l: 760, h: 720, ancre: 'centre' },
   musique: { l: 820, h: 840, ancre: 'droite' }

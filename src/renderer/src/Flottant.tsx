@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { api, ecouter } from './lib/api'
+import { api, basculerModeNuit, ecouter } from './lib/api'
 import { reglerSons, jouer } from './lib/sons'
 import { lire, maj, useMagasin } from './lib/store'
 import { CentreControle } from './composants/CentreControle'
@@ -71,7 +71,7 @@ export function Flottant({ vue }: { vue: 'centre' | 'messages' | 'demarrer' | 'm
               fermer={fermer}
               quitter={() => api('flottant:vers-workos', 'quitter')}
               ouvrirReglages={() => api('flottant:vers-workos', 'reglages')}
-              basculerNuit={() => api('nuit:etat', !lire().etat?.nuitActive)}
+              basculerNuit={() => basculerModeNuit(lire().reglages).then((r) => r && maj({ reglages: r }))}
             />
           )}
           {vue === 'demarrer' && <Demarrer fermer={fermer} />}

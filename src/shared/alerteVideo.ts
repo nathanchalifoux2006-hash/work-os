@@ -1,4 +1,4 @@
-// Alerte « Ce n'est pas un tuto » posée dans la page YouTube du navigateur supervisé (Chrome, Edge, Brave) :
+// Alerte « C'est de la distraction » posée dans la page YouTube du navigateur supervisé (Chrome, Edge, Brave) :
 // la vidéo se met en pause, l'écran pulse en rouge, un son retentit, et un compte à rebours de 15 s s'affiche.
 // « Retour » quitte la vidéo ; si tu restes, WorkOS bloque YouTube 30 min (décidé côté WorkOS).
 
@@ -19,7 +19,7 @@ export function codeAlerteVideo(secondes: number, titre: string): string {
   carte.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:440px;padding:32px;border-radius:30px;text-align:center;color:#0f1424;background:rgba(255,255,255,.92);box-shadow:0 30px 80px -20px rgba(0,0,0,.6);animation:workosSecoue .5s ease-in-out 1';
   const nb = document.createElement('div');
   nb.style.cssText = 'font-size:56px;font-weight:800;color:#E8364F;font-variant-numeric:tabular-nums';
-  const h = document.createElement('div'); h.textContent = 'Ce n’est pas un tuto, tu reviens ?'; h.style.cssText = 'font-size:22px;font-weight:700;margin:6px 0 8px';
+  const h = document.createElement('div'); h.textContent = 'C’est de la distraction, tu reviens ?'; h.style.cssText = 'font-size:22px;font-weight:700;margin:6px 0 8px';
   const t = document.createElement('div'); t.textContent = ${JSON.stringify(titre)}; t.style.cssText = 'font-size:13px;opacity:.6;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
   const p = document.createElement('div'); p.textContent = 'Si tu restes sur cette vidéo, YouTube sera bloqué 30 minutes.'; p.style.cssText = 'font-size:14px;font-weight:500;margin-bottom:18px';
   const b = document.createElement('button'); b.textContent = 'Retour'; b.style.cssText = 'border:0;border-radius:999px;height:48px;padding:0 34px;font-size:15px;font-weight:700;color:#fff;background:#0f1424;cursor:pointer';

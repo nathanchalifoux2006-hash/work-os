@@ -60,9 +60,9 @@ export function CentreControle({ sys, fermer, quitter, ouvrirReglages, basculerN
           ? { background: 'color-mix(in srgb, var(--fond) 38%, transparent)' }
           : { top: pos.top, right: pos.right, transformOrigin: 'top right', width: 360, maxHeight: `calc(100vh - ${pos.top + 16}px)`, overflowY: 'auto', borderRadius: 26, background: 'linear-gradient(165deg, color-mix(in srgb, var(--fond) 62%, transparent), color-mix(in srgb, var(--fond) 78%, transparent))', backdropFilter: 'blur(40px) saturate(190%)' }
       }
-      initial={{ opacity: 0, y: -10, scale: 0.96 }}
+      initial={{ opacity: 0, y: integre ? 14 : -10, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -10, scale: 0.96 }}
+      exit={{ opacity: 0, y: integre ? 14 : -10, scale: 0.97 }}
       transition={{ type: 'spring', stiffness: 420, damping: 30 }}
     >
       <div className="grid grid-cols-2 gap-2">
@@ -112,6 +112,8 @@ export function CentreControle({ sys, fermer, quitter, ouvrirReglages, basculerN
           </button>
         )}
       </div>
+
+      <CommandesRapides />
 
       <div className="flex items-center gap-3">
         <button
@@ -262,6 +264,89 @@ function AppsEnFond() {
           </motion.div>
         )}
       </AnimatePresence>
+    </div>
+  )
+}
+
+interface Rapides {
+  radios: { type: string; actif: boolean; nom: string }[]
+  luminosite: number | null
+  themeSombre: boolean
+}
+
+/**
+ * Commandes rapides de Windows, en ronds comme le centre de contrôle de l'iPhone : Bluetooth, Wi-Fi, mode avion,
+ * thème sombre, capture, projection, clavier visuel, et la luminosité sur un portable. Plus besoin de quitter WorkOS.
+ */
+function CommandesRapides() {
+  const [r, setR] = useState<Rapides | null>(null)
+  const [occupe, setOccupe] = useState<string | null>(null)
+  const charger = () => api('systeme:rapides').then(setR).catch(() => setR({ radios: [], luminosite: null, themeSombre: false }))
+  useEffect(() => {
+    charger()
+  }, [])
+  const radio = (t: string) => r?.radios.find((x) => x.type === t)
+  const bt = radio('Bluetooth')
+  const wifi = radio('WiFi')
+  const avion = !!r && r.radios.length > 0 && r.radios.every((x) => !x.actif)
+
+  async function basculer(id: string, f: () => Promise<unknown>, optimiste: (x: Rapides) => Rapides) {
+    jouer('tick')
+    setOccupe(id)
+    setR((x) => x && optimiste(x))
+    await f().catch(() => {})
+    setTimeout(() => (charger(), setOccupe(null)), 900)
+  }
+
+  const ronds: { id: string; icone: string; nom: string; actif?: boolean; agir: () => void; parametres?: string }[] = []
+  if (wifi)
+    ronds.push({ id: 'wifi', icone: 'wifi', nom: 'Wi-Fi', actif: wifi.actif, parametres: 'ms-settings:network-wifi', agir: () => basculer('wifi', () => api('systeme:radio', 'WiFi', !wifi.actif), (x) => ({ ...x, radios: x.radios.map((y) => (y.type === 'WiFi' ? { ...y, actif: !wifi.actif } : y)) })) })
+  if (bt)
+    ronds.push({ id: 'bt', icone: 'bluetooth', nom: 'Bluetooth', actif: bt.actif, parametres: 'ms-settings:bluetooth', agir: () => basculer('bt', () => api('systeme:radio', 'Bluetooth', !bt.actif), (x) => ({ ...x, radios: x.radios.map((y) => (y.type === 'Bluetooth' ? { ...y, actif: !bt.actif } : y)) })) })
+  // mode avion : seulement s'il y a du sans-fil réseau (sinon, un PC en Ethernet avec le Bluetooth coupé paraîtrait « en avion »)
+  if (wifi || radio('MobileBroadband'))
+    ronds.push({ id: 'avion', icone: 'avion', nom: 'Mode avion', actif: avion, parametres: 'ms-settings:network-airplanemode', agir: () => basculer('avion', () => api('systeme:radio', '*', avion), (x) => ({ ...x, radios: x.radios.map((y) => ({ ...y, actif: avion })) })) })
+  ronds.push({ id: 'sombre', icone: 'contraste', nom: 'Windows sombre', actif: r?.themeSombre, parametres: 'ms-settings:colors', agir: () => basculer('sombre', () => api('systeme:theme-sombre', !r?.themeSombre), (x) => ({ ...x, themeSombre: !x.themeSombre })) })
+  ronds.push({ id: 'capture', icone: 'capture', nom: 'Capture', agir: () => (jouer('pop'), api('systeme:ouvrir', 'capture')) })
+  ronds.push({ id: 'projeter', icone: 'ecran', nom: 'Projeter', agir: () => (jouer('pop'), api('systeme:ouvrir', 'projeter')) })
+  ronds.push({ id: 'clavier', icone: 'clavier', nom: 'Clavier', agir: () => (jouer('pop'), api('systeme:ouvrir', 'clavier')) })
+  ronds.push({ id: 'parametres', icone: 'reglages', nom: 'Windows', agir: () => (jouer('pop'), api('systeme:ouvrir', 'ms-settings:')) })
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-4 gap-x-2 gap-y-3">
+        {ronds.map((c) => (
+          <div key={c.id} className="flex flex-col items-center gap-1">
+            <motion.button
+              className="w-[52px] h-[52px] rounded-full border-0 flex items-center justify-center p-0"
+              style={{ background: c.actif ? (c.id === 'avion' ? '#F2701F' : c.id === 'bt' || c.id === 'wifi' ? '#2F6BFF' : 'var(--accent)') : 'var(--piste)', color: c.actif ? '#fff' : 'var(--texte)', opacity: occupe === c.id ? 0.7 : 1 }}
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.9 }}
+              aria-label={c.nom}
+              aria-pressed={c.actif}
+              title={c.parametres ? `${c.nom} (clic droit : paramètres de Windows)` : c.nom}
+              onClick={c.agir}
+              onContextMenu={(e) => {
+                e.preventDefault()
+                if (c.parametres) api('systeme:ouvrir', c.parametres)
+              }}
+            >
+              <Icone nom={c.icone} taille={20} couleur="currentColor" />
+            </motion.button>
+            <span className="text-[10.5px] font-medium text-center leading-tight" style={{ color: 'var(--texte2)' }}>
+              {c.nom}
+            </span>
+          </div>
+        ))}
+      </div>
+      {r?.luminosite != null && (
+        <div className="flex items-center gap-3">
+          <span className="w-9 h-9 rounded-xl flex items-center justify-center flex-none" style={{ background: 'var(--piste)' }}>
+            <Icone nom="soleil" taille={16} />
+          </span>
+          <Curseur key={String(r.luminosite)} valeur={r.luminosite} couleur="#E5A50A" label="Luminosité" className="flex-1" onChange={(v) => api('systeme:luminosite', v)} />
+        </div>
+      )}
     </div>
   )
 }

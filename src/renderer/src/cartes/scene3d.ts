@@ -310,7 +310,7 @@ async function canvasSachet(or: boolean, dos: boolean) {
     x.fillText('5 cartes à collectionner', 256, 310 * k)
     x.globalAlpha = 0.8
     x.font = `${30 * k}px Inter, "Segoe UI", sans-serif`
-    x.fillText('1 heure de création = 1 booster', 256, 360 * k)
+    x.fillText('30 min de création = 1 booster', 256, 360 * k)
     x.fillText(`${NB_CARTES} cartes · 7 raretés`, 256, 402 * k)
   }
   x.globalAlpha = 1

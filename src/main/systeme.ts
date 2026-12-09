@@ -5,9 +5,10 @@ import { execFile, spawn } from 'child_process'
 import { net, shell } from 'electron'
 import { cpus, freemem, totalmem, uptime } from 'os'
 import { statfsSync } from 'fs'
+import { join } from 'path'
 import { gerer } from './ipc'
 import { modules } from './modules'
-import { definirMuet, definirVolume, lireVolume, processus } from './helper'
+import { definirMuet, definirVolume, lireVolume, processus, radios, definirRadio, luminosite, definirLuminosite, themeSombreWindows, definirThemeSombreWindows } from './helper'
 import { kiosqueActif } from './kiosque'
 
 interface Reseau {
@@ -71,6 +72,22 @@ modules.push({
     })
     gerer('systeme:muet', (m: boolean) => definirMuet(m))
     gerer('systeme:reseau-parametres', () => shell.openExternal('ms-settings:network'))
+    // Commandes rapides (comme le centre de contrôle de l'iPhone) : Bluetooth, Wi-Fi, mode avion, luminosité, thème
+    gerer('systeme:rapides', async () => {
+      const [r, l, t] = await Promise.all([radios(), luminosite().catch(() => null), themeSombreWindows().catch(() => null)])
+      return { radios: r, luminosite: typeof l === 'number' ? l : null, themeSombre: t === true }
+    })
+    gerer('systeme:radio', (type: string, actif: boolean) => definirRadio(/^(WiFi|Bluetooth|MobileBroadband|\*)$/.test(type) ? type : 'Bluetooth', !!actif))
+    gerer('systeme:luminosite', (v: number) => definirLuminosite(Number(v) || 0))
+    gerer('systeme:theme-sombre', (s: boolean) => definirThemeSombreWindows(!!s))
+    // Ouvre un outil ou une page des Paramètres de Windows (capture d'écran, projection, Bluetooth…)
+    gerer('systeme:ouvrir', (quoi: string) => {
+      if (quoi === 'capture') return shell.openExternal('ms-screenclip:')
+      if (quoi === 'projeter') return void spawn(join(process.env.SystemRoot ?? 'C:/Windows', 'System32', 'DisplaySwitch.exe'), [], { detached: true, stdio: 'ignore' }).unref()
+      if (quoi === 'clavier') return void spawn('osk.exe', [], { detached: true, stdio: 'ignore', shell: true }).unref()
+      if (/^ms-settings:[a-z0-9-]*$/i.test(quoi)) return shell.openExternal(quoi)
+      throw new Error('Inconnu')
+    })
     gerer('systeme:alimentation', (action: 'verrouiller' | 'veille' | 'redemarrer' | 'eteindre' | 'deconnexion') => {
       const cmd: Record<string, [string, string[]]> = {
         verrouiller: ['rundll32.exe', ['user32.dll,LockWorkStation']],

@@ -22,7 +22,7 @@ import { PanneauxLateraux } from './composants/PanneauLateral'
 import { EcranLancement } from './composants/Lancement'
 import { Palette } from './composants/Palette'
 import { VerrouSession } from './composants/VerrouSession'
-import { api, dansPlage, ecouter } from './lib/api'
+import { api, basculerModeNuit, dansPlage, ecouter, nuitVoulue } from './lib/api'
 import { definirSonsPersos, definirPack, jouer, reglerSons } from './lib/sons'
 import { demanderJeton, lire, maj, ouvrirNavigateur, ouvrirPanneau, useMagasin, toast as afficherToast } from './lib/store'
 
@@ -128,7 +128,6 @@ export function App() {
   const [objectifOuvert, setObjectifOuvert] = useState(false)
   const [quitter, setQuitter] = useState<string | null>(null)
   const [verrou, setVerrou] = useState<number>(0)
-  const [forceNuit, setForceNuit] = useState<boolean | null>(null)
   const onglet = useMagasin((e) => e.onglet)
   const reglages = useMagasin((e) => e.reglages)
   const sombre = useMagasin((e) => e.sombre)
@@ -212,8 +211,7 @@ export function App() {
       else r.removeProperty('--fond')
       if (palette?.accent) r.setProperty('--accent', palette.accent)
       const n = reglages.nuit ?? {}
-      const nuitAuto = n.actif !== false && dansPlage(n.debut ?? '21:00', reglages.theme?.sombreFin ?? '07:00')
-      const nuit = forceNuit ?? nuitAuto
+      const nuit = nuitVoulue(reglages)
       // avec les couleurs chaudes sur tout l'écran (veilleuse), WorkOS n'ajoute pas sa propre teinte par-dessus
       r.setProperty('--chaleur', nuit && n.filtreEcran === false ? String(n.intensite ?? 0.35) : '0')
       document.documentElement.classList.toggle('reduit', !!reglages.animationsReduites)
@@ -224,7 +222,7 @@ export function App() {
     clearInterval(tick.current)
     tick.current = window.setInterval(appliquer, 60_000)
     return () => clearInterval(tick.current)
-  }, [reglages, forceNuit])
+  }, [reglages])
 
   // Échap : retour à l'accueil
   useEffect(() => {
@@ -267,7 +265,7 @@ export function App() {
         <div className="relative h-full overflow-y-auto overflow-x-hidden" id="defilement">
           <div className="relative mx-auto flex flex-col gap-7 box-border" style={{ maxWidth: 1360, padding: '20px 40px 110px' }}>
             <div className="sticky top-3 z-40">
-              <BarreHaut quitter={demanderQuitter} ouvrirReglages={ouvrirReglages} basculerNuit={() => (jouer('pop'), setForceNuit((f) => !(f ?? lire().etat?.nuitActive)))} />
+              <BarreHaut quitter={demanderQuitter} ouvrirReglages={ouvrirReglages} basculerNuit={() => (jouer('pop'), basculerModeNuit(reglages).then((r) => r && maj({ reglages: r })))} />
             </div>
             {onglet !== 'accueil' && objectifTexte && (
               <button className="self-start -mt-3 border-0 bg-transparent p-0 flex items-center gap-2 text-[14px]" style={{ color: 'var(--texte2)' }} onClick={() => setObjectifOuvert(true)} title="Changer l’objectif">

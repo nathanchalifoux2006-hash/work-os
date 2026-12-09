@@ -18,7 +18,7 @@ Dépôt privé : https://github.com/nathanchalifoux2006-hash/work-os. Chaque mis
 
 ### Comment lancer l’app
 
-- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.6.3.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
+- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.7.0.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
 - **Version de développement** : dans ce dossier, `npm run dev` (verrouillage toujours désactivé).
 
 ### Ce que tu dois faire toi-même
@@ -302,6 +302,20 @@ Processeur au repos : **0,0 %** (mesuré). Les menus Démarrer et Centre de cont
 
 **Correctif 1.6.3** : **Spotify qui saute 5 morceaux puis joue sans son** : le journal de la musique montrait l’appli Spotify de Windows (lancée au démarrage, cachée près de l’horloge) en lecture en même temps que le panneau Musique. Ce sont deux « appareils » du même compte qui se disputent la lecture (Spotify Connect) : morceaux sautés, puis le son part vers l’appli et le panneau joue en silence. Maintenant, quand le panneau Musique joue Spotify, WorkOS ferme l’appli Spotify (noté dans le journal, avec un avis la première fois).
 
+**Version 1.7.0 — Stats, Réglages et menu Démarrer repensés** :
+
+- **Stats plus courtes et personnalisables** : « Personnaliser » (comme l’accueil) pour retirer, réordonner ou ajouter des blocs. Trophées, cartes Élan, jardin, GitHub et historique deviennent des tuiles animées qui s’ouvrent en grand d’un clic.
+- **Stats sur l’accueil** : nouveaux widgets Temps d’écran, Stats du jour, Trophées et Cartes Élan (« Personnaliser » → « Ajouter un widget »).
+- **Réglages rangés comme Windows** : catégories à gauche (Système, Bluetooth et appareils, Réseau et Internet, Personnalisation, Applis, Concentration, Sécurité) et une recherche. Bluetooth, Wi-Fi, mode avion, volume, luminosité (portables) et mode sombre de Windows se règlent dans WorkOS ; chaque autre réglage de Windows s’ouvre d’un clic à la bonne page.
+- **Centre de contrôle** : s’ouvre à gauche, au-dessus du bouton, en montant de la barre ; ronds comme sur iPhone (Bluetooth, Wi-Fi, mode avion, Windows sombre, capture, projeter, clavier, paramètres ; clic droit = page de Windows).
+- **Barre du bas** : cliquer sur l’icône de l’appli déjà devant la réduit, comme dans Windows.
+- **Menu Démarrer** : toutes les applis du PC, y compris celles du Microsoft Store. Les applis de distraction (jeux, Steam, Netflix, TikTok…) portent une pastille rouge ; clic droit pour changer leur classement.
+- **Anti-procrastination** : une appli de distraction passe devant → alerte plein écran 10 s ; « Je retourne travailler » la ferme sans perte, sinon WorkOS la ferme et retire 50 XP (animation). Jamais pour les outils de création (Unreal, UEFN, Epic Games Launcher…) ni la messagerie. Réglages → Concentration.
+- **Chaque navigateur surveillé** : Edge ouvre Edge, Brave ouvre Brave, Opera, Opera GX, Vivaldi, Chromium et Yandex aussi, chacun avec son profil « WorkOS » et les mêmes restrictions que Chrome.
+- **YouTube** : la musique (catégorie Musique, playlists, lofi, mix…) n’est plus bloquée ; l’alerte dit « C’est de la distraction, tu reviens ? ».
+- **Cartes Élan** : un booster toutes les 30 minutes de création (au lieu d’une heure), sans booster en trop au passage.
+- **Mode nuit** : désactivé à la main, il ne se rallume plus tout seul (en ouvrant Photoshop par exemple) avant le prochain changement automatique.
+
 ## Version 1.3 — fluidité du travail, Windows en arrière-plan
 
 | Ta demande | Ce qui a été fait |
@@ -365,7 +379,7 @@ Corrigé aussi : cadre visible sur les bords des fenêtres en verre (taille de l
 - Squelettes de chargement dans Fichiers ; Échap ferme d’abord la fenêtre ouverte ; « Réduire les animations » de Windows respecté.
 - Processeur après la finition : 0,1 % au repos, 1,0 % en activité (inchangé).
 
-Installateur : `dist\WorkOS-Installation-1.6.3.exe` (installe par-dessus, tes données sont gardées).
+Installateur : `dist\WorkOS-Installation-1.7.0.exe` (installe par-dessus, tes données sont gardées).
 
 **Correctif 1.2.1** : fermer la fenêtre de WorkOS (X, Alt+F4) laissait la barre WorkOS seule à l’écran, le logo ne répondait plus et la barre des tâches Windows restait cachée. Maintenant, fermer la fenêtre passe par « Tu veux vraiment quitter ? » (mot de passe, verrou de session), et si la fenêtre disparaît quand même, WorkOS se ferme proprement et remet la barre des tâches. Plus de barre de titre dans la version installée, retour automatique en plein écran, et l’affichage se recharge s’il plante. Arrêter ou déconnecter Windows n’est jamais bloqué.
 

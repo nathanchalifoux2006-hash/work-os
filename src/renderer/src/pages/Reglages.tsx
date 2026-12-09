@@ -1,7 +1,7 @@
 // Réglages : modifiables sans mot de passe. Il reste demandé pour les sites autorisés, le mot de passe lui-même
 // et les deux réglages de sécurité (anti-impulsion, erreurs avant délai).
 
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { Curseur, Verre } from '../composants/Verre'
 import { Icone } from '../composants/Icone'
 import { WIDGETS_BARRE, WIDGETS_BARRE_DEFAUT } from '../WidgetsBarre'
@@ -9,9 +9,27 @@ import { api } from '../lib/api'
 import { definirPack, jouer } from '../lib/sons'
 import { demanderJeton, maj, toast, useMagasin } from '../lib/store'
 
-function Section({ titre, icone, children }: { titre: string; icone: string; children: React.ReactNode }) {
+// Catégories, comme les Paramètres de Windows : un menu à gauche, une recherche, et seulement les réglages choisis
+export const CATEGORIES_REGLAGES = [
+  { id: 'systeme', nom: 'Système', icone: 'reglages', couleur: '#2F6BFF' },
+  { id: 'appareils', nom: 'Bluetooth et appareils', icone: 'bluetooth', couleur: '#0E9AAE' },
+  { id: 'reseau', nom: 'Réseau et Internet', icone: 'globe', couleur: '#10B981' },
+  { id: 'personnalisation', nom: 'Personnalisation', icone: 'palette', couleur: '#E8364F' },
+  { id: 'applis', nom: 'Applis', icone: 'grille', couleur: '#8B5CF6' },
+  { id: 'concentration', nom: 'Concentration', icone: 'cible', couleur: '#F2701F' },
+  { id: 'securite', nom: 'Sécurité', icone: 'cadenas', couleur: '#5B6478' }
+] as const
+type Cat = (typeof CATEGORIES_REGLAGES)[number]['id']
+const CtxReglages = createContext<{ cat: Cat; recherche: string }>({ cat: 'systeme', recherche: '' })
+const correspond = (texte: string, q: string) => !q || sansAccents(texte).includes(sansAccents(q))
+const sansAccents = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+function Section({ titre, icone, cat, children }: { titre: string; icone: string; cat: Cat; children: React.ReactNode }) {
+  const c = useContext(CtxReglages)
+  // en recherche : toutes les catégories, seulement les lignes qui correspondent (voir .section-reglages dans styles.css)
+  if (!c.recherche && cat !== c.cat) return null
   return (
-    <Verre rayon={26} className="p-6 flex flex-col gap-4">
+    <Verre rayon={26} className="section-reglages p-6 flex flex-col gap-4" data-titre-trouve={c.recherche && correspond(titre, c.recherche) ? '' : undefined}>
       <div className="flex items-center gap-2">
         <Icone nom={icone} taille={18} couleur="var(--accent)" />
         <h2 className="m-0 text-[17px] font-bold">{titre}</h2>
@@ -22,9 +40,11 @@ function Section({ titre, icone, children }: { titre: string; icone: string; chi
 }
 
 function Ligne({ label, aide, children }: { label: string; aide?: string; children: React.ReactNode }) {
+  const { recherche } = useContext(CtxReglages)
+  if (recherche && !correspond(label + ' ' + (aide ?? ''), recherche)) return null
   return (
     // Le texte garde au moins 240 px ; si les contrôles ne tiennent pas à côté, ils passent dessous (alignés à droite)
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <div className="ligne-reglage flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <div className="flex flex-col flex-1 min-w-[240px]">
         <span className="text-[14px] font-medium">{label}</span>
         {aide && (
@@ -66,6 +86,8 @@ export function Reglages() {
   const [ecole, setEcole] = useState<{ id: string; nom: string; url: string }[]>([])
   const [masques, setMasques] = useState<{ id: string; nom: string }[]>([])
   const [mdp, setMdp] = useState('')
+  const [cat, setCat] = useState<Cat>('systeme')
+  const [recherche, setRecherche] = useState('')
   const [versions, setVersions] = useState<{ workos: string; windows: string; build: string; electron: string; chrome: string } | null>(null)
   const [verdicts, setVerdicts] = useState<{ domaine: string; usage: 'travail' | 'divertissement'; source: 'auto' | 'toi'; raison: string }[]>([])
   const chargerVerdicts = () => api('sites:verdicts').then((v) => v && setVerdicts(v)).catch(() => {})
@@ -119,6 +141,7 @@ export function Reglages() {
 
   const p = r.pomodoro ?? {}
   return (
+    <CtxReglages.Provider value={{ cat, recherche: recherche.trim() }}>
     <div className="flex flex-col gap-6">
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
@@ -126,9 +149,18 @@ export function Reglages() {
             Réglages
           </h1>
           <p className="m-0 mt-1 text-[15px]" style={{ color: 'var(--texte2)' }}>
-            Tout se règle ici, ou dans les fichiers JSON du dossier config.
+            WorkOS et Windows, sans quitter WorkOS.
           </p>
         </div>
+        <label className="champ flex items-center gap-2 py-2 px-3 flex-1 max-w-[360px] min-w-[220px]">
+          <Icone nom="loupe" taille={15} />
+          <input className="bg-transparent border-0 outline-none flex-1 text-[14px]" style={{ color: 'var(--texte)' }} placeholder="Rechercher un réglage" value={recherche} onChange={(e) => setRecherche(e.target.value)} aria-label="Rechercher un réglage" />
+          {recherche && (
+            <button className="border-0 bg-transparent p-0 flex" onClick={() => setRecherche('')} aria-label="Effacer la recherche">
+              <Icone nom="fermer" taille={13} />
+            </button>
+          )}
+        </label>
         <button
           className="btn-verre souleve h-10 px-4 text-[13px] flex items-center gap-2"
           onClick={async () => {
@@ -140,8 +172,24 @@ export function Reglages() {
         </button>
       </div>
 
-      <div className="grid gap-5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))' }}>
-        <Section titre="Général" icone="reglages">
+      <div className="flex gap-6 items-start">
+        <nav className="flex flex-col gap-1 flex-none sticky top-4" style={{ width: 240 }} aria-label="Catégories de réglages">
+          {CATEGORIES_REGLAGES.map((c) => (
+            <button
+              key={c.id}
+              className="border-0 rounded-2xl h-11 px-3 flex items-center gap-3 text-left text-[14px]"
+              style={{ background: !recherche && cat === c.id ? 'var(--piste)' : 'transparent', fontWeight: !recherche && cat === c.id ? 650 : 500, color: 'var(--texte)' }}
+              onClick={() => (jouer('onglet'), setRecherche(''), setCat(c.id))}
+            >
+              <span className="w-8 h-8 rounded-[10px] flex items-center justify-center flex-none" style={{ background: c.couleur }}>
+                <Icone nom={c.icone} taille={16} couleur="#fff" />
+              </span>
+              {c.nom}
+            </button>
+          ))}
+        </nav>
+      <div className={`flex-1 min-w-0 flex flex-col gap-5 ${recherche.trim() ? 'recherche-active' : ''}`}>
+        <Section titre="Général" icone="reglages" cat="systeme">
           <Ligne label="Ton prénom" aide="Pour le message d’accueil">
             <input className="champ py-[6px]" defaultValue={r.prenom} onBlur={(e) => e.target.value.trim() && e.target.value !== r.prenom && sauver({ prenom: e.target.value.trim() })} />
           </Ligne>
@@ -151,24 +199,9 @@ export function Reglages() {
           <Ligne label="Demander l’objectif au démarrage">
             <Interrupteur label="Objectif au démarrage" valeur={r.demarrage?.objectif !== false} changer={(v) => sauver({ demarrage: { objectif: v } })} />
           </Ligne>
-          <Ligne label="Applis de musique et de messages" aide="Celles qui s’affichent dans les panneaux Musique et Messages">
-            <span className="flex gap-2">
-              {(['musique', 'messages'] as const).map((t) => (
-                <button key={t} className="btn-verre h-9 px-3 text-[13px]" onClick={() => (jouer('pop'), maj({ panneau: t, choisirApps: t }))}>
-                  {t === 'musique' ? 'Musique…' : 'Messages…'}
-                </button>
-              ))}
-            </span>
-          </Ligne>
-          <Ligne label="Cacher la barre des tâches Windows" aide="Remplacée par la barre WorkOS (bas de l’écran). Remise à la fermeture.">
-            <Interrupteur label="Cacher la barre des tâches" valeur={r.cacherBarreWindows !== false} changer={(v) => sauver({ cacherBarreWindows: v })} />
-          </Ligne>
-          <Ligne label="Navigateur" aide="Intégré, ou ton vrai navigateur (profil « WorkOS » : tes mots de passe y sont gardés), surveillé par WorkOS avec les mêmes sites autorisés.">
-            <ChoixNavigateur valeur={r.navigateurExterne ?? ''} changer={(v) => sauver({ navigateurExterne: v || null })} />
-          </Ligne>
-          <Ligne label="Autres navigateurs rouverts dans WorkOS" aide="Ton Chrome habituel, Firefox, Opera, Vivaldi, Arc, Tor… ouverts hors de WorkOS (lien cliqué dans Discord, raccourci du bureau) : la page est rouverte dans le navigateur de WorkOS, avec tes sites autorisés.">
-            <Interrupteur label="Autres navigateurs rouverts dans WorkOS" valeur={r.rapatrierNavigateurs !== false} changer={(v) => sauver({ rapatrierNavigateurs: v })} />
-          </Ligne>
+        </Section>
+
+        <Section titre="Écran" icone="ecran" cat="systeme">
           <Ligne label="Écran de veille" aide="Après quelques minutes sans souris ni clavier (pas pendant une vidéo, de la musique ou un plein écran). Disparaît au moindre geste.">
             <span className="flex flex-wrap gap-1 justify-end items-center">
               <Interrupteur label="Écran de veille" valeur={r.veille?.actif !== false} changer={(v) => sauver({ veille: { actif: v } })} />
@@ -196,6 +229,17 @@ export function Reglages() {
             <button className="btn-noir h-9 px-4 text-[13px] flex items-center gap-2" onClick={() => (jouer('onglet'), maj({ onglet: 'moniteur' }))}>
               <Icone nom="etincelle" taille={13} couleur="currentColor" /> Ouvrir le moniteur
             </button>
+          </Ligne>
+          <Ligne label="Vidéo flottante" aide="Quand tu passes dans un logiciel, la vidéo en cours (tuto) sort en petite fenêtre au-dessus de tes applis.">
+            <Interrupteur label="Vidéo flottante" valeur={r.videoFlottante !== false} changer={(v) => sauver({ videoFlottante: v })} />
+          </Ligne>
+        </Section>
+
+        <ReglagesWindows cat="systeme" />
+
+        <Section titre="Barre et bureau" icone="grille" cat="personnalisation">
+          <Ligne label="Cacher la barre des tâches Windows" aide="Remplacée par la barre WorkOS (bas de l’écran). Remise à la fermeture.">
+            <Interrupteur label="Cacher la barre des tâches" valeur={r.cacherBarreWindows !== false} changer={(v) => sauver({ cacherBarreWindows: v })} />
           </Ligne>
           <Ligne label="Éléments de la barre" aide="Ce que tu veux voir dans la barre du bas (le logo WorkOS et tes applis ouvertes restent toujours).">
             <span className="flex flex-wrap gap-1 justify-end max-w-[420px]">
@@ -231,9 +275,6 @@ export function Reglages() {
           <Ligne label="Fond d’écran WorkOS" aide="Ton fond d’écran Windows est remplacé par celui de WorkOS (Win+Tab ne montre plus ton bureau). Remis à la fermeture. Prend effet au prochain démarrage.">
             <Interrupteur label="Fond d’écran WorkOS" valeur={r.fondEcranWorkOS !== false} changer={(v) => sauver({ fondEcranWorkOS: v })} />
           </Ligne>
-          <Ligne label="Vidéo flottante" aide="Quand tu passes dans un logiciel, la vidéo en cours (tuto) sort en petite fenêtre au-dessus de tes applis.">
-            <Interrupteur label="Vidéo flottante" valeur={r.videoFlottante !== false} changer={(v) => sauver({ videoFlottante: v })} />
-          </Ligne>
           <Ligne label="Raccourcis" aide="Accueil · Assistant IA (modifiables dans reglages.json)">
             <span className="text-[13px] font-mono">
               {r.raccourcis?.accueil} · {r.raccourcis?.assistant}
@@ -241,7 +282,34 @@ export function Reglages() {
           </Ligne>
         </Section>
 
-        <Section titre="Pomodoro" icone="horloge">
+        <Section titre="Navigateur" icone="globe" cat="reseau">
+          <Ligne label="Navigateur" aide="Intégré, ou ton vrai navigateur (profil « WorkOS » : tes mots de passe y sont gardés), surveillé par WorkOS avec les mêmes sites autorisés.">
+            <ChoixNavigateur valeur={r.navigateurExterne ?? ''} changer={(v) => sauver({ navigateurExterne: v || null })} />
+          </Ligne>
+          <Ligne label="Autres navigateurs rouverts dans WorkOS" aide="Ton Chrome habituel, Firefox, Opera, Vivaldi, Arc, Tor… ouverts hors de WorkOS (lien cliqué dans Discord, raccourci du bureau) : la page est rouverte dans le navigateur de WorkOS, avec tes sites autorisés.">
+            <Interrupteur label="Autres navigateurs rouverts dans WorkOS" valeur={r.rapatrierNavigateurs !== false} changer={(v) => sauver({ rapatrierNavigateurs: v })} />
+          </Ligne>
+        </Section>
+
+        <ReglagesWindows cat="reseau" />
+        <ReglagesWindows cat="appareils" />
+        <ReglagesWindows cat="personnalisation" />
+
+        <Section titre="Musique et messages" icone="note" cat="applis">
+          <Ligne label="Applis de musique et de messages" aide="Celles qui s’affichent dans les panneaux Musique et Messages">
+            <span className="flex gap-2">
+              {(['musique', 'messages'] as const).map((t) => (
+                <button key={t} className="btn-verre h-9 px-3 text-[13px]" onClick={() => (jouer('pop'), maj({ panneau: t, choisirApps: t }))}>
+                  {t === 'musique' ? 'Musique…' : 'Messages…'}
+                </button>
+              ))}
+            </span>
+          </Ligne>
+        </Section>
+
+        <ReglagesWindows cat="applis" />
+
+        <Section titre="Pomodoro" icone="horloge" cat="concentration">
           <Ligne label="Au début d’un Pomodoro" aide="Ta musique, une ambiance, un son de départ ou rien.">
             <button className="btn-verre h-9 px-4 text-[13px]" onClick={() => (jouer('pop'), maj({ choixPomodoro: 'reglages' }))}>
               {({ musique: 'Ma musique', ambiance: 'Une ambiance', son: 'Un son de départ', rien: 'Rien' } as Record<string, string>)[r.pomodoroDemarrage?.mode ?? ''] ?? 'Choisir'} · changer
@@ -264,7 +332,7 @@ export function Reglages() {
           </Ligne>
         </Section>
 
-        <Section titre="Sons et animations" icone="volume">
+        <Section titre="Sons et animations" icone="volume" cat="personnalisation">
           <Ligne label="Volume des sons d’interface">
             <Curseur valeur={Math.round((r.sons?.volumeInterface ?? 0.35) * 100)} couleur="#2F6BFF" label="Volume des sons" className="w-40" onChange={(v) => api('reglages:modifier', { sons: { volumeInterface: v / 100 } }).then((x) => maj({ reglages: x }))} />
           </Ligne>
@@ -304,7 +372,7 @@ export function Reglages() {
           </Ligne>
         </Section>
 
-        <Section titre="Apparence et nuit" icone="lune">
+        <Section titre="Apparence et nuit" icone="lune" cat="personnalisation">
           <Ligne label="Thème" aide="Auto : verre fumé le soir">
             <select className="champ py-[6px]" value={r.theme?.mode ?? 'clair'} onChange={(e) => api('reglages:modifier', { theme: { mode: e.target.value } }).then((x) => maj({ reglages: x }))}>
               <option value="clair">Clair (verre liquide)</option>
@@ -329,7 +397,7 @@ export function Reglages() {
           </Ligne>
         </Section>
 
-        <Section titre="Bien-être" icone="respiration">
+        <Section titre="Bien-être" icone="respiration" cat="concentration">
           <Ligne label="Règle 20-20-20 pour les yeux">
             <Interrupteur label="20-20-20" valeur={r.yeux?.actif !== false} changer={(v) => sauver({ yeux: { actif: v } })} />
           </Ligne>
@@ -351,7 +419,10 @@ export function Reglages() {
           </Ligne>
         </Section>
 
-        <Section titre="Suivi et motivation" icone="stats">
+        <Section titre="Suivi et motivation" icone="stats" cat="concentration">
+          <Ligne label="Alerte anti-procrastination" aide="Un jeu, Netflix, TikTok… passe devant : alerte de 10 s, puis WorkOS ferme l’appli et retire 50 XP. Clic droit sur une appli dans le menu Démarrer pour changer son classement.">
+            <Interrupteur label="Alerte anti-procrastination" valeur={r.antiProcrastination !== false} changer={(v) => sauver({ antiProcrastination: v })} />
+          </Ligne>
           <Ligne label="Pause du compteur après" aide="Sans souris ni clavier">
             <Nombre valeur={r.inactiviteMinutes ?? 5} min={1} max={30} suffixe="min" changer={(v) => sauver({ inactiviteMinutes: v })} />
           </Ligne>
@@ -363,7 +434,7 @@ export function Reglages() {
           </Ligne>
         </Section>
 
-        <Section titre="Sites autorisés" icone="globe">
+        <Section titre="Sites autorisés" icone="globe" cat="reseau">
           <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
             Un domaine autorise aussi ses sous-domaines. Les IA, Office, Teams, l’école et YouTube (tutos) sont ajoutés automatiquement.
           </span>
@@ -389,7 +460,7 @@ export function Reglages() {
           </form>
         </Section>
 
-        <Section titre="À propos" icone="apropos">
+        <Section titre="À propos" icone="apropos" cat="systeme">
           <Ligne label="Version de WorkOS">
             <span className="text-[15px] font-bold">{versions?.workos ?? '…'}</span>
           </Ligne>
@@ -403,7 +474,7 @@ export function Reglages() {
           </Ligne>
         </Section>
 
-        <Section titre="Sites analysés" icone="cible">
+        <Section titre="Sites analysés" icone="cible" cat="reseau">
           <Ligne label="Analyser les sites inconnus" aide="Un site qui n’est pas dans ta liste est lu (nom, titre, description) : permis si c’est pour le travail (banque d’images, documentation, cours…), bloqué si c’est du divertissement. Dans le doute, WorkOS te demande. Marche aussi dans Chrome, Edge ou Brave supervisés, avec les vidéos YouTube (tutos seulement).">
             <Interrupteur label="Analyser les sites inconnus" valeur={r.analyseSites !== false} changer={(v) => sauver({ analyseSites: v })} />
           </Ligne>
@@ -438,7 +509,7 @@ export function Reglages() {
           )}
         </Section>
 
-        <Section titre="École" icone="chapeau">
+        <Section titre="École" icone="chapeau" cat="reseau">
           <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
             Colle l’adresse exacte de l’Omnivox / Léa et du Moodle de ton école (copie-la depuis ton navigateur habituel).
           </span>
@@ -452,7 +523,7 @@ export function Reglages() {
           </button>
         </Section>
 
-        <Section titre="Sécurité" icone="cadenas">
+        <Section titre="Sécurité" icone="cadenas" cat="securite">
           <Ligne label="Compte à rebours avant de quitter">
             <Nombre valeur={r.antiImpulsionSecondes ?? 30} min={5} max={300} suffixe="s" changer={(v) => sauver({ antiImpulsionSecondes: v })} />
           </Ligne>
@@ -480,7 +551,7 @@ export function Reglages() {
           </form>
         </Section>
 
-        <Section titre="Logiciels masqués" icone="oeilBarre">
+        <Section titre="Logiciels masqués" icone="oeilBarre" cat="applis">
           {masques.length === 0 ? (
             <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
               Aucun. Clic droit sur un logiciel → « Masquer du catalogue ».
@@ -503,7 +574,9 @@ export function Reglages() {
           )}
         </Section>
       </div>
+      </div>
     </div>
+    </CtxReglages.Provider>
   )
 }
 
@@ -556,5 +629,143 @@ function WidgetsBarreChoix({ valeur, changer }: { valeur: string[]; changer: (v:
         )
       })}
     </span>
+  )
+}
+
+// ---------- Réglages de Windows, dans WorkOS ----------
+// Ce que WorkOS peut changer lui-même (Bluetooth, Wi-Fi, mode avion, volume, thème, luminosité) se règle ici ;
+// le reste ouvre directement la bonne page des Paramètres de Windows, par-dessus WorkOS.
+const PAGES_WINDOWS: Record<string, { titre: string; icone: string; pages: [string, string, string][] }> = {
+  systeme: {
+    titre: 'Windows',
+    icone: 'ecran',
+    pages: [
+      ['Affichage', 'Résolution, échelle, écrans', 'ms-settings:display'],
+      ['Son', 'Sorties, entrées, micro', 'ms-settings:sound'],
+      ['Notifications', 'Ne pas déranger, applis', 'ms-settings:notifications'],
+      ['Alimentation et veille', 'Mise en veille, écran', 'ms-settings:powersleep'],
+      ['Stockage', 'Espace disque, nettoyage', 'ms-settings:storagesense'],
+      ['Date et heure', 'Fuseau, synchronisation', 'ms-settings:dateandtime'],
+      ['Langue et région', 'Clavier, formats', 'ms-settings:regionlanguage'],
+      ['Windows Update', 'Mises à jour', 'ms-settings:windowsupdate'],
+      ['Comptes', 'Ton compte, connexion', 'ms-settings:yourinfo'],
+      ['Confidentialité', 'Caméra, micro, position', 'ms-settings:privacy'],
+      ['Accessibilité', 'Texte, contraste, loupe', 'ms-settings:easeofaccess'],
+      ['Tous les paramètres', 'Paramètres de Windows', 'ms-settings:']
+    ]
+  },
+  appareils: {
+    titre: 'Bluetooth et appareils',
+    icone: 'bluetooth',
+    pages: [
+      ['Appareils Bluetooth', 'Associer un casque, une manette…', 'ms-settings:bluetooth'],
+      ['Souris', 'Vitesse, boutons', 'ms-settings:mousetouchpad'],
+      ['Clavier', 'Saisie, touches', 'ms-settings:typing'],
+      ['Imprimantes et scanners', 'Ajouter, gérer', 'ms-settings:printers'],
+      ['Stylet et Windows Ink', 'Tablette graphique', 'ms-settings:pen'],
+      ['Exécution automatique', 'Clés USB, cartes', 'ms-settings:autoplay']
+    ]
+  },
+  reseau: {
+    titre: 'Réseau de Windows',
+    icone: 'wifi',
+    pages: [
+      ['Wi-Fi', 'Réseaux, mots de passe', 'ms-settings:network-wifi'],
+      ['Ethernet', 'Connexion par câble', 'ms-settings:network-ethernet'],
+      ['VPN', 'Ajouter, se connecter', 'ms-settings:network-vpn'],
+      ['Point d’accès mobile', 'Partager ta connexion', 'ms-settings:network-mobilehotspot'],
+      ['Proxy', 'Réglages du proxy', 'ms-settings:network-proxy'],
+      ['État du réseau', 'Dépannage, réinitialiser', 'ms-settings:network-status']
+    ]
+  },
+  personnalisation: {
+    titre: 'Apparence de Windows',
+    icone: 'palette',
+    pages: [
+      ['Couleurs', 'Accent, transparence', 'ms-settings:colors'],
+      ['Thèmes', 'Thèmes de Windows', 'ms-settings:themes'],
+      ['Polices', 'Polices installées', 'ms-settings:fonts'],
+      ['Écran de verrouillage', 'Image, applis', 'ms-settings:lockscreen']
+    ]
+  },
+  applis: {
+    titre: 'Applis de Windows',
+    icone: 'grille',
+    pages: [
+      ['Applis installées', 'Désinstaller, réparer', 'ms-settings:appsfeatures'],
+      ['Applis par défaut', 'Navigateur, lecteur…', 'ms-settings:defaultapps'],
+      ['Applis au démarrage', 'Ce qui démarre avec Windows', 'ms-settings:startupapps'],
+      ['Jeux', 'Game Bar, mode Jeu', 'ms-settings:gaming-gamebar']
+    ]
+  }
+}
+
+function ReglagesWindows({ cat }: { cat: Cat }) {
+  const def = PAGES_WINDOWS[cat]
+  const [r, setR] = useState<{ radios: { type: string; actif: boolean }[]; luminosite: number | null; themeSombre: boolean } | null>(null)
+  const [son, setSon] = useState<{ volume: number; muet: boolean } | null>(null)
+  const { recherche, cat: active } = useContext(CtxReglages)
+  const visible = !!def && (!!recherche || active === cat)
+  useEffect(() => {
+    if (!visible) return
+    api('systeme:rapides').then(setR).catch(() => {})
+    if (cat === 'systeme') api('systeme:etat').then((e) => e && setSon(e.son)).catch(() => {})
+  }, [visible, cat])
+  if (!def) return null
+  const radio = (t: string) => r?.radios.find((x) => x.type === t)
+  const basculer = async (type: string, actif: boolean) => {
+    setR((x) => x && { ...x, radios: x.radios.map((y) => (type === '*' || y.type === type ? { ...y, actif } : y)) })
+    await api('systeme:radio', type, actif).catch(() => {})
+    setTimeout(() => api('systeme:rapides').then(setR).catch(() => {}), 1200)
+  }
+  const ouvrir = (page: string) => (jouer('pop'), api('systeme:ouvrir', page))
+  return (
+    <Section titre={def.titre} icone={def.icone} cat={cat}>
+      {cat === 'systeme' && son && (
+        <Ligne label="Volume" aide="Le son de tout le PC">
+          <Curseur key={String(Math.round(son.volume * 100))} valeur={Math.round(son.volume * 100)} couleur="var(--accent)" label="Volume" className="w-[220px]" onChange={(v) => (api('systeme:volume', v / 100), setSon({ volume: v / 100, muet: false }))} />
+        </Ligne>
+      )}
+      {cat === 'systeme' && r?.luminosite != null && (
+        <Ligne label="Luminosité" aide="Écran du portable">
+          <Curseur key={String(r.luminosite)} valeur={r.luminosite} couleur="#E5A50A" label="Luminosité" className="w-[220px]" onChange={(v) => api('systeme:luminosite', v)} />
+        </Ligne>
+      )}
+      {cat === 'appareils' && (
+        <Ligne label="Bluetooth" aide={radio('Bluetooth') ? 'Casques, manettes, souris sans fil' : 'Pas de Bluetooth sur ce PC'}>
+          {radio('Bluetooth') && <Interrupteur label="Bluetooth" valeur={!!radio('Bluetooth')?.actif} changer={(v) => basculer('Bluetooth', v)} />}
+        </Ligne>
+      )}
+      {cat === 'reseau' && radio('WiFi') && (
+        <Ligne label="Wi-Fi">
+          <Interrupteur label="Wi-Fi" valeur={!!radio('WiFi')?.actif} changer={(v) => basculer('WiFi', v)} />
+        </Ligne>
+      )}
+      {cat === 'reseau' && !!r?.radios.some((x) => x.type === 'WiFi' || x.type === 'MobileBroadband') && (
+        <Ligne label="Mode avion" aide="Coupe le Wi-Fi et le Bluetooth">
+          <Interrupteur label="Mode avion" valeur={r.radios.every((x) => !x.actif)} changer={(v) => basculer('*', !v)} />
+        </Ligne>
+      )}
+      {cat === 'personnalisation' && r && (
+        <Ligne label="Mode sombre de Windows" aide="Explorateur, Paramètres et applis de Windows">
+          <Interrupteur label="Mode sombre de Windows" valeur={r.themeSombre} changer={async (v) => (setR({ ...r, themeSombre: v }), await api('systeme:theme-sombre', v))} />
+        </Ligne>
+      )}
+      <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))' }}>
+        {def.pages
+          .filter(([nom, aide]) => correspond(nom + ' ' + aide, recherche))
+          .map(([nom, aide, page]) => (
+            <button key={page} className="ligne-reglage border-0 rounded-2xl p-3 flex items-center gap-3 text-left" style={{ background: 'var(--piste)', color: 'var(--texte)' }} onClick={() => ouvrir(page)}>
+              <span className="flex-1 min-w-0">
+                <span className="block text-[13.5px] font-semibold truncate">{nom}</span>
+                <span className="block text-[11.5px] truncate" style={{ color: 'var(--texte2)' }}>
+                  {aide}
+                </span>
+              </span>
+              <Icone nom="droite" taille={13} />
+            </button>
+          ))}
+      </div>
+    </Section>
   )
 }

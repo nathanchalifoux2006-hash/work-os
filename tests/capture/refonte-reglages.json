@@ -1,0 +1,12 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 500, "js": "window.workos.appeler('flottant:vers-workos', 'reglages').then(() => 'ok')" },
+  { "attente": 2500, "nom": "s1-reglages" },
+  { "attente": 200, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Bluetooth et appareils')).click(); 'ok'" },
+  { "attente": 3000, "nom": "s2-appareils" },
+  { "attente": 200, "js": "[...document.querySelectorAll('button')].find(b => b.textContent === 'Concentration').click(); 'ok'" },
+  { "attente": 1200, "nom": "s3-concentration" },
+  { "attente": 200, "js": "(() => { const i = document.querySelector('input[aria-label=\"Rechercher un réglage\"]'); const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; s.call(i, 'son'); i.dispatchEvent(new Event('input', { bubbles: true })); return 'ok' })()" },
+  { "attente": 1500, "nom": "s4-recherche" }
+]
