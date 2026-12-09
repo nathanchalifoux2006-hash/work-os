@@ -1,5 +1,6 @@
 // Canaux de communication entre l'interface (React) et le processus principal.
 
+import os from 'os'
 import { app, dialog, ipcMain, BrowserWindow, shell } from 'electron'
 import { basename, join } from 'path'
 import { readdirSync } from 'fs'
@@ -66,6 +67,13 @@ export function enregistrerIpcBase(opts: { modeDev: boolean; verrouillage: boole
     scan: resultatScan(),
     dernierObjectif: kvLire('dernierObjectif', null)
   }))
+
+  // Réglages → À propos : version de WorkOS et de Windows
+  gerer('systeme:versions', () => {
+    const build = Number(os.release().split('.')[2] ?? 0)
+    const nom = os.version().replace(/^Windows 10/, build >= 22000 ? 'Windows 11' : 'Windows 10')
+    return { workos: app.getVersion(), windows: nom, build: os.release(), electron: process.versions.electron, chrome: process.versions.chrome }
+  })
 
   // --- Logiciels ---
   gerer('scan', async (forcer?: boolean) => (forcer || !resultatScan() ? scanner() : resultatScan()))

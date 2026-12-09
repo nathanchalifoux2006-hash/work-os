@@ -66,6 +66,7 @@ export function Reglages() {
   const [ecole, setEcole] = useState<{ id: string; nom: string; url: string }[]>([])
   const [masques, setMasques] = useState<{ id: string; nom: string }[]>([])
   const [mdp, setMdp] = useState('')
+  const [versions, setVersions] = useState<{ workos: string; windows: string; build: string; electron: string; chrome: string } | null>(null)
   const [verdicts, setVerdicts] = useState<{ domaine: string; usage: 'travail' | 'divertissement'; source: 'auto' | 'toi'; raison: string }[]>([])
   const chargerVerdicts = () => api('sites:verdicts').then((v) => v && setVerdicts(v)).catch(() => {})
 
@@ -74,6 +75,7 @@ export function Reglages() {
     api('config', 'ecole').then((c) => c && setEcole(c.outils ?? []))
     api('logiciels:masques').then((m) => m && setMasques(m))
     chargerVerdicts()
+    api('systeme:versions').then((v) => v && setVersions(v)).catch(() => {})
   }, [])
 
   async function classerSite(domaine: string, usage: 'travail' | 'divertissement' | null) {
@@ -379,6 +381,20 @@ export function Reglages() {
             <input className="champ flex-1 py-2 text-[13px]" value={nouveauSite} onChange={(e) => setNouveauSite(e.target.value)} placeholder="ex. docs.unrealengine.com" aria-label="Nouveau site" />
             <button className="btn-noir souleve h-10 px-4 text-[13px]">Ajouter</button>
           </form>
+        </Section>
+
+        <Section titre="À propos" icone="apropos">
+          <Ligne label="Version de WorkOS">
+            <span className="text-[15px] font-bold">{versions?.workos ?? '…'}</span>
+          </Ligne>
+          <Ligne label="Windows" aide={versions ? `Version ${versions.build}` : undefined}>
+            <span className="text-[14px] font-semibold">{versions?.windows ?? '…'}</span>
+          </Ligne>
+          <Ligne label="Moteur" aide="Electron et Chromium utilisés par WorkOS et son navigateur">
+            <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+              {versions ? `Electron ${versions.electron} · Chromium ${versions.chrome.split('.')[0]}` : '…'}
+            </span>
+          </Ligne>
         </Section>
 
         <Section titre="Sites analysés" icone="cible">
