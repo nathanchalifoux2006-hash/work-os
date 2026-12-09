@@ -21,6 +21,8 @@ import { etatPartage, diffuser } from './etat'
 import type { FenetreOuverte } from '../shared/types'
 import { fenetreInternet, iconeInternet } from './fenetreInternet'
 import { enArrierePlan } from './arrierePlanEtat'
+import { boostersEnAttente } from './cartes'
+import { suivreDock } from './boosterBarre'
 
 let dock: BrowserWindow | null = null
 let visible = false
@@ -53,7 +55,9 @@ function largeurDock() {
   const el = (reglages().barreElements ?? {}) as Record<string, boolean>
   const m = (id: string) => el[id] !== false
   const boutons = ['internet', 'ia', 'messages', 'reglages'].filter(m).length * 44
-  return Math.min(1800, 110 + (m('demarrer') ? 48 : 0) + boutons + widgets + (m('conversations') ? conversations * 42 : 0) + (avecObjectif && m('objectif') ? 210 : 0) + Math.max(1, new Set(toutes.map((o) => (o.chemin || o.exe).toLowerCase())).size) * 54)
+  // emplacement du booster de cartes (quand un booster attend)
+  const booster = boostersEnAttente() > 0 ? 54 : 0
+  return Math.min(1800, 110 + booster + (m('demarrer') ? 48 : 0) + boutons + widgets + (m('conversations') ? conversations * 42 : 0) + (avecObjectif && m('objectif') ? 210 : 0) + Math.max(1, new Set(toutes.map((o) => (o.chemin || o.exe).toLowerCase())).size) * 54)
 }
 
 /** Barre « verrouillée » (réglage barreFixe) : toute la largeur, toujours visible, place réservée comme la barre de Windows. */
@@ -160,6 +164,7 @@ function glisser(versVisible: boolean) {
     const t = Math.min(1, (Date.now() - debut) / duree)
     const e = 1 - Math.pow(1 - t, 3)
     dock.setBounds({ x: p.x, y: Math.round(depart + (arrivee - depart) * e), width: p.l, height: HAUTEUR })
+    if (versVisible) suivreDock({ x: p.x, y: Math.round(depart + (arrivee - depart) * e) }, t >= 1)
     if (t >= 1) {
       clearInterval(animation!)
       animation = null
@@ -171,12 +176,14 @@ function placer() {
   if (!dock) return
   const p = positions()
   dock.setBounds({ x: p.x, y: visible ? p.yVisible : p.yCache, width: p.l, height: HAUTEUR })
+  suivreDock({ x: p.x, y: visible ? p.yVisible : p.yCache }, visible)
 }
 
 function definirVisible(v: boolean) {
   if (!dock || visible === v) return
   visible = v
   dock.webContents.send('dock-visible', v)
+  if (!v) suivreDock(dock.getBounds(), false)
   glisser(v)
 }
 
@@ -310,7 +317,7 @@ modules.push({
     setInterval(() => {
       const a = !!etatPartage().session?.objectif?.texte
       const n = (reglages().conversations ?? []).length
-      const w = JSON.stringify([reglages().barreWidgets ?? null, reglages().barreElements ?? null])
+      const w = JSON.stringify([reglages().barreWidgets ?? null, reglages().barreElements ?? null, boostersEnAttente() > 0])
       if (a !== avecObjectif || n !== nbConversations || w !== widgetsSignature) {
         avecObjectif = a
         nbConversations = n
@@ -352,6 +359,7 @@ modules.push({
       restaurerBarreWindows()
       majAppBar()
       dock?.hide()
+      suivreDock({ x: 0, y: 0 }, false)
       return
     }
     if (!modeKiosque && !process.env.WORKOS_CAPTURE && reglages().cacherBarreWindows !== false) cacherBarreWindows()

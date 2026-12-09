@@ -1,0 +1,23 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 1500, "js": "window.workos.appeler('dock:test-visible', true).then(() => window.workos.appeler('cartes:etat')).then(e => e.stock)" },
+  { "attente": 4000, "fenetre": "dock", "js": "document.body.innerHTML.includes('inset 0 2px 6px')" },
+  { "attente": 600, "nom": "c1-booster-barre", "fenetre": "booster-barre" },
+  { "attente": 200, "js": "[...document.querySelectorAll('nav button')].find(b => b.textContent === 'Stats').click(); 'ok'" },
+  { "attente": 1800, "js": "(() => { const h = [...document.querySelectorAll('h2')].find(x => x.textContent.includes('Collection')); h && h.scrollIntoView(); return !!h })()" },
+  { "attente": 900, "nom": "c3-collection" },
+  { "attente": 200, "js": "window.workos.appeler('cartes:ouvrir', null)" },
+  { "attente": 2600, "fenetre": "deballage", "nom": "c4-arrivee" },
+  { "attente": 200, "fenetre": "deballage", "js": "document.querySelector('.deb-racine').dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: 10, clientY: 10 })); 'ok'" },
+  { "attente": 350, "fenetre": "deballage", "nom": "c5-dechire" },
+  { "attente": 1600, "fenetre": "deballage", "nom": "c6-cartes" },
+  { "attente": 100, "fenetre": "deballage", "js": "(async () => { const r = document.querySelector('.deb-racine'); for (let i = 0; i < 4; i++) { r.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: 10, clientY: 10 })); await new Promise(z => setTimeout(z, 500)) } return 'ok' })()" },
+  { "attente": 700, "fenetre": "deballage", "nom": "c7-face-cachee" },
+  { "attente": 100, "fenetre": "deballage", "js": "document.querySelector('.deb-racine').dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: 10, clientY: 10 })); 'ok'" },
+  { "attente": 1350, "fenetre": "deballage", "nom": "c8-revelation" },
+  { "attente": 1500, "fenetre": "deballage", "nom": "c9-vue" },
+  { "attente": 100, "fenetre": "deballage", "js": "document.querySelector('.deb-racine').dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: 10, clientY: 10 })); 'ok'" },
+  { "attente": 1800, "fenetre": "deballage", "nom": "c10-recap" },
+  { "attente": 200, "js": "window.workos.appeler('cartes:etat').then(e => ({ stock: e.stock, differentes: e.differentes, ouverts: e.ouverts }))" }
+]

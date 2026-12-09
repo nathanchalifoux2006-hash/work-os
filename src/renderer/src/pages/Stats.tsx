@@ -1,6 +1,6 @@
 // Onglet Stats : tableau de bord du temps de création, score Focus, niveau, badges, historique.
 
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Anneau, Verre } from '../composants/Verre'
 import { Icone } from '../composants/Icone'
@@ -10,6 +10,7 @@ import { jouer } from '../lib/sons'
 import { toast, useMagasin } from '../lib/store'
 import type { Stats as TStats } from '../../../shared/types'
 import { TempsEcran } from '../accueil/TempsEcran'
+const Collection = lazy(() => import('../cartes/Collection').then((m) => ({ default: m.Collection })))
 
 type Periode = 'jour' | 'semaine' | 'mois'
 const COUL_SCORE = (s: number) => (s >= 67 ? '#10B981' : s >= 34 ? '#E5A50A' : '#E8364F')
@@ -252,6 +253,9 @@ export function Stats() {
       <Jardin />
 
       <Trophees badges={s.badges} />
+      <Suspense fallback={null}>
+        <Collection />
+      </Suspense>
 
       <SectionGithub />
 

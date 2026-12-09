@@ -3,6 +3,8 @@
 import { BrowserWindow, Notification, dialog } from 'electron'
 import { writeFileSync } from 'fs'
 import { bd, kvLire, kvEcrire, evenement } from './db'
+import { etatCartes } from './cartes'
+import { carte as carteElan, NB_CARTES } from '../shared/cartes'
 import { bus, diffuser, etatPartage } from './etat'
 import { reglages } from './reglages'
 import { gerer } from './ipc'
@@ -304,6 +306,8 @@ const appsDistinctesJour = () => q1<{ m: number }>("SELECT COALESCE(MAX(n),0) m 
 const appsDistinctes = () => q1<{ n: number }>("SELECT COUNT(*) n FROM (SELECT cle FROM suivi WHERE type = 'app' GROUP BY cle HAVING SUM(secondes) >= 300)").n
 const categoriesDistinctes = () => q1<{ n: number }>("SELECT COUNT(*) n FROM (SELECT cle FROM suivi WHERE type = 'categorie' GROUP BY cle HAVING SUM(secondes) >= 1800)").n
 const niveauActuel = () => niveauDepuisXp(totalXp()).niveau
+const cartesPossedees = () => Object.keys(etatCartes().collection).map(Number).filter((n) => etatCartes().collection[n] > 0)
+const cartesDifferentes = () => cartesPossedees().length
 const nbTrophees = () => q1<{ n: number }>('SELECT COUNT(*) n FROM badges').n
 
 /** Semaine parfaite : 7 jours d'affilée avec au moins 2 h de création et un score Focus de 80 %. */
@@ -383,6 +387,15 @@ const TROPHEES: ModeleTrophee[] = [
   { id: 'pomodoros-500', nom: 'Empire de la tomate', description: '500 pomodoros', icone: 'horloge', rarete: 'legendaire', test: () => r(pomosTotal(), 500) },
   { id: 'niveau-20', nom: 'Légende', description: 'Atteindre le niveau 20', icone: 'etincelle', rarete: 'legendaire', test: () => r(niveauActuel(), 20) },
   { id: 'musique-150h', nom: 'Disque en feu', description: '150 h de musique : ton vinyle prend feu', icone: 'note', rarete: 'legendaire', test: () => r(kvLire<number>('musiqueSecondes', 0), 150 * 3600) },
+  // --- Cartes Élan ---
+  { id: 'cartes-premier', nom: 'Premier booster', description: 'Ouvrir ton premier booster de cartes', icone: 'etincelle', rarete: 'commun', test: () => r(etatCartes().ouverts, 1) },
+  { id: 'cartes-25', nom: 'Collectionneur', description: '25 cartes différentes', icone: 'calques', rarete: 'commun', test: () => r(cartesDifferentes(), 25) },
+  { id: 'cartes-60', nom: 'Archiviste', description: '60 cartes différentes', icone: 'calques', rarete: 'rare', test: () => r(cartesDifferentes(), 60) },
+  { id: 'cartes-eclat', nom: 'Éclat', description: 'Ouvrir un booster brillant', icone: 'etincelle', rarete: 'rare', test: () => r(etatCartes().brillantsOuverts, 1) },
+  { id: 'cartes-100', nom: 'Conservateur', description: '100 cartes différentes', icone: 'calques', rarete: 'epique', test: () => r(cartesDifferentes(), 100) },
+  { id: 'cartes-mythique', nom: 'Première Mythique', description: 'Trouver une carte Mythique', icone: 'etincelle', rarete: 'epique', test: () => (cartesPossedees().some((n) => carteElan(n)?.r === 'M') ? 1 : 0) },
+  { id: 'cartes-couronne', nom: 'Couronné', description: 'Trouver une carte Couronne', icone: 'trophee', rarete: 'legendaire', secret: true, test: () => (cartesPossedees().some((n) => carteElan(n)?.r === 'K') ? 1 : 0) },
+  { id: 'cartes-toutes', nom: 'Grand maître', description: `Les ${NB_CARTES} cartes Élan`, icone: 'trophee', rarete: 'legendaire', test: () => r(cartesDifferentes(), NB_CARTES) },
   // --- Secrets (la condition n'est jamais affichée avant de les obtenir) ---
   { id: 'semaine-parfaite', nom: 'Semaine parfaite', description: '7 jours d’affilée avec 2 h de création et 80 % de focus', icone: 'etincelle', rarete: 'legendaire', secret: true, test: semaineParfaite },
   { id: 'polymathe', nom: 'Polymathe', description: '30 min dans 10 catégories de logiciels différentes', icone: 'calques', rarete: 'legendaire', secret: true, test: () => r(categoriesDistinctes(), 10) },

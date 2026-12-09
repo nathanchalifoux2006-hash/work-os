@@ -35,6 +35,7 @@ import './flottants'
 import './demarrer'
 import './apercus'
 import './veille'
+import './cartes'
 
 // --- Modes ---
 // MODE_DEV=1 : verrouillage toujours désactivé (développement).

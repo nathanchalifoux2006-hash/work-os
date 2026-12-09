@@ -18,7 +18,7 @@ Dépôt privé : https://github.com/nathanchalifoux2006-hash/work-os. Chaque mis
 
 ### Comment lancer l’app
 
-- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.5.10.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
+- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.6.0.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
 - **Version de développement** : dans ce dossier, `npm run dev` (verrouillage toujours désactivé).
 
 ### Ce que tu dois faire toi-même
@@ -286,6 +286,16 @@ Processeur au repos : **0,0 %** (mesuré). Les menus Démarrer et Centre de cont
 
 **Correctif 1.5.10** : **Spotify qui se coupe en passant dans Photoshop et saute des morceaux** : Spotify choisissait PlayReady (protection de Microsoft) au lieu de Widevine ; PlayReady décode avec la carte graphique, lié à la fenêtre, et s’arrêtait quand le panneau Musique se cachait (ses erreurs faisaient aussi sauter les morceaux). PlayReady est maintenant caché aux sites, qui utilisent Widevine. Nouveau **journal de la musique** (`%APPDATA%\WorkOS\data\musique.log`) : lecture, pauses, erreurs, morceaux, panneau ouvert ou caché, touches média et logiciel au premier plan, pour diagnostiquer une coupure.
 
+**Version 1.6.0 — Cartes à collectionner Élan** :
+
+- **1 heure de création = 1 booster de 5 cartes.** Le premier booster est offert, avec une Légendaire garantie. Les heures faites avant cette version ne comptent pas (sinon des dizaines de boosters d’un coup).
+- **142 cartes, chacune avec son propre dessin et sa citation** : 8 séries de 15 (Aube, Sommets, Océan, Cosmos, Forêt, Atelier, Esprits sauvages, Mythes), 2 Couronnes, et la **série Éclat** : 20 cartes Rares ou mieux, plus brillantes (cadre argent prismatique, holographique et paillettes), qu’on ne trouve que dans les **boosters brillants** (1 booster sur 25, tout en or).
+- **Dans la barre du bas** : de la poussière d’étoile scintille et le haut du booster dépasse d’une petite poche. Au survol il monte un peu, au clic il s’envole au centre de l’écran, par-dessus tout (même Photoshop), et l’écran s’assombrit.
+- **Déballage en 3D** : vrai sachet en aluminium froissé avec reflets de studio, bande qu’on déchire en glissant (la lumière fuit par la fente, de la couleur de la meilleure carte), cartes épaisses lancées sur le côté avec de la physique, la plus rare en dernier, face cachée, qui se retourne avec onde de choc, étincelles et rayons. Espace pour avancer, « Tout révéler » pour aller vite.
+- **Taux** : cartes 1 à 3 presque toujours Communes, 4e et 5e plus généreuses ; garantie d’une Légendaire après 15 boosters sans ; les doubles donnent des **éclats d’étoile** pour fabriquer une carte manquante.
+- **Collection dans Stats** : progression par série, éclats, garantie, classeur des 142 cartes (filtres, cartes manquantes numérotées, agrandissement). 8 nouveaux trophées.
+- **Économie de mémoire, processeur et carte graphique** : la fenêtre de déballage et le petit booster de la barre n’existent que quand il le faut, puis sont détruits ; le moteur 3D n’est chargé que pendant le déballage et tout est libéré à la fin ; textures de taille modérée, pas d’ombres, rendu ralenti au repos ; dans la collection, les cartes hors de l’écran ne sont pas dessinées et leurs animations sont en pause.
+
 ## Version 1.3 — fluidité du travail, Windows en arrière-plan
 
 | Ta demande | Ce qui a été fait |
@@ -349,7 +359,7 @@ Corrigé aussi : cadre visible sur les bords des fenêtres en verre (taille de l
 - Squelettes de chargement dans Fichiers ; Échap ferme d’abord la fenêtre ouverte ; « Réduire les animations » de Windows respecté.
 - Processeur après la finition : 0,1 % au repos, 1,0 % en activité (inchangé).
 
-Installateur : `dist\WorkOS-Installation-1.5.10.exe` (installe par-dessus, tes données sont gardées).
+Installateur : `dist\WorkOS-Installation-1.6.0.exe` (installe par-dessus, tes données sont gardées).
 
 **Correctif 1.2.1** : fermer la fenêtre de WorkOS (X, Alt+F4) laissait la barre WorkOS seule à l’écran, le logo ne répondait plus et la barre des tâches Windows restait cachée. Maintenant, fermer la fenêtre passe par « Tu veux vraiment quitter ? » (mot de passe, verrou de session), et si la fenêtre disparaît quand même, WorkOS se ferme proprement et remet la barre des tâches. Plus de barre de titre dans la version installée, retour automatique en plein écran, et l’affichage se recharge s’il plante. Arrêter ou déconnecter Windows n’est jamais bloqué.
 

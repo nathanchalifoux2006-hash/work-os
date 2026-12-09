@@ -1,6 +1,6 @@
 // Fenêtres secondaires : barre WorkOS du bas (#/dock) et panneau IA détaché (#/ia).
 
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { api, ecouter } from './lib/api'
 import { reglerSons } from './lib/sons'
 import { maj, useMagasin } from './lib/store'
@@ -10,6 +10,10 @@ import { Apercus } from './Apercus'
 import { Veille } from './Veille'
 import { Flottant } from './Flottant'
 import { FenetreInternet } from './FenetreInternet'
+import { BoosterBarre } from './cartes/BoosterBarre'
+
+// Le déballage 3D (et le moteur three.js) n'est chargé que par la fenêtre de déballage, pas par les autres fenêtres
+const Deballage = lazy(() => import('./cartes/Deballage').then((m) => ({ default: m.Deballage })))
 
 function useEtatPartage() {
   useEffect(() => {
@@ -31,6 +35,13 @@ export function Vues({ vue }: { vue: string }) {
   if (vue === 'flottant') return <Flottant vue={(new URLSearchParams(location.hash.split('?')[1]).get('vue') ?? 'centre') as any} />
   if (vue === 'ia') return <IAFlottant />
   if (vue === 'internet') return <FenetreInternet />
+  if (vue === 'deballage')
+    return (
+      <Suspense fallback={null}>
+        <Deballage />
+      </Suspense>
+    )
+  if (vue === 'booster-barre') return <BoosterBarre />
   return null
 }
 

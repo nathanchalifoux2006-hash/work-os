@@ -59,8 +59,12 @@ export async function lancerCapture(w: BrowserWindow) {
       const yy = y < 0 ? d.size.height + y : y
       writeFileSync(join(dossier, e.nom + '.png'), s[0].thumbnail.crop({ x: x * f, y: yy * f, width: w * f, height: h * f }).toPNG())
     } else if (e.nom) {
-      const img = await cible.webContents.capturePage()
-      writeFileSync(join(dossier, e.nom + '.png'), img.toPNG())
+      try {
+        const img = await cible.webContents.capturePage()
+        writeFileSync(join(dossier, e.nom + '.png'), img.toPNG())
+      } catch (err) {
+        journal.push(`capture! ${e.nom} ${(err as Error).message}`)
+      }
     }
   }
   writeFileSync(join(dossier, 'journal.txt'), journal.join('\n'))

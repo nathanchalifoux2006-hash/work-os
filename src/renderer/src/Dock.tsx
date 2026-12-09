@@ -2,7 +2,7 @@
 // Gauche : retour à WorkOS. Milieu : logiciels ouverts en ce moment. Droite : minuteur et musique.
 // Elle reste sous le bord de l'écran et monte quand la souris touche le bas.
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { api, ecouter, formatMinuteur, initiales, rgba } from './lib/api'
 import { jouer, reglerSons } from './lib/sons'
@@ -41,6 +41,13 @@ export function Dock() {
   const montre = (id: string) => el[id] !== false
   const conversations: { id: string; nom: string; service: string; url: string }[] = useMagasin((e) => e.reglages.conversations ?? VIDE)
   const sombre = useMagasin((e) => !!e.theme?.palettes?.[e.reglages.palette ?? 'verre']?.sombre)
+  // booster de cartes Élan en attente : la barre lui garde une poche (le booster lui-même est une petite fenêtre posée dessus)
+  const [boosters, setBoosters] = useState(0)
+  const slot = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    api('cartes:etat').then((e) => e && setBoosters(e.stock))
+    return ecouter('cartes', (e) => setBoosters(e.stock))
+  }, [])
 
   useEffect(() => {
     document.documentElement.style.background = 'transparent'
@@ -91,6 +98,21 @@ export function Dock() {
       return { a: fenetres.find((f) => f.actif) ?? fenetres[0], fenetres }
     })
   }, [apps, horloge])
+
+  // la petite fenêtre du booster se place au-dessus de la poche : on dit à WorkOS où elle se trouve
+  const slotEnvoye = useRef(-2)
+  useLayoutEffect(() => {
+    const envoyer = () => {
+      const r = slot.current?.getBoundingClientRect()
+      const x = r ? Math.round(r.left + r.width / 2) : -1
+      if (x !== slotEnvoye.current) (slotEnvoye.current = x), api('cartes:slot', x)
+    }
+    envoyer()
+    const ro = new ResizeObserver(envoyer)
+    ro.observe(document.body)
+    const t = setTimeout(envoyer, 400)
+    return () => (ro.disconnect(), clearTimeout(t))
+  })
 
   const texte = sombre ? '#EEF1F7' : '#0F1424'
   const texte2 = sombre ? 'rgba(238,241,247,.65)' : 'rgba(15,20,36,.55)'
@@ -236,6 +258,7 @@ export function Dock() {
         </AnimatePresence>
       </div>
 
+      {boosters > 0 && <div ref={slot} className="flex-none" style={{ width: 46, height: 44, borderRadius: 13, background: pastille, boxShadow: sombre ? 'inset 0 2px 6px rgba(0,0,0,.35)' : 'inset 0 2px 6px rgba(20,40,120,.14)' }} aria-hidden="true" />}
       <span className="w-px h-8 mx-1 flex-none" style={{ background: texte2, opacity: 0.35 }} />
       {/* Widgets de la barre, au choix : clic droit sur la barre ou Réglages → Widgets de la barre */}
       <div className="flex items-center gap-2 flex-none pr-1" onContextMenu={(e) => (e.preventDefault(), api('dock:choisir-widgets'))}>

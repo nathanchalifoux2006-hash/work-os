@@ -18,6 +18,11 @@ function ac() {
   return ctx
 }
 
+/** Volume effectif des sons de l'interface (0 si coupés). */
+export function niveauSons() {
+  return muet ? 0 : volume
+}
+
 export function contexteAudio() {
   return ac()
 }
