@@ -18,7 +18,7 @@ Dépôt privé : https://github.com/nathanchalifoux2006-hash/work-os. Chaque mis
 
 ### Comment lancer l’app
 
-- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.5.3.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
+- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.5.4.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
 - **Version de développement** : dans ce dossier, `npm run dev` (verrouillage toujours désactivé).
 
 ### Ce que tu dois faire toi-même
@@ -272,6 +272,8 @@ Processeur au repos : **0,0 %** (mesuré). Les menus Démarrer et Centre de cont
 
 **Version 1.5.3** : **mode nuit refait comme la veilleuse de Windows** : plus de carré orange transparent par-dessus l’écran ; la température de couleur de tous les écrans baisse (moins de lumière bleue), barre des tâches, barre WorkOS et logiciels compris, avec une transition douce. Intensité en kelvins dans Réglages, couleurs vraies dans Resolve, Photoshop, Lightroom, Substance et Nuke, couleurs normales remises à la fermeture (même après un plantage). **Plus d’aperçus vidéo au survol** : sur YouTube et les autres sites, une vidéo ne se lance plus quand la souris passe dessus (navigateur de WorkOS, app Internet et Chrome, Edge ou Brave supervisés).
 
+**Correctif 1.5.4** : **plein écran YouTube dans Chrome** : la barre WorkOS s’efface enfin (Chrome garde l’état « agrandi » d’une fenêtre en plein écran, ce qui trompait WorkOS ; il reconnaît maintenant le vrai plein écran de Chrome, Edge et Brave). **Vidéo de divertissement** : plus de blocage immédiat ; la vidéo se met en pause, l’écran pulse en rouge avec un son, et tu as **15 s** pour revenir ; si tu restes, YouTube est bloqué 30 min (WorkOS et navigateur supervisé). **Mode nuit** : il s’applique aussi dans Photoshop et les autres logiciels (comme la veilleuse de Windows) ; garder les vraies couleurs dans les logiciels d’étalonnage devient une option dans Réglages.
+
 ## Version 1.3 — fluidité du travail, Windows en arrière-plan
 
 | Ta demande | Ce qui a été fait |
@@ -335,7 +337,7 @@ Corrigé aussi : cadre visible sur les bords des fenêtres en verre (taille de l
 - Squelettes de chargement dans Fichiers ; Échap ferme d’abord la fenêtre ouverte ; « Réduire les animations » de Windows respecté.
 - Processeur après la finition : 0,1 % au repos, 1,0 % en activité (inchangé).
 
-Installateur : `dist\WorkOS-Installation-1.5.3.exe` (installe par-dessus, tes données sont gardées).
+Installateur : `dist\WorkOS-Installation-1.5.4.exe` (installe par-dessus, tes données sont gardées).
 
 **Correctif 1.2.1** : fermer la fenêtre de WorkOS (X, Alt+F4) laissait la barre WorkOS seule à l’écran, le logo ne répondait plus et la barre des tâches Windows restait cachée. Maintenant, fermer la fenêtre passe par « Tu veux vraiment quitter ? » (mot de passe, verrou de session), et si la fenêtre disparaît quand même, WorkOS se ferme proprement et remet la barre des tâches. Plus de barre de titre dans la version installée, retour automatique en plein écran, et l’affichage se recharge s’il plante. Arrêter ou déconnecter Windows n’est jamais bloqué.
 

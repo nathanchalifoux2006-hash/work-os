@@ -23,7 +23,8 @@ let secondesActivesYeux = 0
 // ---------- Mode nuit, comme la veilleuse de Windows ----------
 // Pas une fenêtre orange posée par-dessus : la température de couleur de tous les écrans baisse (moins de bleu),
 // barre des tâches, barre WorkOS et tous les logiciels compris. Transition douce de 3 s, comme Windows.
-// Les logiciels de « pauseDans » (étalonnage, retouche photo) gardent leurs vraies couleurs.
+// Partout, comme Windows (Photoshop compris). Option « couleursVraies » : les logiciels de « pauseDans »
+// (étalonnage, retouche photo) gardent alors leurs vraies couleurs.
 let gammaActuel: [number, number, number] = [1, 1, 1]
 let gammaVise: [number, number, number] = [1, 1, 1]
 let transition: NodeJS.Timeout | null = null
@@ -51,7 +52,7 @@ function allerVersGamma(cible: [number, number, number]) {
 function majFiltreNuit(f: InfoFenetre | null) {
   const r = reglages()
   const voulu = !enArrierePlan() && !!etatPartage().nuitActive && r.nuit?.filtreEcran !== false
-  const pause = !!f && (r.nuit?.pauseDans ?? []).some((m: string) => correspondJoker(f.exe || '', m))
+  const pause = !!r.nuit?.couleursVraies && !!f && (r.nuit?.pauseDans ?? []).some((m: string) => correspondJoker(f.exe || '', m))
   if (!voulu || pause) return allerVersGamma([1, 1, 1])
   allerVersGamma(couleurTemperature(temperatureDepuisIntensite(r.nuit?.intensite ?? 0.35)))
 }

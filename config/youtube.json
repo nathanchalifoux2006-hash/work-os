@@ -4,7 +4,7 @@
   "categoriesDivertissement": ["Gaming", "Entertainment", "Music", "Comedy", "Sports", "People & Blogs", "Film & Animation", "Pets & Animals", "Travel & Events", "Autos & Vehicles", "News & Politics", "Nonprofits & Activism"],
   "motsClesForts": ["tutorial", "tuto", "tutoriel", "how to", "howto", "guide", "cours", "course", "lesson", "leçon", "beginner", "débutant", "for beginners", "step by step", "explained", "breakdown", "workflow", "unreal", "ue5", "uefn", "verse", "blueprint", "blender", "niagara", "houdini", "substance", "photoshop", "davinci", "after effects", "godot", "unity", "zbrush", "maya", "krita", "rigging", "sculpt", "modeling", "modélisation", "texturing", "shader", "lighting", "éclairage", "animation", "level design", "game dev", "gamedev", "devlog", "masterclass"],
   "motsClesDivertissement": ["funny", "drôle", "prank", "reaction", "réaction", "meme", "fails", "compilation", "vlog", "clip officiel", "official video", "lyrics", "trailer", "highlights", "best moments", "let's play", "gameplay", "speedrun", "stream"],
-  "avertissementSecondes": 10,
+  "avertissementSecondes": 15,
   "penaliteMinutes": 30,
   "penaliteRecidiveMinutes": 30,
   "motDePasseLevePenalite": false,

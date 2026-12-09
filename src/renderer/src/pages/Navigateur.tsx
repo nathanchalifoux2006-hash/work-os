@@ -25,6 +25,7 @@ type WebView = HTMLElement & {
   reload: () => void
   getURL: () => string
   getWebContentsId: () => number
+  executeJavaScript: (code: string) => Promise<unknown>
 }
 
 let compteur = 1
@@ -165,6 +166,11 @@ export function Navigateur({ visible, fenetre = false }: { visible: boolean; fen
       }
       setAlerte(null)
       return
+    }
+    // alerte forte : la vidéo reste en pause, un son marque les 5 dernières secondes
+    if (!alerte.douce) {
+      vues.current.get(alerte.ongletId)?.executeJavaScript("document.querySelector('video') && document.querySelector('video').pause()").catch(() => {})
+      if (alerte.reste <= 5) jouer('tick')
     }
     const t = setTimeout(() => setAlerte((a) => a && { ...a, reste: a.reste - 1 }), 1000)
     return () => clearTimeout(t)
@@ -457,24 +463,30 @@ export function Navigateur({ visible, fenetre = false }: { visible: boolean; fen
 
         <AnimatePresence>
           {alerte && alerte.ongletId === actif && (
-            <motion.div key="alerte" className="absolute inset-0 flex items-center justify-center" style={{ background: alerte.douce ? 'transparent' : 'rgba(15,20,36,.35)', backdropFilter: alerte.douce ? undefined : 'blur(10px)', pointerEvents: alerte.douce ? 'none' : 'auto' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.div key="alerte" className="absolute inset-0 flex items-center justify-center" style={{ background: alerte.douce ? 'transparent' : 'rgba(15,20,36,.45)', backdropFilter: alerte.douce ? undefined : 'blur(10px)', pointerEvents: alerte.douce ? 'none' : 'auto' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              {/* effet visuel : le bord de l'écran pulse en rouge */}
+              {!alerte.douce && (
+                <motion.div className="absolute inset-0 pointer-events-none" animate={{ boxShadow: ['inset 0 0 120px 40px rgba(232,54,79,.5)', 'inset 0 0 220px 90px rgba(232,54,79,.85)', 'inset 0 0 120px 40px rgba(232,54,79,.5)'] }} transition={{ duration: alerte.reste <= 5 ? 0.6 : 1.1, repeat: Infinity }} />
+              )}
               {alerte.douce ? (
                 <Verre rayon={20} className="absolute top-4 left-1/2 -translate-x-1/2 px-5 py-3 text-[14px] flex items-center gap-3" style={{ pointerEvents: 'auto' }}>
                   <Icone nom="cible" taille={16} couleur="#E5A50A" /> Hmm, je ne suis pas sûr que ce soit un tuto. Reste concentré !
                 </Verre>
               ) : (
+                <motion.div initial={{ x: 0 }} animate={{ x: [0, -12, 12, -8, 8, -4, 0] }} transition={{ duration: 0.5 }}>
                 <Verre rayon={30} className="p-8 flex flex-col items-center gap-4 text-center" style={{ width: 440 }}>
-                  <span className="text-[44px] font-bold" style={{ fontVariantNumeric: 'tabular-nums', color: '#E8364F' }}>
+                  <motion.span key={alerte.reste} className="text-[52px] font-bold" style={{ fontVariantNumeric: 'tabular-nums', color: '#E8364F' }} initial={{ scale: 1.4, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }}>
                     {alerte.reste}
-                  </span>
+                  </motion.span>
                   <h2 className="m-0 text-[22px] font-bold">Ce n’est pas un tuto, tu reviens ?</h2>
                   <p className="m-0 text-[14px] font-medium" style={{ color: 'var(--texte)' }}>
-                    Si tu restes sur cette vidéo, YouTube se ferme et sera bloqué 30 minutes.
+                    Si tu restes sur cette vidéo, YouTube sera bloqué 30 minutes.
                   </p>
                   <button className="btn-noir souleve h-12 px-8 text-[15px]" onClick={retourDepuisAlerte}>
                     Retour
                   </button>
                 </Verre>
+                </motion.div>
               )}
             </motion.div>
           )}

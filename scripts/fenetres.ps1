@@ -26,6 +26,7 @@ public static class WosFen {
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
   [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr h);
+  [DllImport("shell32.dll")] static extern int SHQueryUserNotificationState(out int etat);
   [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);
   [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
   [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int c);
@@ -63,9 +64,19 @@ public static class WosFen {
     RECT r; if (!GetWindowRect(h, out r)) return false;
     var mi = new MONITORINFO(); mi.cbSize = Marshal.SizeOf(typeof(MONITORINFO));
     if (!GetMonitorInfo(MonitorFromWindow(h, 2), ref mi)) return false;
-    // vrai plein ecran (video, jeu) : la fenetre couvre exactement l ecran sans etre simplement agrandie
-    if (IsZoomed(h)) return false;
-    return r.L == mi.rcMonitor.L && r.T == mi.rcMonitor.T && r.R == mi.rcMonitor.R && r.B == mi.rcMonitor.B;
+    // true fullscreen (video, game): the window covers the whole screen (1-2 px of rounding allowed)
+    bool couvre = Math.Abs(r.L - mi.rcMonitor.L) <= 2 && Math.Abs(r.T - mi.rcMonitor.T) <= 2 && Math.Abs(r.R - mi.rcMonitor.R) <= 2 && Math.Abs(r.B - mi.rcMonitor.B) <= 2;
+    if (!couvre) return false;
+    if (!IsZoomed(h)) return true;
+    // A maximized window can also cover the screen (taskbar hidden by WorkOS). Chrome keeps the maximized
+    // state while a video is fullscreen: ask Windows, like its own taskbar does (2 = busy/fullscreen app,
+    // 3 = D3D fullscreen, 4 = presentation mode).
+    // Chromium (Chrome, Edge, Brave) removes the title bar and resize border of a fullscreen window:
+    // a maximized window keeps them.
+    int st = GetWindowLong(h, -16);
+    if ((st & 0x00C00000) != 0x00C00000 && (st & 0x00040000) == 0) return true;
+    int etat; if (SHQueryUserNotificationState(out etat) == 0 && (etat == 3 || etat == 4)) return true;
+    return false;
   }
 
   public static Info Decrire(IntPtr h) {

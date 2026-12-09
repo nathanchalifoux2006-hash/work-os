@@ -9,6 +9,7 @@
 // Réglage : « navigateurExterne » = 'chrome' | 'edge' | 'brave' (Réglages → Navigateur). Vide = navigateur intégré.
 
 import { CODE_SANS_APERCU } from '../shared/sansApercu'
+import { codeAlerteVideo } from '../shared/alerteVideo'
 import { spawn } from 'child_process'
 import { existsSync, mkdirSync } from 'fs'
 import { join } from 'path'
@@ -111,26 +112,39 @@ const sansApercu = new Map<string, string>() // onglet → adresse où le script
 let occupe = false
 
 /** Vidéo YouTube : on relit sa page (titre, catégorie, description) et on bloque le divertissement. */
-async function verifierVideo(o: { url: string; webSocketDebuggerUrl?: string }) {
+const titresVideos = new Map<string, string>() // id de vidéo → titre
+const alertes = new Map<string, { video: string; fin: number }>() // onglet → alerte en cours
+
+/**
+ * Vidéo YouTube : on relit sa page (titre, catégorie, description). Divertissement : alerte dans la page
+ * (pause, écran qui pulse en rouge, son, compte à rebours). Si tu es encore sur la vidéo à la fin : YouTube bloqué 30 min.
+ */
+async function verifierVideo(o: { id: string; url: string; webSocketDebuggerUrl?: string }) {
   const id = new URL(o.url).searchParams.get('v') ?? ''
   if (!o.webSocketDebuggerUrl) return
-  if (videos.has(id)) {
-    if (videos.get(id) === 'divertissement') {
-      const r = penaliserYoutube(o.url)
-      await naviguer(o.webSocketDebuggerUrl, pageBloquee(o.url, `Vidéo de divertissement : YouTube est bloqué ${r.minutes} min.`))
-    }
+  if (!videos.has(id)) {
+    const html = await evaluer<string>(o.webSocketDebuggerUrl, `fetch(${JSON.stringify(o.url)}, { credentials: 'include' }).then((r) => r.text())`)
+    if (!html) return
+    const v = lireVideoHtml(html, o.url)
+    videos.set(id, classerVideo(v, lireConfig<any>('youtube')))
+    titresVideos.set(id, v.titre)
+  }
+  if (videos.get(id) !== 'divertissement') return void alertes.delete(o.id)
+  const a = alertes.get(o.id)
+  if (!a || a.video !== id) {
+    const secondes = lireConfig<any>('youtube').avertissementSecondes ?? 15
+    alertes.set(o.id, { video: id, fin: Date.now() + secondes * 1000 })
+    await evaluer(o.webSocketDebuggerUrl, codeAlerteVideo(secondes, titresVideos.get(id) ?? ''))
     return
   }
-  const html = await evaluer<string>(o.webSocketDebuggerUrl, `fetch(${JSON.stringify(o.url)}, { credentials: 'include' }).then((r) => r.text())`)
-  if (!html) return
-  const v = lireVideoHtml(html, o.url)
-  const verdict = classerVideo(v, lireConfig<any>('youtube'))
-  videos.set(id, verdict)
-  if (verdict === 'divertissement') {
-    // YouTube bloqué 30 min, comme dans WorkOS : la prochaine vérification remplace tous les onglets YouTube
-    const r = penaliserYoutube(o.url)
-    await naviguer(o.webSocketDebuggerUrl, pageBloquee(o.url, `Vidéo de divertissement : « ${v.titre} ». YouTube est bloqué ${r.minutes} min.`))
+  if (Date.now() < a.fin) {
+    // la page a été rechargée : l'alerte revient (le compte à rebours, lui, continue)
+    await evaluer(o.webSocketDebuggerUrl, codeAlerteVideo(Math.ceil((a.fin - Date.now()) / 1000), titresVideos.get(id) ?? ''))
+    return
   }
+  alertes.delete(o.id)
+  const r = penaliserYoutube(o.url)
+  await naviguer(o.webSocketDebuggerUrl, pageBloquee(o.url, `Vidéo de divertissement : « ${titresVideos.get(id) ?? ''} ». Tu es resté : YouTube est bloqué ${r.minutes} min.`))
 }
 
 /** Site inconnu : on lit la page une fois chargée et on bloque si c'est du divertissement. */
