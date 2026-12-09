@@ -169,6 +169,7 @@ export function App() {
       ecouter('demander-quitter', () => demanderQuitter()),
       ecouter('ouvrir-reglages', () => ouvrirReglages()),
       ecouter('ouvrir-onglet', (o: any) => maj({ onglet: o, panneau: null })),
+      ecouter('ouvrir-url', (u: string) => maj({ onglet: 'navigateur', urlNavigateur: u, panneau: null })),
       ecouter('ouvrir-panneau', (p: 'musique' | 'messages') => ouvrirPanneau(p)),
       brancherFondEcran(),
       brancherInclinaison(),
@@ -285,7 +286,7 @@ export function App() {
                 animate="ici"
                 exit="apres"
               >
-                {onglet === 'accueil' ? <Accueil changerObjectif={() => setObjectifOuvert(true)} /> : <Pages onglet={onglet} />}
+                {onglet === 'accueil' ? <Accueil /> : <Pages onglet={onglet} />}
               </motion.div>
             </AnimatePresence>
             <Navigateur visible={onglet === 'navigateur'} />

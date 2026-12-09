@@ -168,7 +168,7 @@ export function BarreHaut({ quitter, ouvrirReglages, basculerNuit }: { quitter: 
               onMouseEnter={() => jouer('tick')}
               onClick={() => {
                 jouer('whoosh')
-                if (id === 'navigateur') (lire().reglages as any)?.navigateurExterne ? ouvrirNavigateur('') : maj({ onglet: 'navigateur', panneau: null })
+                if (id === 'navigateur') ouvrirNavigateur('')
                 else ouvrirPanneau(id)
               }}
             >

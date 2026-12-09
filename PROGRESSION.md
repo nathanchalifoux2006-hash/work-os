@@ -18,7 +18,7 @@ Dépôt privé : https://github.com/nathanchalifoux2006-hash/work-os. Chaque mis
 
 ### Comment lancer l’app
 
-- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.4.7.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
+- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.5.0.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
 - **Version de développement** : dans ce dossier, `npm run dev` (verrouillage toujours désactivé).
 
 ### Ce que tu dois faire toi-même
@@ -258,6 +258,14 @@ Processeur au repos : **0,0 %** (mesuré). Les menus Démarrer et Centre de cont
 
 **Correctif 1.4.7** : dans Réglages, les lignes avec beaucoup de boutons (« Écran de veille », « Navigateur ») écrasaient leur texte en une colonne d’un mot par ligne ; le texte garde maintenant sa largeur et les boutons passent dessous quand la place manque.
 
+**Version 1.5.0** :
+- **Sites analysés** : un site qui n’est pas dans ta liste est lu (nom, titre, description, gros titres). Une banque d’images, une documentation ou un cours passent ; le streaming, les jeux et les réseaux sociaux sont bloqués avec la raison. Dans le doute, WorkOS te demande « Travail ou Divertissement ? ». Bouton « C’est pour mon travail » si l’analyse s’est trompée, liste à corriger dans Réglages → Sites analysés. Marche aussi dans Chrome, Edge et Brave supervisés, où chaque vidéo YouTube est maintenant classée tuto ou divertissement.
+- **App Internet** : une vraie fenêtre à part, avec sa place dans la barre WorkOS, la barre des tâches de Windows et le menu Démarrer. On peut l’ancrer d’un côté de l’écran (ou bouton « Côte à côte » : ton logiciel à gauche, Internet à droite). Bouton globe dans la barre, « Internet » dans le menu Démarrer (avec recherche web) et Ctrl+Alt+Espace pour passer d’Internet à ton logiciel et revenir.
+- **Barre du bas** : les icônes gardent leur place ; une appli inutilisée depuis 10 min passe une seule fois tout au bout.
+- **Quitter = arrière-plan** : WorkOS rend la barre des tâches, la touche Windows et ton fond d’écran, mais continue de compter le temps passé dans tes applis et sur les sites (adresse lue dans Chrome, Edge, Brave ou Firefox). Icône près de l’horloge pour le rouvrir ou le quitter complètement.
+- **Stats → Temps d’écran** : création, distraction et le reste par jour, ce qui te distrait le plus, et « sur une vie » : ce que ton temps de distraction représente si tu gardes ce rythme (ton âge est demandé pour le calcul).
+- Accueil : la ligne « Fixer un objectif / Terminer la session » sous le message d’accueil est retirée.
+
 ## Version 1.3 — fluidité du travail, Windows en arrière-plan
 
 | Ta demande | Ce qui a été fait |
@@ -321,7 +329,7 @@ Corrigé aussi : cadre visible sur les bords des fenêtres en verre (taille de l
 - Squelettes de chargement dans Fichiers ; Échap ferme d’abord la fenêtre ouverte ; « Réduire les animations » de Windows respecté.
 - Processeur après la finition : 0,1 % au repos, 1,0 % en activité (inchangé).
 
-Installateur : `dist\WorkOS-Installation-1.4.7.exe` (installe par-dessus, tes données sont gardées).
+Installateur : `dist\WorkOS-Installation-1.5.0.exe` (installe par-dessus, tes données sont gardées).
 
 **Correctif 1.2.1** : fermer la fenêtre de WorkOS (X, Alt+F4) laissait la barre WorkOS seule à l’écran, le logo ne répondait plus et la barre des tâches Windows restait cachée. Maintenant, fermer la fenêtre passe par « Tu veux vraiment quitter ? » (mot de passe, verrou de session), et si la fenêtre disparaît quand même, WorkOS se ferme proprement et remet la barre des tâches. Plus de barre de titre dans la version installée, retour automatique en plein écran, et l’affichage se recharge s’il plante. Arrêter ou déconnecter Windows n’est jamais bloqué.
 

@@ -30,6 +30,7 @@ export const ICONES: Record<string, string> = {
   maison: 'M3 11l9-8 9 8M5 9.5V21h14V9.5',
   fermer: 'M6 6l12 12M18 6L6 18',
   retour: 'M15 18l-6-6 6-6',
+  colonnes: 'M4 5h7v14H4zM13 5h7v14h-7z',
   gauche: 'M15 18l-6-6 6-6',
   droite: 'M9 6l6 6-6 6',
   haut: 'M6 15l6-6 6 6',

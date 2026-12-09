@@ -54,6 +54,27 @@ export function classerVideo(v: VideoYoutube, r: ReglesYoutube): VerdictVideo {
   return 'incertain'
 }
 
+/** Décode une chaîne JSON capturée telle quelle dans le HTML (\\u0026, \\n, \\"…). */
+function chaineJson(brut: string | undefined): string {
+  if (!brut) return ''
+  try {
+    return JSON.parse(`"${brut.replace(/\\$/, '')}"`)
+  } catch {
+    return brut
+  }
+}
+
+/** Lit titre, description, catégorie et chaîne d'une vidéo dans le HTML de sa page /watch (navigateur supervisé). */
+export function lireVideoHtml(html: string, url: string): VideoYoutube {
+  return {
+    url,
+    titre: chaineJson(/"title":\{"simpleText":"((?:[^"\\]|\\.)*)"/.exec(html)?.[1]) || chaineJson(/<meta name="title" content="([^"]*)"/.exec(html)?.[1]),
+    description: chaineJson((/"shortDescription":"((?:[^"\\]|\\.)*)"/.exec(html)?.[1] ?? '').slice(0, 3000)),
+    categorie: /"category":"([^"]+)"/.exec(html)?.[1] ?? '',
+    chaine: chaineJson(/"ownerChannelName":"((?:[^"\\]|\\.)*)"/.exec(html)?.[1])
+  }
+}
+
 /** Durée de pénalité : 30 min la première fois, 60 min dès la deuxième dans la journée. */
 export function dureePenalite(nbDejaAujourdhui: number, premiere: number, recidive: number): number {
   return (nbDejaAujourdhui >= 1 ? recidive : premiere) * 60_000

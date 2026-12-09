@@ -72,8 +72,12 @@ export const listerFenetres = async () => (await demander<InfoFenetre[]>('list',
 export const focusFenetre = (hwnd: number) => demander<boolean>(`focus ${hwnd}`)
 export const fermerFenetre = (hwnd: number) => demander<boolean>(`close ${hwnd}`)
 export const reduireFenetre = (hwnd: number) => demander<boolean>(`min ${hwnd}`)
+/** Place une fenêtre (pixels physiques de l'écran) : sert au « Côte à côte ». */
+export const placerFenetre = (hwnd: number, r: { x: number; y: number; width: number; height: number }) => demander<boolean>(`placer ${hwnd} ${Math.round(r.x)} ${Math.round(r.y)} ${Math.round(r.width)} ${Math.round(r.height)}`)
 export const toucheMedia = (a: 'play' | 'next' | 'prev') => demander<boolean>(`media ${a}`)
 export const morceauEnCours = () => demander<MorceauEnCours>('nowplaying', 5000)
+/** Adresse affichée dans la barre d'un navigateur (Chrome, Edge, Brave, Firefox) : temps par site hors de WorkOS. */
+export const urlNavigateur = (hwnd: number) => demander<string | null>(`url ${hwnd}`, 4000)
 export const etatBarre = () => demander<number>('barre-etat')
 export const lireVolume = () => demander<{ volume: number; muet: boolean }>('volume')
 export const definirVolume = (v: number) => demander<boolean>(`volume-definir ${Math.max(0, Math.min(1, v)).toFixed(3)}`)

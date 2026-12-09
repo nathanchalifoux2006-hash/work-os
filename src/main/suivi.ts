@@ -10,6 +10,48 @@ import { gerer } from './ipc'
 import { modules } from './modules'
 import { jourLocal } from './logique/score'
 import { hoteDe } from './logique/domaines'
+import { verdictConnu } from './analyseSites'
+import { urlNavigateur } from './helper'
+import { lireConfig } from './config'
+import { classerVideo, estUrlVideo } from './logique/youtube'
+
+// ---------- Sites visités dans n'importe quel navigateur (Chrome, Edge, Brave, Firefox…), même WorkOS quitté ----------
+// L'adresse est lue dans la barre du navigateur (une seule fois par page : quand le titre de l'onglet change).
+const NAVIGATEURS = /^(chrome|msedge|brave|firefox|opera|vivaldi)\.exe$/i
+const adresses = new Map<string, string>() // « fenêtre|titre » → adresse
+const enLecture = new Set<string>()
+
+function siteDuNavigateur(f: { hwnd: number; titre: string }): { domaine: string; url: string } | null {
+  const k = f.hwnd + '|' + f.titre
+  const u = adresses.get(k)
+  if (u === undefined && !enLecture.has(k)) {
+    enLecture.add(k)
+    urlNavigateur(f.hwnd)
+      .then((v) => adresses.set(k, v || ''))
+      .catch(() => adresses.set(k, ''))
+      .finally(() => {
+        enLecture.delete(k)
+        if (adresses.size > 400) adresses.delete(adresses.keys().next().value!)
+      })
+  }
+  if (!u || /\s/.test(u.trim())) return null
+  const url = /^https?:/i.test(u) ? u : 'https://' + u
+  const domaine = hoteDe(url)
+  return domaine ? { domaine, url } : null
+}
+
+/** Travail ou divertissement ? (vidéo YouTube : tuto ou non, d'après son titre) */
+function usageSite(domaine: string, url: string, titre: string): { categorie: string; creation: boolean } {
+  if (estUrlVideo(url)) {
+    const v = classerVideo({ url, titre: titre.replace(/\s[-–]\s(YouTube|Google Chrome|Microsoft.*Edge|Brave|Mozilla Firefox).*$/i, ''), description: '', categorie: '', chaine: '' }, lireConfig<any>('youtube'))
+    if (v === 'tuto') return { categorie: 'tutos', creation: true }
+    if (v === 'divertissement') return { categorie: 'divertissement', creation: false }
+  }
+  const u = verdictConnu(url)?.usage
+  if (u === 'travail') return { categorie: 'web', creation: true }
+  if (u === 'divertissement') return { categorie: 'divertissement', creation: false }
+  return { categorie: /(^|\.)youtube\.com$/.test(domaine) ? 'divertissement' : 'web', creation: false }
+}
 
 let tampon = new Map<string, number>() // "type|cle" → secondes (écrit en base toutes les 15 s)
 let jourTampon = jourLocal()
@@ -77,13 +119,21 @@ function tick() {
     // Dans WorkOS : temps compté par site si le navigateur intégré est affiché (signalé toutes les 5 s)
     if (siteActif && Date.now() - siteActif.ts < 8000 && siteActif.domaine) {
       ajouter('site', siteActif.domaine)
-      creation = true
       cle = 'site:' + siteActif.domaine
-      categorie = /youtube\.com$/.test(siteActif.domaine) ? 'tutos' : 'web'
+      // Un site classé divertissement ne compte pas comme du temps de création
+      const divertissement = verdictConnu('https://' + siteActif.domaine)?.usage === 'divertissement'
+      creation = !divertissement
+      categorie = divertissement ? 'divertissement' : /youtube\.com$/.test(siteActif.domaine) ? 'tutos' : 'web'
     } else {
       cle = 'workos'
       categorie = 'workos'
     }
+  } else if (NAVIGATEURS.test(f.exe || '') && siteDuNavigateur(f)) {
+    // Navigateur hors de WorkOS : temps compté par site, classé travail ou divertissement
+    const s = siteDuNavigateur(f)!
+    ajouter('site', s.domaine)
+    cle = 'site:' + s.domaine
+    ;({ categorie, creation } = usageSite(s.domaine, s.url, f.titre || ''))
   } else {
     const l = exeVersLogiciel(f.exe, f.chemin, f.titre)
     if (l) {

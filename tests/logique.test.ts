@@ -152,3 +152,83 @@ describe('détection des logiciels', () => {
     }
   })
 })
+
+import { classerDomaine, classerPage } from '../src/main/logique/sites'
+import { lireVideoHtml } from '../src/main/logique/youtube'
+
+describe('analyse des sites : travail ou divertissement', () => {
+  it('reconnaît les banques d’images et la documentation', () => {
+    expect(classerDomaine('https://www.shutterstock.com/search/forest')?.usage).toBe('travail')
+    expect(classerDomaine('https://unsplash.com/photos/abc')?.raison).toMatch(/Banque d’images/)
+    expect(classerDomaine('https://github.com/user/repo')?.usage).toBe('travail')
+  })
+  it('reconnaît le streaming, les jeux et les réseaux sociaux', () => {
+    expect(classerDomaine('https://www.netflix.com/browse')?.usage).toBe('divertissement')
+    expect(classerDomaine('https://poki.com/fr/g/subway-surfers')?.usage).toBe('divertissement')
+    expect(classerDomaine('https://www.tiktok.com/@x')?.usage).toBe('divertissement')
+  })
+  it('un chemin précis l’emporte : boutique Epic = jeu, documentation Epic = travail', () => {
+    expect(classerDomaine('https://store.epicgames.com/fr/')?.usage).toBe(undefined)
+    expect(classerDomaine('https://epicgames.com/store/fr/p/fortnite')?.usage).toBe('divertissement')
+    expect(classerDomaine('https://dev.epicgames.com/documentation')?.usage).toBe('travail')
+  })
+  it('ne confond pas un domaine qui ressemble', () => {
+    expect(classerDomaine('https://netflix.com.arnaque.net')).toBe(null)
+    expect(classerDomaine('https://notgithub.com')).toBe(null)
+  })
+  it('lit une banque d’images inconnue comme du travail', () => {
+    const v = classerPage({ url: 'https://www.photos-libres.example/', titre: 'Free stock photos - royalty free images', description: 'Download free stock photos and vectors, royalty-free for commercial use.' })
+    expect(v.usage).toBe('travail')
+  })
+  it('lit un site de jeux ou d’anime inconnu comme du divertissement', () => {
+    expect(classerPage({ url: 'https://freegames-online.example/', titre: 'Play free online games', description: 'Play now! Hundreds of free games, io games and multiplayer game fun.' }).usage).toBe('divertissement')
+    expect(classerPage({ url: 'https://voir-anime.example/', titre: 'Regarder anime VOSTFR en streaming gratuit', description: 'Tous les épisodes de vos animes et mangas' }).usage).toBe('divertissement')
+  })
+  it('lit un tuto ou une documentation inconnue comme du travail', () => {
+    expect(classerPage({ url: 'https://blog.example/', titre: 'Blender tutorial: PBR texture workflow', description: 'Learn how to make PBR materials in Blender, step by step.' }).usage).toBe('travail')
+  })
+  it('reste incertain quand la page ne dit rien', () => {
+    expect(classerPage({ url: 'https://quelquechose.example/', titre: 'Accueil', description: '' }).usage).toBe('incertain')
+  })
+  it('les racines du nom de domaine : mot entier pour les courtes', () => {
+    expect(classerPage({ url: 'https://alphabet.example/', titre: 'Accueil' }).usage).toBe('incertain')
+  })
+})
+
+describe('vidéo YouTube lue dans le HTML (navigateur supervisé)', () => {
+  it('lit titre, catégorie, chaîne et description', () => {
+    const html = '<meta name="title" content="x">..."title":{"simpleText":"Blender Tutorial \u0026 Tips"}..."shortDescription":"Apprends \\"vite\\"\\nligne 2"..."category":"Education"..."ownerChannelName":"Blender Guru"'
+    const v = lireVideoHtml(html, 'https://www.youtube.com/watch?v=abc')
+    expect(v.titre).toBe('Blender Tutorial & Tips')
+    expect(v.description).toBe('Apprends "vite"\nligne 2')
+    expect(v.categorie).toBe('Education')
+    expect(v.chaine).toBe('Blender Guru')
+    expect(classerVideo(v, regles as any)).toBe('tuto')
+  })
+  it('une vidéo de divertissement reste du divertissement', () => {
+    const html = '"title":{"simpleText":"Funny prank compilation"}"category":"Entertainment"'
+    expect(classerVideo(lireVideoHtml(html, 'u'), regles as any)).toBe('divertissement')
+  })
+})
+
+import { projectionVie, anneesRestantes, estDistraction } from '../src/main/logique/ecran'
+
+describe('temps d’écran sur une vie', () => {
+  it('2 h par jour pendant 60 ans = 5 années entières, 7,5 années éveillées', () => {
+    const p = projectionVie(2 * 3600, 60)
+    expect(p.anneesPleines).toBeCloseTo(5, 5)
+    expect(p.anneesEveillees).toBeCloseTo(7.5, 5)
+  })
+  it('années restantes selon l’âge', () => {
+    expect(anneesRestantes(20)).toBe(60)
+    expect(anneesRestantes(undefined)).toBe(60)
+    expect(anneesRestantes(30)).toBe(50)
+  })
+  it('distraction : divertissement et applis de loisir, jamais la création', () => {
+    const loisir = new Set(['discord.exe', 'steam.exe'])
+    expect(estDistraction({ cle: 'site:netflix.com', categorie: 'divertissement', creation: 0 }, loisir)).toBe(true)
+    expect(estDistraction({ cle: 'exe:Discord.exe', categorie: 'autre', creation: 0 }, loisir)).toBe(true)
+    expect(estDistraction({ cle: 'blender', categorie: '3d', creation: 1 }, loisir)).toBe(false)
+    expect(estDistraction({ cle: 'exe:explorer.exe', categorie: 'autre', creation: 0 }, loisir)).toBe(false)
+  })
+})

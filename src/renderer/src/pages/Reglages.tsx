@@ -66,12 +66,21 @@ export function Reglages() {
   const [ecole, setEcole] = useState<{ id: string; nom: string; url: string }[]>([])
   const [masques, setMasques] = useState<{ id: string; nom: string }[]>([])
   const [mdp, setMdp] = useState('')
+  const [verdicts, setVerdicts] = useState<{ domaine: string; usage: 'travail' | 'divertissement'; source: 'auto' | 'toi'; raison: string }[]>([])
+  const chargerVerdicts = () => api('sites:verdicts').then((v) => v && setVerdicts(v)).catch(() => {})
 
   useEffect(() => {
     api('sites:liste').then((s) => s && setSites(s.autorises))
     api('config', 'ecole').then((c) => c && setEcole(c.outils ?? []))
     api('logiciels:masques').then((m) => m && setMasques(m))
+    chargerVerdicts()
   }, [])
+
+  async function classerSite(domaine: string, usage: 'travail' | 'divertissement' | null) {
+    jouer('tick')
+    await api('sites:choisir', domaine, usage)
+    chargerVerdicts()
+  }
 
   async function sauver(partiel: Record<string, any>) {
     const securite = Object.keys(partiel).some((k) => k === 'antiImpulsionSecondes' || k === 'tentativesAvantDelai')
@@ -189,6 +198,7 @@ export function Reglages() {
                 [
                   ['objectif', 'Projet / objectif'],
                   ['demarrer', 'Menu Démarrer'],
+                  ['internet', 'Internet'],
                   ['ia', 'Assistant IA'],
                   ['messages', 'Messages'],
                   ['reglages', 'Centre de contrôle'],
@@ -369,6 +379,41 @@ export function Reglages() {
             <input className="champ flex-1 py-2 text-[13px]" value={nouveauSite} onChange={(e) => setNouveauSite(e.target.value)} placeholder="ex. docs.unrealengine.com" aria-label="Nouveau site" />
             <button className="btn-noir souleve h-10 px-4 text-[13px]">Ajouter</button>
           </form>
+        </Section>
+
+        <Section titre="Sites analysés" icone="cible">
+          <Ligne label="Analyser les sites inconnus" aide="Un site qui n’est pas dans ta liste est lu (nom, titre, description) : permis si c’est pour le travail (banque d’images, documentation, cours…), bloqué si c’est du divertissement. Dans le doute, WorkOS te demande. Marche aussi dans Chrome, Edge ou Brave supervisés, avec les vidéos YouTube (tutos seulement).">
+            <Interrupteur label="Analyser les sites inconnus" valeur={r.analyseSites !== false} changer={(v) => sauver({ analyseSites: v })} />
+          </Ligne>
+          {verdicts.length === 0 ? (
+            <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+              Aucun site analysé pour l’instant. Ceux que tu visites apparaîtront ici ; clique sur un site pour changer son classement.
+            </span>
+          ) : (
+            <div className="flex gap-2 flex-wrap">
+              {verdicts.map((v) => (
+                <span key={v.domaine} className="flex items-center gap-1 h-8 pl-1 pr-1 rounded-full text-[13px]" style={{ background: 'var(--piste)' }} title={v.raison}>
+                  <button
+                    className="border-0 rounded-full h-6 px-2 text-[11.5px] font-semibold"
+                    style={{ background: v.usage === 'travail' ? 'rgba(16,185,129,.16)' : 'rgba(232,54,79,.14)', color: v.usage === 'travail' ? '#0F8A5F' : '#C2334D' }}
+                    aria-label={`${v.domaine} : ${v.usage}. Changer`}
+                    onClick={() => classerSite(v.domaine, v.usage === 'travail' ? 'divertissement' : 'travail')}
+                  >
+                    {v.usage === 'travail' ? 'Travail' : 'Divertissement'}
+                  </button>
+                  <span className="px-1">{v.domaine}</span>
+                  {v.source === 'toi' && (
+                    <span className="text-[11px]" style={{ color: 'var(--texte2)' }}>
+                      (toi)
+                    </span>
+                  )}
+                  <button className="border-0 bg-transparent p-1" aria-label={`Oublier ${v.domaine}`} title="Oublier (sera réanalysé)" onClick={() => classerSite(v.domaine, null)}>
+                    <Icone nom="fermer" taille={11} />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
         </Section>
 
         <Section titre="École" icone="chapeau">

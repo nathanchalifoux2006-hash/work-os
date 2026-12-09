@@ -17,6 +17,8 @@ import { modules } from './modules'
 import { reglages } from './reglages'
 import type { VideoYoutube } from '../shared/types'
 import { DOMAINES_RESSOURCES } from '../shared/ressources'
+import { analyseActive, verdictConnu, incertainPermis, analyserPage, enregistrerIpcAnalyse } from './analyseSites'
+import { CODE_INFOS_PAGE } from './logique/sites'
 
 export const PARTITION_NAV = 'persist:navigateur'
 export const PARTITION_IA = 'persist:ia'
@@ -92,7 +94,30 @@ export function urlAutorisee(url: string, partition: string = PARTITION_NAV): bo
   const h = hoteDe(url) ?? ''
   // YouTube bloqué (pénalité) : même music.youtube.com reste permis, pas youtube.com
   if (/(^|\.)youtube\.com$/.test(h) && !/^music\./.test(h) && Date.now() < etatPartage().youtubeBloqueJusqua) return false
-  return estAutorise(url, domainesAutorises()) || estAutorise(url, domainesTechniques().filter((d) => /accounts\.google|login|auth|microsoftonline|live\.com|office|sharepoint|epicgames|apple\.com|amazon\.com/.test(d)))
+  if (estAutorise(url, domainesAutorises()) || estAutorise(url, domainesTechniques().filter((d) => /accounts\.google|login|auth|microsoftonline|live\.com|office|sharepoint|epicgames|apple\.com|amazon\.com/.test(d)))) return true
+  // Analyse des sites (navigateur de travail seulement) : un site de travail passe, un site de divertissement est
+  // bloqué, un site inconnu se charge puis est analysé (contenu de la page) dès qu'il est prêt.
+  if (partition !== PARTITION_NAV || !analyseActive() || estDistraction(url)) return false
+  const v = verdictConnu(url)
+  return v ? v.usage === 'travail' : true
+}
+
+/** Raison du blocage à afficher (« Streaming vidéo », « Indices de divertissement : … »), si l'analyse en a une. */
+export function raisonBlocage(url: string): string | undefined {
+  const v = analyseActive() ? verdictConnu(url) : null
+  return v?.usage === 'divertissement' ? v.raison : undefined
+}
+
+/** Blocage décidé par l'analyse d'une page (pas par une liste) : tu peux le corriger en un clic. */
+export function corrigeable(url: string): boolean {
+  return analyseActive() && verdictConnu(url)?.source === 'auto'
+}
+
+/** Page à analyser : pas dans tes listes, pas encore classée, pas une page technique. */
+export function besoinAnalyse(url: string): boolean {
+  if (!analyseActive() || !/^https?:/i.test(url) || estDistraction(url)) return false
+  if (estAutorise(url, domainesAutorises()) || estAutorise(url, domainesTechniques())) return false
+  return !verdictConnu(url) && !incertainPermis(url)
 }
 
 // ---------- Liens de confiance ----------
@@ -108,6 +133,7 @@ function estDistraction(url: string) {
 
 export function faireConfiance(url: string, depuis: string | undefined, partition: string): boolean {
   if (!depuis || !/^https?:/i.test(url) || !/^https?:/i.test(depuis) || estDistraction(url)) return false
+  if (analyseActive() && verdictConnu(url)?.usage === 'divertissement') return false
   if (!urlAutorisee(depuis, partition)) return false
   const d = hoteDe(url)
   if (!d) return false
@@ -152,9 +178,11 @@ function configurerSession(partition: string) {
       // lien ou redirection depuis la page actuelle, si elle est autorisée
       if (d.webContents && faireConfiance(d.url, d.webContents.getURL(), partition)) return cb({})
       journalNavigation(`bloqué ${d.url.slice(0, 160)} (page : ${d.webContents?.getURL().slice(0, 80) ?? '?'})`)
-      if (d.webContents) versHote(d.webContents, 'site-bloque', { url: d.url, domaine: hoteDe(d.url) })
+      if (d.webContents) versHote(d.webContents, 'site-bloque', { url: d.url, domaine: hoteDe(d.url), raison: raisonBlocage(d.url), corrigeable: corrigeable(d.url), wcId: d.webContents.id })
       return cb({ cancel: true })
     }
+    // Site inconnu : il se charge caché derrière « Analyse… » le temps de lire la page (voir analyserWebview)
+    if (partition === PARTITION_NAV && d.resourceType === 'mainFrame' && d.webContents && besoinAnalyse(d.url)) versHote(d.webContents, 'site-analyse', { url: d.url, domaine: hoteDe(d.url), wcId: d.webContents.id })
     // Shorts → vidéo normale (et donc soumise à la détection tuto)
     const m = d.resourceType === 'mainFrame' && /^https:\/\/(www\.|m\.)?youtube\.com\/shorts\/([\w-]+)/.exec(d.url)
     if (m) return cb({ redirectURL: `https://www.youtube.com/watch?v=${m[2]}` })
@@ -219,17 +247,18 @@ export function enregistrerWebviews() {
         return { action: 'deny' }
       }
       if (urlAutorisee(url)) versHote(wc, 'nouvel-onglet', { url })
-      else versHote(wc, 'site-bloque', { url, domaine: hoteDe(url) })
+      else versHote(wc, 'site-bloque', { url, domaine: hoteDe(url), raison: raisonBlocage(url), corrigeable: corrigeable(url), wcId: wc.id })
       return { action: 'deny' }
     })
     const verifier = (e: Electron.Event, url: string) => {
       if (!urlAutorisee(url, partitionDe(wc)) && !faireConfiance(url, wc.getURL(), partitionDe(wc))) {
         e.preventDefault()
-        versHote(wc, 'site-bloque', { url, domaine: hoteDe(url) })
+        versHote(wc, 'site-bloque', { url, domaine: hoteDe(url), raison: raisonBlocage(url), corrigeable: corrigeable(url), wcId: wc.id })
       }
     }
     wc.on('will-navigate', verifier)
     wc.on('will-redirect', verifier)
+    wc.on('dom-ready', () => analyserWebview(wc))
   })
   // Le webview ne peut pas charger n'importe quel script de préchargement
   app.on('web-contents-created', (_e, wc) => {
@@ -242,6 +271,27 @@ export function enregistrerWebviews() {
       if (!PARTITIONS.includes(params.partition)) params.partition = PARTITION_NAV
     })
   })
+}
+
+/** Lit la page d'un site inconnu (titre, description, gros titres) et dit à l'onglet si c'est du travail. */
+const analysesEnCours = new Set<string>()
+async function analyserWebview(wc: WebContents) {
+  const url = wc.getURL()
+  const cle = wc.id + ' ' + hoteDe(url)
+  // dom-ready peut arriver deux fois de suite : une seule analyse (sinon l'onglet reculerait deux fois)
+  if (partitionDe(wc) !== PARTITION_NAV || analysesEnCours.has(cle) || !besoinAnalyse(url)) return
+  analysesEnCours.add(cle)
+  let infos: any
+  try {
+    infos = await wc.executeJavaScript(CODE_INFOS_PAGE)
+  } catch {
+    infos = { url, titre: wc.getTitle() }
+  } finally {
+    setTimeout(() => analysesEnCours.delete(cle), 3000)
+  }
+  const v = analyserPage({ ...infos, url })
+  journalNavigation(`analyse ${hoteDe(url)} : ${v.usage} (${v.raison})`)
+  versHote(wc, 'site-verdict', { url, domaine: hoteDe(url), wcId: wc.id, ...v })
 }
 
 // ---------------- YouTube ----------------
@@ -365,6 +415,7 @@ modules.push({
     w?.on('minimize', () => videoFlottante(true))
     w?.on('focus', () => videoFlottante(false))
     enregistrerIpcNavigateur()
+    enregistrerIpcAnalyse()
   },
   seconde() {
     const t = etatPartage().youtubeBloqueJusqua

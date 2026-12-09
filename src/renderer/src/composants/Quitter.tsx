@@ -11,6 +11,7 @@ import { useMagasin, toast } from '../lib/store'
 export function Quitter({ jeton, fermer }: { jeton: string; fermer: () => void }) {
   const duree: number = useMagasin((e) => e.reglages.antiImpulsionSecondes ?? 30)
   const objectif = useMagasin((e) => e.etat?.session?.objectif?.texte)
+  const suivi = useMagasin((e) => e.reglages.suiviArrierePlan !== false)
   const [reste, setReste] = useState(duree)
 
   useEffect(() => {
@@ -23,6 +24,8 @@ export function Quitter({ jeton, fermer }: { jeton: string; fermer: () => void }
   async function quitterVraiment() {
     try {
       await api('quitter', jeton)
+      // WorkOS passe en arrière-plan (il continue de compter ton temps) : la fenêtre se referme, prête pour le retour
+      setTimeout(fermer, 400)
     } catch {
       setFermeture(false)
       toast('Le mot de passe a expiré, recommence.', 'erreur')
@@ -52,6 +55,11 @@ export function Quitter({ jeton, fermer }: { jeton: string; fermer: () => void }
           <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
             Prends ces quelques secondes pour vérifier que c’est bien ce que tu veux.
           </span>
+          {suivi && (
+            <span className="text-[12px]" style={{ color: 'var(--texte2)' }}>
+              WorkOS continuera de compter ton temps en arrière-plan (icône près de l’horloge).
+            </span>
+          )}
         </div>
       </div>
       <div className="flex gap-2 justify-end">

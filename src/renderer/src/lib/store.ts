@@ -135,5 +135,6 @@ export function ouvrirNavigateur(url: string) {
     window.workos.appeler('navexterne:ouvrir', url).catch(() => maj({ onglet: 'navigateur', urlNavigateur: url }))
     return
   }
-  maj({ onglet: 'navigateur', urlNavigateur: url })
+  // L'app Internet de WorkOS : une vraie fenêtre à part (dans WorkOS en mode kiosque)
+  window.workos.appeler('internet:ouvrir', url || undefined).catch(() => maj({ onglet: 'navigateur', urlNavigateur: url }))
 }

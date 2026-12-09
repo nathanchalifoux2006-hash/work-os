@@ -16,6 +16,7 @@ import { modules } from './modules'
 import { lancerCapture } from './capture'
 import { enregistrerIpcProjets } from './projets'
 import { enregistrerIpcInstallation } from './installation'
+import { passerEnArrierePlan, initialiserArrierePlan } from './arrierePlan'
 import './focus'
 import './navigateur'
 import './suivi'
@@ -28,6 +29,8 @@ import './systeme'
 import './fondEcran'
 import './appsFond'
 import './navigateurExterne'
+import './fenetreInternet'
+import './internet'
 import './flottants'
 import './demarrer'
 import './apercus'
@@ -57,13 +60,19 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'workos-son', privileges: { stan
 app.setAppUserModelId('WorkOS')
 
 let quitterAutorise = false
-export function quitterApp() {
-  quitterAutorise = true
+/**
+ * Quitter WorkOS. Par défaut, WorkOS passe en arrière-plan : l'interface s'arrête mais le suivi du temps continue
+ * (applis et sites). definitif = vraie fermeture (« Quitter complètement », Windows qui s'éteint, mode kiosque).
+ */
+export function quitterApp(definitif = false) {
   try {
     if (etatPartage().session) terminerSession(null)
   } catch {
     /* base fermée */
   }
+  const arriere = !definitif && !KIOSQUE && (app.isPackaged || process.env.WORKOS_TEST_ARRIERE === '1') && reglages().suiviArrierePlan !== false && !!fenetrePrincipale && !fenetrePrincipale.isDestroyed()
+  if (arriere) return passerEnArrierePlan()
+  quitterAutorise = true
   app.quit()
 }
 
@@ -109,7 +118,7 @@ app.whenReady().then(async () => {
   w.on('session-end', () => (quitterAutorise = true))
   // Filet de sécurité : si la fenêtre principale disparaît quand même, WorkOS se ferme proprement (barre des tâches remise).
   w.on('closed', () => {
-    if (!quitterAutorise) quitterApp()
+    if (!quitterAutorise) quitterApp(true)
   })
 
   if (process.env.WORKOS_CAPTURE) w.webContents.once('did-finish-load', () => lancerCapture(w))
@@ -122,6 +131,7 @@ app.whenReady().then(async () => {
   if (!globalShortcut.register(raccourci.replace('Ctrl', 'CommandOrControl'), () => montrerAccueil())) console.warn('Raccourci déjà pris :', raccourci)
 
   for (const m of modules) await m.demarrer?.({ modeDev: MODE_DEV, kiosque: KIOSQUE })
+  initialiserArrierePlan(() => quitterApp(true))
 
   // Horloge commune : Pomodoro + modules (suivi du temps, rappels…)
   setInterval(() => {

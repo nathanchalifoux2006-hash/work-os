@@ -1,6 +1,8 @@
 // Navigateur de ton choix (Chrome, Edge, Brave) supervisé par WorkOS.
 // - Il s'ouvre avec un profil « WorkOS » à part : tes mots de passe y sont enregistrés, et tu peux t'y connecter
 //   à ton compte Google pour retrouver ceux que tu as déjà (synchronisation Chrome).
+// - Les sites inconnus sont analysés (travail ou divertissement), et chaque vidéo YouTube est classée tuto ou
+//   divertissement comme dans le navigateur intégré.
 // - WorkOS surveille les onglets (protocole de débogage local de Chromium, seulement sur 127.0.0.1) : une page
 //   non autorisée est remplacée par une page « Site bloqué ». Mêmes règles que le navigateur intégré : liste des
 //   sites, liens de confiance depuis un site autorisé, distractions toujours bloquées.
@@ -13,8 +15,12 @@ import { app } from 'electron'
 import { gerer } from './ipc'
 import { modules } from './modules'
 import { reglages } from './reglages'
-import { urlAutorisee, faireConfiance, PARTITION_NAV } from './navigateur'
+import { urlAutorisee, faireConfiance, besoinAnalyse, raisonBlocage, PARTITION_NAV } from './navigateur'
+import { analyserPage } from './analyseSites'
+import { lireConfig } from './config'
 import { hoteDe } from './logique/domaines'
+import { CODE_INFOS_PAGE } from './logique/sites'
+import { classerVideo, estUrlVideo, lireVideoHtml } from './logique/youtube'
 
 const PORT = 9333
 const NAVIGATEURS: Record<string, { nom: string; chemins: string[] }> = {
@@ -53,9 +59,13 @@ export function ouvrirDansNavigateurExterne(url: string) {
 const precedente = new Map<string, string>() // onglet → dernière adresse autorisée
 let minuterie: NodeJS.Timeout | null = null
 
-function pageBloquee(url: string) {
+function pageBloquee(url: string, raison?: string) {
   const d = hoteDe(url) ?? url
-  const html = `<!doctype html><meta charset="utf-8"><title>Site bloqué</title><body style="margin:0;height:100vh;display:grid;place-items:center;background:#11141c;color:#eef1f7;font:16px system-ui,sans-serif"><div style="text-align:center;max-width:460px;padding:32px;border-radius:28px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)"><div style="font-size:40px">🔒</div><h1 style="font-size:26px;margin:12px 0 8px">Site bloqué par WorkOS</h1><p style="margin:0 0 6px;opacity:.85"><b>${d.replace(/[<>&"]/g, '')}</b> n’est pas dans ta liste.</p><p style="margin:0;opacity:.6">Reviens à ta création ! Pour l’autoriser : WorkOS → Réglages → Sites autorisés.</p></div>`
+  const echap = (t: string) => t.replace(/[<>&"]/g, '')
+  const detail = raison
+    ? `<p style="margin:0 0 6px;opacity:.85"><b>${echap(d)}</b> : c’est du divertissement.</p><p style="margin:0 0 6px;opacity:.6">${echap(raison)}</p><p style="margin:0;opacity:.6">Tu n’es pas d’accord ? WorkOS → Réglages → Sites analysés.</p>`
+    : ''
+  const html = `<!doctype html><meta charset="utf-8"><title>Site bloqué</title><body style="margin:0;height:100vh;display:grid;place-items:center;background:#11141c;color:#eef1f7;font:16px system-ui,sans-serif"><div style="text-align:center;max-width:460px;padding:32px;border-radius:28px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)"><div style="font-size:40px">🔒</div><h1 style="font-size:26px;margin:12px 0 8px">Site bloqué par WorkOS</h1>${detail || `<p style="margin:0 0 6px;opacity:.85"><b>${echap(d)}</b> n’est pas dans ta liste.</p><p style="margin:0;opacity:.6">Reviens à ta création ! Pour l’autoriser : WorkOS → Réglages → Sites autorisés.</p>`}</div>`
   return 'data:text/html;charset=utf-8,' + encodeURIComponent(html)
 }
 
@@ -73,7 +83,66 @@ async function naviguer(ws: string, url: string) {
   })
 }
 
+/** Exécute du code dans un onglet (protocole de débogage local) et renvoie le résultat. */
+async function evaluer<T = any>(ws: string, expression: string): Promise<T | undefined> {
+  return new Promise((ok) => {
+    try {
+      const s = new WebSocket(ws)
+      const fin = setTimeout(() => (s.close(), ok(undefined)), 6000)
+      s.onopen = () => s.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression, returnByValue: true, awaitPromise: true } }))
+      s.onmessage = (m) => {
+        const r = JSON.parse(String(m.data))
+        if (r.id !== 1) return
+        clearTimeout(fin)
+        s.close()
+        ok(r.result?.result?.value)
+      }
+      s.onerror = () => (clearTimeout(fin), ok(undefined))
+    } catch {
+      ok(undefined)
+    }
+  })
+}
+
+const videos = new Map<string, string>() // id de vidéo → verdict
+let occupe = false
+
+/** Vidéo YouTube : on relit sa page (titre, catégorie, description) et on bloque le divertissement. */
+async function verifierVideo(o: { url: string; webSocketDebuggerUrl?: string }) {
+  const id = new URL(o.url).searchParams.get('v') ?? ''
+  if (!o.webSocketDebuggerUrl) return
+  if (videos.has(id)) {
+    if (videos.get(id) === 'divertissement') await naviguer(o.webSocketDebuggerUrl, pageBloquee(o.url, 'Vidéo de divertissement : YouTube est permis pour les tutos seulement.'))
+    return
+  }
+  const html = await evaluer<string>(o.webSocketDebuggerUrl, `fetch(${JSON.stringify(o.url)}, { credentials: 'include' }).then((r) => r.text())`)
+  if (!html) return
+  const v = lireVideoHtml(html, o.url)
+  const verdict = classerVideo(v, lireConfig<any>('youtube'))
+  videos.set(id, verdict)
+  if (verdict === 'divertissement') await naviguer(o.webSocketDebuggerUrl, pageBloquee(o.url, `Vidéo de divertissement : « ${v.titre} ». YouTube est permis pour les tutos seulement.`))
+}
+
+/** Site inconnu : on lit la page une fois chargée et on bloque si c'est du divertissement. */
+async function verifierSite(o: { url: string; webSocketDebuggerUrl?: string }) {
+  if (!o.webSocketDebuggerUrl) return
+  const infos = await evaluer<any>(o.webSocketDebuggerUrl, CODE_INFOS_PAGE)
+  if (!infos || !infos.pret || !besoinAnalyse(o.url)) return
+  const v = analyserPage({ ...infos, url: o.url })
+  if (v.usage === 'divertissement') await naviguer(o.webSocketDebuggerUrl, pageBloquee(o.url, v.raison))
+}
+
 async function verifierOnglets() {
+  if (occupe) return
+  occupe = true
+  try {
+    await verifierOngletsUneFois()
+  } finally {
+    occupe = false
+  }
+}
+
+async function verifierOngletsUneFois() {
   let onglets: { id: string; type: string; url: string; webSocketDebuggerUrl?: string }[]
   try {
     const r = await fetch(`http://127.0.0.1:${PORT}/json/list`, { signal: AbortSignal.timeout(1500) })
@@ -89,9 +158,11 @@ async function verifierOnglets() {
     if (o.type !== 'page' || !/^https?:/i.test(o.url)) continue
     if (urlAutorisee(o.url, PARTITION_NAV) || faireConfiance(o.url, precedente.get(o.id), PARTITION_NAV)) {
       precedente.set(o.id, o.url)
+      if (estUrlVideo(o.url)) await verifierVideo(o)
+      else if (besoinAnalyse(o.url)) await verifierSite(o)
       continue
     }
-    if (o.webSocketDebuggerUrl) await naviguer(o.webSocketDebuggerUrl, pageBloquee(o.url))
+    if (o.webSocketDebuggerUrl) await naviguer(o.webSocketDebuggerUrl, pageBloquee(o.url, raisonBlocage(o.url)))
   }
 }
 
@@ -110,5 +181,11 @@ modules.push({
   },
   arreter() {
     if (minuterie) clearInterval(minuterie)
+  },
+  arrierePlan(actif) {
+    if (actif) {
+      if (minuterie) clearInterval(minuterie)
+      minuterie = null
+    } else if (reglages().navigateurExterne) surveiller()
   }
 })

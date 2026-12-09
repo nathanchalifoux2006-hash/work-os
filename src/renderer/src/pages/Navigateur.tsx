@@ -45,7 +45,7 @@ function domaine(url: string) {
   }
 }
 
-export function Navigateur({ visible }: { visible: boolean }) {
+export function Navigateur({ visible, fenetre = false }: { visible: boolean; fenetre?: boolean }) {
   const demande = useMagasin((e) => e.urlNavigateur)
   const objectif = useMagasin((e) => e.etat?.session?.objectif?.texte)
   const youtubeBloque = useMagasin((e) => e.etat?.youtubeBloqueJusqua ?? 0)
@@ -53,6 +53,13 @@ export function Navigateur({ visible }: { visible: boolean }) {
   const [actif, setActif] = useState(0)
   const [adresse, setAdresse] = useState('')
   const [bloque, setBloque] = useState<Record<number, string | null>>({})
+  // Analyse des sites inconnus : raison d'un blocage, page en cours d'analyse, question quand WorkOS n'est pas sûr
+  const [raisons, setRaisons] = useState<Record<number, { texte?: string; corrigeable?: boolean; revenu?: boolean } | undefined>>({})
+  const [analyse, setAnalyse] = useState<Record<number, string | null>>({})
+  const [question, setQuestion] = useState<{ ongletId: number; domaine: string; raison: string } | null>(null)
+  // Après un verdict « divertissement », WorkOS revient en arrière derrière l'écran de blocage :
+  // ces navigations-là (jusqu'à l'heure notée) ne doivent pas effacer le blocage.
+  const retourAuto = useRef(new Map<number, number>())
   const [alerte, setAlerte] = useState<{ ongletId: number; url: string; reste: number; douce: boolean } | null>(null)
   const vues = useRef(new Map<number, WebView>())
   const [, maintenant] = useState(0)
@@ -66,9 +73,32 @@ export function Navigateur({ visible }: { visible: boolean }) {
 
   useEffect(() => {
     const off = [
-      ecouter('site-bloque', (d: { url: string; domaine: string }) => {
+      ecouter('site-bloque', (d: { url: string; domaine: string; raison?: string; corrigeable?: boolean; wcId?: number }) => {
         jouer('erreur')
-        setBloque((b) => ({ ...b, [actifRef.current]: d.domaine || d.url }))
+        const id = ongletDe(d.wcId)
+        setRaisons((r) => ({ ...r, [id]: { texte: d.raison, corrigeable: d.corrigeable } }))
+        setAnalyse((a) => ({ ...a, [id]: null }))
+        setBloque((b) => ({ ...b, [id]: d.domaine || d.url }))
+      }),
+      ecouter('site-analyse', (d: { domaine: string; wcId?: number }) => {
+        const id = ongletDe(d.wcId)
+        setAnalyse((a) => ({ ...a, [id]: d.domaine }))
+        // la page tarde à se charger : on la montre quand même après 8 s
+        setTimeout(() => setAnalyse((a) => (a[id] === d.domaine ? { ...a, [id]: null } : a)), 8000)
+      }),
+      ecouter('site-verdict', (d: { domaine: string; usage: 'travail' | 'divertissement' | 'incertain'; raison: string; wcId?: number }) => {
+        const id = ongletDe(d.wcId)
+        setAnalyse((a) => ({ ...a, [id]: null }))
+        if (d.usage === 'travail') {
+          toast(`${d.domaine} : site de travail ✓`, 'succes')
+          return
+        }
+        if (d.usage === 'incertain') {
+          setQuestion({ ongletId: id, domaine: d.domaine, raison: d.raison })
+          return
+        }
+        jouer('erreur')
+        quitterVersBlocage(id, d.domaine, d.raison, true)
       }),
       ecouter('nouvel-onglet', (d: { url: string }) => ouvrir(d.url, true)),
       ecouter('youtube-ferme', () => fermerYoutube())
@@ -80,6 +110,44 @@ export function Navigateur({ visible }: { visible: boolean }) {
   const actifRef = useRef(actif)
   actifRef.current = actif
   const ongletActif = onglets.find((o) => o.id === actif)
+
+  /** Onglet d'une page (par l'identifiant de son contenu web), sinon l'onglet affiché. */
+  function ongletDe(wcId?: number): number {
+    if (wcId !== undefined)
+      for (const [id, el] of vues.current) {
+        try {
+          if (el.getWebContentsId() === wcId) return id
+        } catch {
+          /* webview pas encore prêt */
+        }
+      }
+    return actifRef.current
+  }
+
+  /** Divertissement : l'écran de blocage s'affiche tout de suite, et l'onglet quitte la page derrière (le son s'arrête). */
+  function quitterVersBlocage(id: number, domaine: string, raison: string | undefined, corrigeable: boolean) {
+    if ((retourAuto.current.get(id) ?? 0) > Date.now()) return // déjà en train de quitter la page
+    retourAuto.current.set(id, Date.now() + 3000)
+    setRaisons((r) => ({ ...r, [id]: { texte: raison, corrigeable, revenu: true } }))
+    setBloque((b) => ({ ...b, [id]: domaine }))
+    const el = vues.current.get(id)
+    if (el?.canGoBack()) el.goBack()
+    else el?.loadURL('about:blank').catch(() => {})
+  }
+
+  async function classer(domaine: string, usage: 'travail' | 'divertissement') {
+    jouer('tick')
+    await api('sites:choisir', domaine, usage)
+    const q = question
+    setQuestion(null)
+    if (usage === 'travail') {
+      toast(`${domaine} classé travail`, 'succes')
+      if (q && bloque[q.ongletId]) {
+        setBloque((b) => ({ ...b, [q.ongletId]: null }))
+        vues.current.get(q.ongletId)?.loadURL('https://' + domaine).catch(() => {})
+      }
+    } else if (q) quitterVersBlocage(q.ongletId, domaine, 'Classé par toi', false)
+  }
 
   useEffect(() => {
     if (ongletActif) setAdresse(ongletActif.url)
@@ -163,7 +231,11 @@ export function Navigateur({ visible }: { visible: boolean }) {
     const nav = (e: any) => {
       majOnglet({ url: e.url })
       if (o.id === actifRef.current) setAdresse(e.url)
+      // retour arrière fait par WorkOS après un verdict « divertissement » : le blocage reste affiché
+      if ((retourAuto.current.get(o.id) ?? 0) > Date.now()) return
+      setRaisons((r) => ({ ...r, [o.id]: undefined }))
       setBloque((b) => ({ ...b, [o.id]: null }))
+      setQuestion((q) => (q?.ongletId === o.id ? null : q))
     }
     el.addEventListener('did-navigate', nav)
     el.addEventListener('did-navigate-in-page', (e: any) => e.isMainFrame && nav(e))
@@ -212,7 +284,7 @@ export function Navigateur({ visible }: { visible: boolean }) {
   const resteYoutube = Math.max(0, Math.round((youtubeBloque - Date.now()) / 1000))
 
   return (
-    <div className="flex flex-col gap-3" style={{ display: visible ? 'flex' : 'none', height: 'calc(100vh - 150px)' }}>
+    <div className="flex flex-col gap-3" style={{ display: visible ? 'flex' : 'none', height: fenetre ? '100%' : 'calc(100vh - 150px)' }}>
       <Verre rayon={22} className="flex items-center gap-2 p-2">
         <button className="btn-verre w-9 h-9 flex items-center justify-center p-0" aria-label="Précédent" onClick={() => ongletActif && vues.current.get(ongletActif.id)?.goBack()}>
           <Icone nom="retour" taille={16} />
@@ -269,9 +341,47 @@ export function Navigateur({ visible }: { visible: boolean }) {
             ref={(el: any) => brancher(o, el)}
             src={o.url}
             partition="persist:navigateur"
-            style={{ position: 'absolute', inset: 0, visibility: o.id === actif && !bloque[o.id] ? 'visible' : 'hidden' }}
+            style={{ position: 'absolute', inset: 0, visibility: o.id === actif && !bloque[o.id] && !analyse[o.id] ? 'visible' : 'hidden' }}
           />
         ))}
+
+        <AnimatePresence>
+          {analyse[actif] && !bloque[actif] && (
+            <motion.div key="analyse" className="absolute inset-0 flex items-center justify-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ background: 'var(--fond)' }}>
+              <Verre rayon={28} className="px-8 py-6 flex items-center gap-4">
+                <motion.span className="w-10 h-10 rounded-full flex-none" style={{ border: '3px solid var(--piste)', borderTopColor: 'var(--accent)' }} animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 0.9, ease: 'linear' }} />
+                <span className="flex flex-col">
+                  <b className="text-[15px]">Analyse de {analyse[actif]}…</b>
+                  <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
+                    WorkOS vérifie si c’est un site de travail ou de divertissement.
+                  </span>
+                </span>
+              </Verre>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {question && question.ongletId === actif && !bloque[actif] && (
+            <motion.div key="question" className="absolute top-4 left-1/2 z-10" initial={{ opacity: 0, y: -12, x: '-50%' }} animate={{ opacity: 1, y: 0, x: '-50%' }} exit={{ opacity: 0, y: -12, x: '-50%' }}>
+              <Verre rayon={20} className="pl-5 pr-2 py-2 flex items-center gap-3 text-[14px]">
+                <Icone nom="cible" taille={16} couleur="#E5A50A" />
+                <span>
+                  <b>{question.domaine}</b>, c’est pour quoi ?
+                </span>
+                <button className="btn-noir h-9 px-4 text-[13px]" onClick={() => classer(question.domaine, 'travail')}>
+                  Travail
+                </button>
+                <button className="btn-verre h-9 px-4 text-[13px]" onClick={() => classer(question.domaine, 'divertissement')}>
+                  Divertissement
+                </button>
+                <button className="border-0 bg-transparent p-2" aria-label="Plus tard" title="Plus tard (permis 2 h)" onClick={() => setQuestion(null)}>
+                  <Icone nom="fermer" taille={12} />
+                </button>
+              </Verre>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <AnimatePresence>
           {bloque[actif] && (
@@ -285,13 +395,18 @@ export function Navigateur({ visible }: { visible: boolean }) {
                   <span className="text-[15px] font-semibold rounded-full px-4 py-1" style={{ background: 'var(--piste)' }}>
                     {bloque[actif]}
                   </span>
+                  {raisons[actif]?.texte && (
+                    <p className="m-0 text-[14px] font-medium" style={{ color: '#C2334D' }}>
+                      Divertissement · {raisons[actif]!.texte}
+                    </p>
+                  )}
                   <p className="m-0 text-[14px]" style={{ color: 'var(--texte2)' }}>
                     {objectif ? (
                       <>
                         Rappel de ton objectif : <b style={{ color: 'var(--texte)' }}>{objectif}</b>
                       </>
                     ) : (
-                      'Ce site n’est pas dans ta liste. Reviens à ta création !'
+                      raisons[actif]?.texte ? 'Reviens à ta création !' : 'Ce site n’est pas dans ta liste. Reviens à ta création !'
                     )}
                   </p>
                   <div className="flex gap-2">
@@ -299,6 +414,8 @@ export function Navigateur({ visible }: { visible: boolean }) {
                       className="btn-noir souleve h-11 px-6 text-[14px]"
                       onClick={() => {
                         setBloque((b) => ({ ...b, [actif]: null }))
+                        // déjà revenu à la page d'avant (blocage après analyse) : on la montre simplement
+                        if (raisons[actif]?.revenu) return setRaisons((r) => ({ ...r, [actif]: undefined }))
                         const el = ongletActif && vues.current.get(ongletActif.id)
                         if (el?.canGoBack()) el.goBack()
                         else if (ongletActif) fermer(ongletActif.id)
@@ -306,7 +423,22 @@ export function Navigateur({ visible }: { visible: boolean }) {
                     >
                       Retour
                     </button>
-                    {!/youtube\.com$/.test(bloque[actif] ?? '') && (
+                    {raisons[actif]?.corrigeable && (
+                      <button
+                        className="btn-verre souleve h-11 px-5 text-[14px]"
+                        onClick={async () => {
+                          const d = bloque[actif]!
+                          jouer('tick')
+                          await api('sites:choisir', d, 'travail')
+                          toast(`${d} classé travail`, 'succes')
+                          setBloque((b) => ({ ...b, [actif]: null }))
+                          vues.current.get(actif)?.loadURL('https://' + d).catch(() => {})
+                        }}
+                      >
+                        C’est pour mon travail
+                      </button>
+                    )}
+                    {!/youtube\.com$/.test(bloque[actif] ?? '') && !raisons[actif]?.corrigeable && (
                       <button className="btn-verre souleve h-11 px-5 text-[14px]" onClick={() => accesTemporaire(bloque[actif]!)}>
                         Accès temporaire (mot de passe)
                       </button>

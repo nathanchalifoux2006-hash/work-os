@@ -168,5 +168,8 @@ modules.push({
   },
   arreter() {
     for (const w of fenetres.values()) if (!w.isDestroyed()) w.destroy()
+  },
+  arrierePlan(actif) {
+    if (actif) for (const w of fenetres.values()) if (!w.isDestroyed()) w.hide()
   }
 })

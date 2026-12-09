@@ -9,6 +9,7 @@ import { api, formatDuree } from '../lib/api'
 import { jouer } from '../lib/sons'
 import { toast, useMagasin } from '../lib/store'
 import type { Stats as TStats } from '../../../shared/types'
+import { TempsEcran } from '../accueil/TempsEcran'
 
 type Periode = 'jour' | 'semaine' | 'mois'
 const COUL_SCORE = (s: number) => (s >= 67 ? '#10B981' : s >= 34 ? '#E5A50A' : '#E8364F')
@@ -116,6 +117,8 @@ export function Stats() {
         </Verre>
       </div>
 
+      <TempsEcran periode={periode} />
+
       <Verre rayon={28} className="p-6 flex flex-col gap-3">
         <div className="flex items-center gap-4 flex-wrap">
           <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-[22px] font-bold text-white" style={{ background: 'linear-gradient(150deg,#5B9BFF,#1D4ED8)' }}>
@@ -215,7 +218,7 @@ export function Stats() {
         <Barres titre="Par logiciel" donnees={s.parLogiciel} />
         <Barres titre="Par catégorie" donnees={s.parCategorie} />
         <Barres titre="Par projet" donnees={s.parProjet} vide="Lance un projet pour suivre son temps." />
-        <Barres titre="Par site" donnees={s.parSite} vide="Le temps passé dans le navigateur de WorkOS apparaîtra ici." />
+        <Barres titre="Par site" donnees={s.parSite} vide="Le temps passé sur les sites (WorkOS et tes navigateurs) apparaîtra ici." />
       </div>
 
       <Verre rayon={28} className="p-6 flex flex-col gap-3">

@@ -3,6 +3,7 @@
 // façon « En veille » de l'iPhone, ou écran noir). Il disparaît au moindre geste.
 // Réglages : veille.actif, veille.minutes (5 par défaut), veille.style ('horloge' | 'noir').
 
+import { enArrierePlan } from './arrierePlanEtat'
 import { BrowserWindow, app, screen } from 'electron'
 import { join } from 'path'
 import { gerer } from './ipc'
@@ -44,6 +45,7 @@ export function fermerVeille() {
 }
 
 function verifier() {
+  if (enArrierePlan()) return
   const r = reglages().veille ?? {}
   if (r.actif === false) return
   const minutes = r.minutes ?? 5

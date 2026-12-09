@@ -2,7 +2,7 @@
 // Gauche : retour à WorkOS. Milieu : logiciels ouverts en ce moment. Droite : minuteur et musique.
 // Elle reste sous le bord de l'écran et monte quand la souris touche le bas.
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { api, ecouter, formatMinuteur, initiales, rgba } from './lib/api'
 import { jouer, reglerSons } from './lib/sons'
@@ -50,15 +50,47 @@ export function Dock() {
     return () => off.forEach((f) => f())
   }, [])
 
-  // Une icône par appli (comme la barre de Windows) : les fenêtres d'une même appli sont regroupées
-  const groupes = (() => {
+  // Une icône par appli (comme la barre de Windows) : les fenêtres d'une même appli sont regroupées.
+  // Chaque appli garde sa place : une nouvelle arrive au bout, et une appli que tu n'as pas utilisée depuis
+  // 10 minutes passe une seule fois tout au bout (elle y reste ensuite, même si tu la réutilises).
+  const ordre = useRef<string[]>(JSON.parse(localStorage.getItem('ordreBarre') || '[]'))
+  const utilisee = useRef(new Map<string, number>())
+  const auBout = useRef(new Set<string>(JSON.parse(localStorage.getItem('barreAuBout') || '[]')))
+  const [horloge, setHorloge] = useState(0)
+  useEffect(() => {
+    const t = setInterval(() => setHorloge((x) => x + 1), 30_000)
+    return () => clearInterval(t)
+  }, [])
+  const groupes = useMemo(() => {
     const m = new Map<string, AppOuverte[]>()
     for (const x of apps) {
       const cle = (x.chemin || x.nom).toLowerCase()
       m.set(cle, [...(m.get(cle) ?? []), x])
     }
-    return [...m.values()].map((fenetres) => ({ a: fenetres.find((f) => f.actif) ?? fenetres[0], fenetres }))
-  })()
+    const maintenant = Date.now()
+    for (const [cle, fenetres] of m) {
+      if (fenetres.some((f) => f.actif) || !utilisee.current.has(cle)) utilisee.current.set(cle, maintenant)
+      if (fenetres.some((f) => f.actif)) auBout.current.delete(cle)
+    }
+    const o = ordre.current.filter((c) => m.has(c))
+    for (const c of m.keys()) if (!o.includes(c)) o.push(c)
+    for (const c of [...o]) {
+      if (maintenant - (utilisee.current.get(c) ?? maintenant) > 10 * 60_000 && !auBout.current.has(c)) {
+        o.splice(o.indexOf(c), 1)
+        o.push(c)
+        auBout.current.add(c)
+      }
+    }
+    // on garde aussi la place des applis fermées un moment (elles reviennent au même endroit)
+    const memoire = [...o, ...ordre.current.filter((c) => !m.has(c))].slice(0, 60)
+    ordre.current = memoire
+    localStorage.setItem('ordreBarre', JSON.stringify(memoire))
+    localStorage.setItem('barreAuBout', JSON.stringify([...auBout.current]))
+    return o.map((c) => {
+      const fenetres = m.get(c)!
+      return { a: fenetres.find((f) => f.actif) ?? fenetres[0], fenetres }
+    })
+  }, [apps, horloge])
 
   const texte = sombre ? '#EEF1F7' : '#0F1424'
   const texte2 = sombre ? 'rgba(238,241,247,.65)' : 'rgba(15,20,36,.55)'
@@ -92,6 +124,7 @@ export function Dock() {
       <div className="flex items-center gap-1 flex-none">
         {(
           [
+            ['dock:internet', 'globe', 'Internet ↔ travail (Ctrl+Alt+Espace)'],
             ['dock:ia', 'etincelle', 'Assistant IA (reste au-dessus de tes logiciels)'],
             ['dock:messages', 'message', 'Messages'],
             ['dock:reglages', 'reglages', 'Centre de contrôle et réglages']

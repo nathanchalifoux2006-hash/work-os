@@ -26,6 +26,10 @@ function IconeApp({ a, taille = 40 }: { a: App; taille?: number }) {
   )
 }
 
+function estAdresse(t: string) {
+  return /^https?:\/\//i.test(t) || /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(t)
+}
+
 export function Demarrer({ fermer }: { fermer: () => void }) {
   const [applis, setApplis] = useState<App[]>([])
   const [epingles, setEpingles] = useState<string[]>([])
@@ -98,6 +102,13 @@ export function Demarrer({ fermer }: { fermer: () => void }) {
   }
 
   const liste = q.trim() ? resultats : null
+  /** Ouvre ton navigateur (supervisé ou intégré) ; avec du texte : l'adresse, ou une recherche Google. */
+  function internet(texte?: string) {
+    jouer('pop')
+    fermer()
+    const url = !texte ? undefined : estAdresse(texte) ? (/^https?:\/\//i.test(texte) ? texte : 'https://' + texte) : 'https://www.google.com/search?q=' + encodeURIComponent(texte)
+    api('dock:internet', url)
+  }
   return (
     <div className="h-full flex flex-col" style={{ background: 'color-mix(in srgb, var(--fond) 36%, transparent)' }} onClick={() => setMenu(null)}>
       <div className="p-5 pb-3">
@@ -107,11 +118,12 @@ export function Demarrer({ fermer }: { fermer: () => void }) {
             ref={champ}
             className="flex-1 bg-transparent border-0 outline-none text-[15px]"
             style={{ color: 'var(--texte)' }}
-            placeholder="Rechercher une appli…"
+            placeholder="Rechercher une appli, ou sur Internet…"
             value={q}
             onChange={(e) => (setQ(e.target.value), setSel(0))}
             onKeyDown={(e) => {
               if (e.key === 'Escape') fermer()
+              if (e.key === 'Enter' && liste && !liste.length && q.trim()) return internet(q.trim())
               if (!liste?.length) return
               if (e.key === 'ArrowDown') (e.preventDefault(), setSel((s) => Math.min(liste.length - 1, s + 1)))
               if (e.key === 'ArrowUp') (e.preventDefault(), setSel((s) => Math.max(0, s - 1)))
@@ -126,9 +138,15 @@ export function Demarrer({ fermer }: { fermer: () => void }) {
         {liste ? (
           <div className="flex flex-col gap-1">
             {liste.length === 0 && (
-              <p className="text-[14px] px-2" style={{ color: 'var(--texte2)' }}>
-                Aucune appli ne correspond.
-              </p>
+              <button className="border-0 rounded-2xl px-3 py-2 flex items-center gap-3 text-left text-[14px] font-medium" style={{ background: 'var(--piste)' }} onClick={() => internet(q.trim())}>
+                <span className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: 'var(--bouton)' }}>
+                  <Icone nom="globe" taille={16} couleur="var(--bouton-texte)" />
+                </span>
+                <span className="flex-1 truncate">{estAdresse(q.trim()) ? `Ouvrir ${q.trim()}` : `Rechercher « ${q.trim()} » sur Internet`}</span>
+                <span className="text-[11px] rounded-md px-2 py-[2px]" style={{ background: 'var(--bouton)', color: 'var(--bouton-texte)' }}>
+                  Entrée
+                </span>
+              </button>
             )}
             {liste.map((a, i) => (
               <button key={a.id} className="border-0 rounded-2xl px-3 py-2 flex items-center gap-3 text-left text-[14px] font-medium" style={{ background: i === sel ? 'var(--piste)' : 'transparent' }} onMouseEnter={() => setSel(i)} onClick={() => lancer(a)} onContextMenu={(e) => (e.preventDefault(), e.stopPropagation(), setMenu({ a, x: e.clientX, y: e.clientY }))}>
@@ -200,6 +218,9 @@ export function Demarrer({ fermer }: { fermer: () => void }) {
         <button className="border-0 rounded-full h-10 pl-1 pr-4 flex items-center gap-2 bg-transparent hover:bg-[var(--piste)]" onClick={() => (fermer(), api('dock:accueil'))} aria-label="Ouvrir WorkOS">
           <LogoWorkOS taille={32} />
           <span className="text-[13.5px] font-semibold">{prenom || 'WorkOS'}</span>
+        </button>
+        <button className="border-0 rounded-full h-10 px-4 flex items-center gap-2 text-[13.5px] font-semibold" style={{ background: 'var(--piste)', color: 'var(--texte)' }} onClick={() => internet()} aria-label="Internet" title="Internet ↔ travail (Ctrl+Alt+Espace)">
+          <Icone nom="globe" taille={16} couleur="currentColor" /> Internet
         </button>
         <span className="flex-1" />
         <AnimatePresence>

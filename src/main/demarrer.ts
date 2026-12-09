@@ -19,9 +19,11 @@ import { lancerLogiciel } from './lanceur'
 import { dossierScripts } from './chemins'
 import { montrerDock } from './dock'
 import { basculerFlottant } from './flottants'
+import { basculerInternet } from './internet'
+import { iconeInternet } from './fenetreInternet'
 
 interface AppDemarrer {
-  id: string // 'lnk:<chemin>' ou 'wos:<id logiciel>'
+  id: string // 'lnk:<chemin>', 'wos:<id logiciel>' ou 'app:internet'
   nom: string
   icone?: string
 }
@@ -90,6 +92,8 @@ export async function applisDemarrer(): Promise<AppDemarrer[]> {
     vus.add(nom.toLowerCase())
     liste.push({ id: 'lnk:' + f, nom })
   }
+  // L'app Internet de WorkOS, rangée avec tes autres applis (épinglable)
+  liste.push({ id: 'app:internet', nom: 'Internet', icone: iconeInternet().toDataURL() })
   liste.sort((a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' }))
   // icônes des raccourcis (en parallèle, gardées en mémoire)
   await Promise.all(liste.filter((a) => !a.icone && a.id.startsWith('lnk:')).map(async (a) => (a.icone = await icone(a.id.slice(4)))))
@@ -120,6 +124,7 @@ async function recents() {
 
 // ---------- Touche Windows ----------
 let crochet: ChildProcessWithoutNullStreams | null = null
+let toucheVoulue = () => false
 function brancherToucheWindows() {
   const script = join(dossierScripts(), 'touche-windows.ps1')
   if (!existsSync(script)) return
@@ -144,6 +149,7 @@ modules.push({
     gerer('demarrer:applis', () => applisDemarrer())
     gerer('demarrer:recents', () => recents())
     gerer('demarrer:lancer', async (id: string) => {
+      if (id === 'app:internet') return (await basculerInternet(), { ok: true })
       if (id.startsWith('wos:')) return lancerLogiciel(id.slice(4))
       const err = await shell.openPath(id.slice(4))
       if (err) throw new Error(err)
@@ -159,11 +165,17 @@ modules.push({
     })
     // jamais pendant les tests ni en développement (sauf test explicite) : on ne touche pas à ton clavier
     const permis = (app.isPackaged || process.env.WORKOS_TEST_TOUCHE) && !process.env.WORKOS_CAPTURE && !kiosque
-    if (permis && reglages().toucheWindows !== false) brancherToucheWindows()
+    toucheVoulue = () => !!permis && reglages().toucheWindows !== false
+    if (toucheVoulue()) brancherToucheWindows()
     // préparation de la liste en arrière-plan : le menu s'ouvre sans attendre
     setTimeout(() => applisDemarrer().catch(() => {}), 9000)
   },
   arreter() {
     crochet?.kill()
+  },
+  // en arrière-plan, la touche Windows ouvre de nouveau le menu de Windows
+  arrierePlan(actif) {
+    if (actif) crochet?.kill()
+    else if (!crochet && toucheVoulue()) brancherToucheWindows()
   }
 })

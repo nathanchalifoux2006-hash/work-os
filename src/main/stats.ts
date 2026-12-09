@@ -12,6 +12,7 @@ import { vider, fermerSegment } from './suivi'
 import { lireConfig } from './config'
 import { scoreFocus, couleurScore, niveauDepuisXp, calculerSerie, jourLocal, jourPrecedent, XP } from './logique/score'
 import type { Badge, Defi, Stats, RecapSession, Session } from '../shared/types'
+import { projectionVie, anneesRestantes, estDistraction } from './logique/ecran'
 
 const q = <T = any>(sql: string, ...a: any[]) => bd().prepare(sql).all(...a) as T[]
 const q1 = <T = any>(sql: string, ...a: any[]) => bd().prepare(sql).get(...a) as T
@@ -483,6 +484,49 @@ export function statsCompletes(periode: 'jour' | 'semaine' | 'mois' = 'semaine')
   }
 }
 
+/** Temps d'écran (WorkOS ouvert ou en arrière-plan) : création, distraction, reste ; projection sur une vie. */
+export function tempsEcran(periode: 'jour' | 'semaine' | 'mois' = 'semaine') {
+  vider()
+  fermerSegment()
+  const jour = jourLocal()
+  const depuis = periode === 'jour' ? jour : decalerJours(jour, periode === 'semaine' ? 6 : 29)
+  const segs = q<{ cle: string; categorie: string; creation: number; s: number }>('SELECT cle, categorie, creation, SUM(fin - debut) / 1000 s FROM segments WHERE jour >= ? GROUP BY cle, categorie, creation', depuis)
+  const navigateurs = /^(chrome|firefox|msedge|opera|brave|vivaldi)\.exe$/i
+  const loisir = new Set<string>(((lireConfig<any>('catalogue').processusInterdits?.liste ?? []) as string[]).filter((e) => !navigateurs.test(e)).map((e) => e.toLowerCase()))
+  let total = 0
+  let creation = 0
+  let distraction = 0
+  const sources = new Map<string, number>()
+  const scan = resultatScan()
+  const nom = (cle: string) => (cle.startsWith('site:') ? cle.slice(5) : cle.startsWith('exe:') ? cle.slice(4).replace(/\.exe$/i, '') : scan?.logiciels.find((l) => l.id === cle)?.nom ?? cle)
+  for (const g of segs) {
+    total += g.s
+    if (g.creation) creation += g.s
+    else if (estDistraction(g, loisir)) {
+      distraction += g.s
+      sources.set(nom(g.cle), (sources.get(nom(g.cle)) ?? 0) + g.s)
+    }
+  }
+  const jours = Math.max(1, q1<{ n: number }>('SELECT COUNT(DISTINCT jour) n FROM segments WHERE jour >= ?', depuis).n)
+  const age = Number(reglages().age) || undefined
+  const restantes = anneesRestantes(age)
+  return {
+    total: Math.round(total),
+    creation: Math.round(creation),
+    distraction: Math.round(distraction),
+    autre: Math.round(Math.max(0, total - creation - distraction)),
+    jours,
+    distractionParJour: Math.round(distraction / jours),
+    creationParJour: Math.round(creation / jours),
+    sources: [...sources.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([nom, secondes]) => ({ nom, secondes: Math.round(secondes) })),
+    age: age ?? null,
+    anneesRestantes: restantes,
+    vie: projectionVie(distraction / jours, restantes),
+    vieCreation: projectionVie(creation / jours, restantes),
+    arrierePlan: reglages().suiviArrierePlan !== false
+  }
+}
+
 export function resume() {
   vider()
   const jour = jourLocal()
@@ -529,6 +573,14 @@ function exporterCsv() {
 export function enregistrerIpcStats() {
   gerer('stats:resume', () => resume())
   gerer('stats:completes', (p?: 'jour' | 'semaine' | 'mois') => statsCompletes(p))
+  gerer('stats:ecran', (p?: 'jour' | 'semaine' | 'mois') => tempsEcran(p))
+  // Tests automatiques seulement (base de test) : journées d'exemple pour vérifier le temps d'écran
+  if (process.env.WORKOS_CAPTURE)
+    gerer('debug:segments', (lignes: { jour: string; cle: string; categorie: string; creation: number; secondes: number }[]) => {
+      const ins = bd().prepare('INSERT INTO segments (debut, fin, jour, cle, categorie, creation) VALUES (?, ?, ?, ?, ?, ?)')
+      for (const l of lignes) ins.run(0, l.secondes * 1000, l.jour, l.cle, l.categorie, l.creation)
+      return lignes.length
+    })
   gerer('stats:defi', () => defiDuJour())
   gerer('stats:defis', () => defisDuJour())
   // Trophée secret : 20 clics d'affilée sur le logo (moins de 1,5 s entre deux clics)

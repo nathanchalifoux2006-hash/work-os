@@ -29,6 +29,8 @@ public static class WosFen {
   [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);
   [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
   [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int c);
+  [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr apres, int x, int y, int cx, int cy, uint f);
+  [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr c);
   [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] static extern bool BringWindowToTop(IntPtr h);
   [DllImport("user32.dll")] static extern bool AttachThreadInput(uint a, uint b, bool f);
@@ -91,6 +93,14 @@ public static class WosFen {
       return true;
     }, IntPtr.Zero);
     return res;
+  }
+
+  // Side by side: place a window (physical screen pixels), restoring it first if maximized or minimized.
+  public static bool Placer(long hw, int x, int y, int w, int hh) {
+    IntPtr h = new IntPtr(hw);
+    SetThreadDpiAwarenessContext(new IntPtr(-4)); // per-monitor v2: same pixels as the screen
+    ShowWindow(h, 9);
+    return SetWindowPos(h, IntPtr.Zero, x, y, w, hh, 0x0014); // SWP_NOZORDER | SWP_NOACTIVATE
   }
 
   public static bool Focus(long hw) {
@@ -235,6 +245,23 @@ function Attendre($op, $type) {
   if (-not $t.Wait(1500)) { return $null }
   return $t.Result
 }
+# Address bar of a browser window (Chrome, Edge, Brave, Firefox) through UI Automation: first text field = URL.
+# Used to measure time spent per website, even outside WorkOS.
+function UrlNavigateur([long]$hw) {
+  if ($null -eq $script:uia) {
+    try { Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes; $script:uia = $true } catch { $script:uia = $false }
+  }
+  if (-not $script:uia) { return $null }
+  $el = [System.Windows.Automation.AutomationElement]::FromHandle([IntPtr]$hw)
+  if ($null -eq $el) { return $null }
+  $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)
+  $e = $el.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+  if ($null -eq $e) { return $null }
+  $p = $null
+  if ($e.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern, [ref]$p)) { return $p.Current.Value }
+  return $null
+}
+
 function Morceau {
   if ($null -eq $script:smtc) { Initialiser-Smtc }
   if ($null -eq $script:smtc) { return $null }
@@ -265,11 +292,13 @@ while ($true) {
       'focus' { Repondre $id ([WosFen]::Focus([long]$arg)) }
       'close' { [WosFen]::Fermer([long]$arg); Repondre $id $true }
       'min' { [WosFen]::Reduire([long]$arg); Repondre $id $true }
+      'placer' { $p = $arg.Split(' '); Repondre $id ([WosFen]::Placer([long]$p[0], [int]$p[1], [int]$p[2], [int]$p[3], [int]$p[4])) }
       'media' {
         $vk = switch ($arg) { 'next' { 0xB0 } 'prev' { 0xB1 } default { 0xB3 } }
         [WosFen]::Touche([byte]$vk); Repondre $id $true
       }
       'nowplaying' { Repondre $id (Morceau) }
+      'url' { Repondre $id (UrlNavigateur ([long]$arg)) }
       'volume' { Repondre $id @{ volume = [WosFen]::Volume(); muet = [WosFen]::Muet() } }
       'volume-definir' { [WosFen]::DefinirVolume([float]::Parse($arg, [Globalization.CultureInfo]::InvariantCulture)); Repondre $id $true }
       'muet-definir' { [WosFen]::DefinirMuet($arg -eq '1'); Repondre $id $true }

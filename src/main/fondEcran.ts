@@ -3,6 +3,8 @@
 // Ton fond d'écran est mémorisé et remis exactement comme avant à la fermeture, même après un plantage
 // (il est remis au démarrage suivant). Réglage : « fondEcranWorkOS » (Réglages → Démarrage).
 
+import { enArrierePlan } from './arrierePlanEtat'
+let fondVoulu = false
 import { app } from 'electron'
 import { gerer } from './ipc'
 import { join } from 'path'
@@ -56,6 +58,7 @@ modules.push({
     if (kvLire<string | null>('fondOrigine', null) !== null && reglages().fondEcranWorkOS === false) restaurerFondEcran()
     // jamais en développement (sauf test explicite) : on ne touche pas à ton fond d'écran pendant les essais
     if (kiosque || process.env.WORKOS_CAPTURE || (!app.isPackaged && !process.env.WORKOS_TEST_FOND) || reglages().fondEcranWorkOS === false) return
+    fondVoulu = true
     if (kvLire<string | null>('fondOrigine', null) === null) {
       const origine = await lireFondEcran().catch(() => null)
       if (origine === null || origine === undefined) return
@@ -66,11 +69,21 @@ modules.push({
     if (w?.webContents.isLoading()) w.webContents.once('did-finish-load', lancer)
     else lancer()
     // le thème change : nouveau fond
-    setInterval(() => actif && appliquer().catch(() => {}), 10_000)
+    setInterval(() => actif && !enArrierePlan() && appliquer().catch(() => {}), 10_000)
     app.on('will-quit', restaurerFondEcran)
     process.on('exit', restaurerFondEcran)
   },
   arreter() {
     restaurerFondEcran()
+  },
+  async arrierePlan(actif) {
+    if (actif) return restaurerFondEcran()
+    if (!fondVoulu) return
+    if (kvLire<string | null>('fondOrigine', null) === null) {
+      const origine = await lireFondEcran().catch(() => null)
+      if (origine === null || origine === undefined) return
+      kvEcrire('fondOrigine', origine)
+    }
+    appliquer().catch(() => {})
   }
 })

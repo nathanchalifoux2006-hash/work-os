@@ -13,7 +13,7 @@ import { Demarrer } from './composants/Demarrer'
 import { InfoBulles } from './composants/InfoBulles'
 
 /** Mêmes couleurs que l'accueil (palette choisie). */
-function appliquerTheme() {
+export function appliquerTheme() {
   const theme = lire().theme
   const r = lire().reglages
   const palette = theme?.palettes?.[r.palette ?? 'verre'] ?? theme?.palettes?.verre

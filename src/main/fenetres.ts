@@ -1,5 +1,6 @@
 // Création des fenêtres : accueil (plein écran) et panneau IA détaché. (La barre du bas est dans dock.ts.)
 
+import { reveiller } from './arrierePlanEtat'
 import { BrowserWindow, screen, shell } from 'electron'
 import { join } from 'path'
 
@@ -98,6 +99,7 @@ export function creerFenetreIA(id?: string) {
 export function montrerAccueil() {
   const w = fenetrePrincipale
   if (!w) return
+  reveiller() // WorkOS était en arrière-plan : son interface revient
   if (w.isMinimized()) w.restore()
   // Une fenêtre réduite puis restaurée peut sortir du plein écran : on l'y remet
   if (pleinEcranVoulu && !w.isFullScreen()) w.setFullScreen(true)

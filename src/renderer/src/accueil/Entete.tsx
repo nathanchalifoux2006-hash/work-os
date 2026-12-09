@@ -1,13 +1,10 @@
-// Message d'accueil selon l'heure, objectif du jour et trois pastilles (score Focus, création, série).
+// Message d'accueil selon l'heure et trois pastilles (score Focus, création, série).
 
 import { useEffect, useState } from 'react'
 import { Anneau, Verre } from '../composants/Verre'
 import { Compteur } from '../composants/Compteur'
 import { api, formatDuree, salutation } from '../lib/api'
 import { useMagasin } from '../lib/store'
-import { jouer } from '../lib/sons'
-import { AnimatePresence } from 'framer-motion'
-import { RecapSession } from '../composants/RecapSession'
 
 export interface Resume {
   score: number
@@ -33,11 +30,8 @@ export function useResume() {
   return r
 }
 
-export function Entete({ changerObjectif }: { changerObjectif: () => void }) {
+export function Entete() {
   const prenom = useMagasin((e) => e.reglages.prenom ?? 'Nathan')
-  const objectif = useMagasin((e) => e.etat?.session?.objectif)
-  const session = useMagasin((e) => e.etat?.session)
-  const [recap, setRecap] = useState(false)
   const r = useResume()
   const [, f] = useState(0)
   useEffect(() => {
@@ -65,26 +59,6 @@ export function Entete({ changerObjectif }: { changerObjectif: () => void }) {
         <h1 className="m-0 text-[48px] font-bold leading-[1.1]" style={{ letterSpacing: '-0.035em' }}>
           {salutation(prenom)}
         </h1>
-        <p className="mt-[6px] mb-0 text-[17px]" style={{ color: 'var(--texte2)' }}>
-          {objectif?.texte ? (
-            <>
-              Objectif du jour :{' '}
-              <button className="border-0 bg-transparent p-0 font-semibold text-[17px]" style={{ color: 'var(--texte)' }} onClick={changerObjectif} title="Changer l’objectif">
-                {objectif.texte}
-              </button>
-            </>
-          ) : (
-            <button className="border-0 bg-transparent p-0 text-[17px]" style={{ color: 'var(--accent)' }} onClick={changerObjectif}>
-              Fixer un objectif pour cette session
-            </button>
-          )}
-          {session && (
-            <button className="ml-3 border-0 rounded-full px-3 py-1 text-[12px] font-semibold align-middle" style={{ background: 'var(--piste)', color: 'var(--texte2)' }} onClick={() => (jouer('pop'), setRecap(true))}>
-              Terminer la session
-            </button>
-          )}
-        </p>
-        <AnimatePresence>{recap && <RecapSession fermer={() => setRecap(false)} />}</AnimatePresence>
       </div>
       <div className="flex gap-[10px] flex-wrap">
         {pastilles.map((s) => (

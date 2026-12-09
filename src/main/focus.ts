@@ -1,5 +1,6 @@
 // Phase 3 : filtre de nuit sur tout l'écran, morceau en cours, rappels bien-être.
 
+import { enArrierePlan } from './arrierePlanEtat'
 import { BrowserWindow, Notification, screen, globalShortcut } from 'electron'
 import { modules } from './modules'
 import { bus, diffuser, etatPartage, majEtat } from './etat'
@@ -41,6 +42,7 @@ function creerFiltreNuit() {
 }
 
 function majFiltreNuit(f: InfoFenetre | null) {
+  if (enArrierePlan()) return filtreNuit?.isVisible() && filtreNuit.hide()
   const r = reglages()
   const voulu = !!etatPartage().nuitActive && !!r.nuit?.filtreEcran
   const pause = !!f && (r.nuit?.pauseDans ?? []).some((m: string) => correspondJoker(f.exe || '', m))

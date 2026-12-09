@@ -9,6 +9,7 @@ import { Dock } from './Dock'
 import { Apercus } from './Apercus'
 import { Veille } from './Veille'
 import { Flottant } from './Flottant'
+import { FenetreInternet } from './FenetreInternet'
 
 function useEtatPartage() {
   useEffect(() => {
@@ -29,6 +30,7 @@ export function Vues({ vue }: { vue: string }) {
   if (vue === 'veille') return <Veille />
   if (vue === 'flottant') return <Flottant vue={(new URLSearchParams(location.hash.split('?')[1]).get('vue') ?? 'centre') as any} />
   if (vue === 'ia') return <IAFlottant />
+  if (vue === 'internet') return <FenetreInternet />
   return null
 }
 

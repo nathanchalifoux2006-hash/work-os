@@ -19,6 +19,8 @@ import { resultatScan } from './detection'
 import { montrerAccueil, fenetrePrincipale, creerFenetreIA, fenetreIA } from './fenetres'
 import { etatPartage, diffuser } from './etat'
 import type { FenetreOuverte } from '../shared/types'
+import { fenetreInternet, iconeInternet } from './fenetreInternet'
+import { enArrierePlan } from './arrierePlanEtat'
 
 let dock: BrowserWindow | null = null
 let visible = false
@@ -50,7 +52,7 @@ function largeurDock() {
   const widgets = ((reglages().barreWidgets as string[] | undefined) ?? ['pomodoro', 'musique', 'horloge']).reduce((s, id) => s + (L[id] ?? 0) + 8, 0)
   const el = (reglages().barreElements ?? {}) as Record<string, boolean>
   const m = (id: string) => el[id] !== false
-  const boutons = ['ia', 'messages', 'reglages'].filter(m).length * 44
+  const boutons = ['internet', 'ia', 'messages', 'reglages'].filter(m).length * 44
   return Math.min(1800, 110 + (m('demarrer') ? 48 : 0) + boutons + widgets + (m('conversations') ? conversations * 42 : 0) + (avecObjectif && m('objectif') ? 210 : 0) + Math.max(1, new Set(toutes.map((o) => (o.chemin || o.exe).toLowerCase())).size) * 54)
 }
 
@@ -79,10 +81,11 @@ export function zoneDock() {
 }
 
 // Barre verrouillée : sa place est réservée (AppBar de Windows), les fenêtres agrandies s'arrêtent au-dessus.
+let modeKiosque = false
 let appbarHwnd = 0
 function majAppBar() {
   if (!dock || dock.isDestroyed()) return
-  const voulu = barreFixe() && !process.env.WORKOS_CAPTURE
+  const voulu = barreFixe() && !process.env.WORKOS_CAPTURE && !enArrierePlan()
   if (voulu && !appbarHwnd) {
     const b = dock.getNativeWindowHandle()
     appbarHwnd = b.length >= 8 ? Number(b.readBigUInt64LE(0)) : b.readUInt32LE(0)
@@ -179,7 +182,7 @@ function definirVisible(v: boolean) {
 
 /** Toutes les 100 ms : la souris touche-t-elle le bas de l'écran ? (pas quand WorkOS est devant : il a déjà tout) */
 function suivreSouris() {
-  if (!dock || testForce) return
+  if (!dock || testForce || enArrierePlan()) return
   // Logiciel ou vidéo en plein écran (YouTube, jeu, présentation) : la barre s'efface, comme celle de Windows
   const f = fenetreCourante()
   if (f?.pleinEcran && !/^(workos|electron).exe$/i.test(f.exe ?? '') && !gardes.size) return definirVisible(false)
@@ -213,8 +216,15 @@ function nomDeFenetre(f: { exe: string; titre: string }) {
 
 async function majOuverts() {
   const brut = (await listerFenetres().catch(() => [])).filter((f) => f?.exe && !EXCLUS.test(f.exe) && f.titre?.trim())
-  const liste = brut
+  const liste: (FenetreOuverte & { chemin?: string; nom?: string })[] = brut
     .map((f) => ({ hwnd: f.hwnd, pid: f.pid, exe: f.exe, titre: f.titre, chemin: f.chemin, logicielId: exeVersLogiciel(f.exe, f.chemin, f.titre)?.id }))
+  // L'app Internet de WorkOS est une appli à part : elle a sa place dans la barre comme tes logiciels
+  const net = fenetreInternet()
+  if (net && net.isVisible()) {
+    const b = net.getNativeWindowHandle()
+    if (!icones.has('workos:internet')) icones.set('workos:internet', iconeInternet().toDataURL())
+    liste.push({ hwnd: b.length >= 8 ? Number(b.readBigUInt64LE(0)) : b.readUInt32LE(0), pid: process.pid, exe: 'internet', titre: net.getTitle(), chemin: 'workos:internet', nom: 'Internet', logicielId: undefined } as any)
+  }
   const avant = JSON.stringify(toutes.map((o) => o.hwnd))
   toutes = liste
   ouverts = liste.filter((o) => o.logicielId)
@@ -237,7 +247,7 @@ function envoyer() {
   const donnees = toutes.map((o) => {
     const l = scan?.logiciels.find((x) => x.id === o.logicielId)
     const couleur = scan?.categories.find((c) => c.id === l?.categories[0])?.couleur ?? '#5B6478'
-    return { ...o, nom: l?.nom ?? nomDeFenetre(o), icone: l?.icone ?? l?.logoCouleur ?? (o.chemin ? icones.get(o.chemin) ?? undefined : undefined), logo: l?.logoFichier, couleur, actif: o.hwnd === actif }
+    return { ...o, nom: l?.nom ?? o.nom ?? nomDeFenetre(o), icone: l?.icone ?? l?.logoCouleur ?? (o.chemin ? icones.get(o.chemin) ?? undefined : undefined), logo: l?.logoFichier, couleur, actif: o.hwnd === actif }
   })
   // n'envoie que si quelque chose a changé (évite de redessiner l'interface chaque seconde)
   const signature = JSON.stringify(donnees.map((d) => [d.hwnd, d.titre, d.actif]))
@@ -272,6 +282,7 @@ export function restaurerBarreWindows() {
 modules.push({
   nom: 'dock',
   demarrer({ kiosque }) {
+    modeKiosque = kiosque
     gerer('dock:aller', (hwnd: number) => allerA(hwnd))
     gerer('dock:fermer', async (hwnd: number) => {
       await fermerFenetre(hwnd)
@@ -321,6 +332,7 @@ modules.push({
     setInterval(suivreSouris, 100)
   },
   seconde() {
+    if (enArrierePlan()) return
     tic++
     if (tic % 2 === 0) majOuverts()
     else envoyer()
@@ -333,5 +345,16 @@ modules.push({
   arreter() {
     restaurerBarreWindows()
     dock?.destroy()
+  },
+  // WorkOS en arrière-plan : barre des tâches Windows remise, barre WorkOS cachée ; elle revient avec WorkOS
+  arrierePlan(actif) {
+    if (actif) {
+      restaurerBarreWindows()
+      majAppBar()
+      dock?.hide()
+      return
+    }
+    if (!modeKiosque && !process.env.WORKOS_CAPTURE && reglages().cacherBarreWindows !== false) cacherBarreWindows()
+    majOuverts()
   }
 })
