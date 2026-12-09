@@ -1823,6 +1823,7 @@
       "id": "cursor",
       "nom": "Cursor",
       "categories": [
+        "devjeux",
         "web"
       ],
       "exe": [
@@ -1837,7 +1838,9 @@
       "chemins": [
         "%LOCALAPPDATA%\\Programs\\cursor\\Cursor.exe"
       ],
-      "logo": "cursor"
+      "logo": "cursor",
+      "ia": true,
+      "nomLong": "Cursor (éditeur de code IA)"
     },
     {
       "id": "webstorm",
@@ -2222,6 +2225,362 @@
       "chemins": [],
       "logo": "trello",
       "web": "https://trello.com"
+    },
+    {
+      "id": "claudecode",
+      "nom": "Claude Code",
+      "nomLong": "Claude Code (IA pour coder)",
+      "categories": [
+        "devjeux",
+        "web"
+      ],
+      "exe": [
+        "claude.exe"
+      ],
+      "motsCles": [
+        "claude"
+      ],
+      "exclure": [
+        "claude monet"
+      ],
+      "chemins": [
+        "%LOCALAPPDATA%\\AnthropicClaude\\claude.exe",
+        "%USERPROFILE%\\.local\bin\\claude.exe"
+      ],
+      "logo": "claude",
+      "web": "https://claude.ai/code",
+      "ia": true
+    },
+    {
+      "id": "chatgpt",
+      "nom": "ChatGPT",
+      "categories": [
+        "refs",
+        "devjeux",
+        "web"
+      ],
+      "exe": [
+        "ChatGPT.exe"
+      ],
+      "motsCles": [
+        "chatgpt"
+      ],
+      "chemins": [],
+      "logo": "openai",
+      "web": "https://chatgpt.com",
+      "ia": true
+    },
+    {
+      "id": "windsurf",
+      "nom": "Windsurf",
+      "nomLong": "Windsurf (éditeur de code IA)",
+      "categories": [
+        "devjeux",
+        "web"
+      ],
+      "exe": [
+        "Windsurf.exe"
+      ],
+      "motsCles": [
+        "windsurf"
+      ],
+      "chemins": [
+        "%LOCALAPPDATA%\\Programs\\Windsurf\\Windsurf.exe"
+      ],
+      "logo": "windsurf",
+      "ia": true
+    },
+    {
+      "id": "githubcopilot",
+      "nom": "GitHub Copilot",
+      "categories": [
+        "devjeux",
+        "web"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "githubcopilot",
+      "web": "https://github.com/copilot",
+      "ia": true
+    },
+    {
+      "id": "claude",
+      "nom": "Claude",
+      "categories": [
+        "refs"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "claude",
+      "web": "https://claude.ai",
+      "ia": true
+    },
+    {
+      "id": "gemini",
+      "nom": "Gemini",
+      "categories": [
+        "graphisme",
+        "photo",
+        "refs"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "googlegemini",
+      "web": "https://gemini.google.com",
+      "ia": true,
+      "nomLong": "Gemini (images et assistant)"
+    },
+    {
+      "id": "perplexity",
+      "nom": "Perplexity",
+      "categories": [
+        "refs"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "perplexity",
+      "web": "https://www.perplexity.ai",
+      "ia": true
+    },
+    {
+      "id": "notebooklm",
+      "nom": "NotebookLM",
+      "categories": [
+        "refs",
+        "ecole"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "",
+      "web": "https://notebooklm.google.com",
+      "ia": true,
+      "nomLong": "NotebookLM (étudier tes documents)"
+    },
+    {
+      "id": "midjourney",
+      "nom": "Midjourney",
+      "categories": [
+        "graphisme",
+        "dessin"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "midjourney",
+      "web": "https://www.midjourney.com/imagine",
+      "ia": true
+    },
+    {
+      "id": "firefly",
+      "nom": "Adobe Firefly",
+      "categories": [
+        "graphisme",
+        "photo"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "adobe",
+      "web": "https://firefly.adobe.com",
+      "ia": true
+    },
+    {
+      "id": "leonardo",
+      "nom": "Leonardo AI",
+      "categories": [
+        "graphisme",
+        "dessin"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "",
+      "web": "https://app.leonardo.ai",
+      "ia": true
+    },
+    {
+      "id": "ideogram",
+      "nom": "Ideogram",
+      "categories": [
+        "graphisme"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "",
+      "web": "https://ideogram.ai",
+      "ia": true
+    },
+    {
+      "id": "krea",
+      "nom": "Krea",
+      "categories": [
+        "graphisme",
+        "photo"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "",
+      "web": "https://www.krea.ai",
+      "ia": true
+    },
+    {
+      "id": "runway",
+      "nom": "Runway",
+      "categories": [
+        "video",
+        "vfx"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "",
+      "web": "https://app.runwayml.com",
+      "ia": true,
+      "nomLong": "Runway (vidéo IA)"
+    },
+    {
+      "id": "sora",
+      "nom": "Sora",
+      "categories": [
+        "video"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "openai",
+      "web": "https://sora.chatgpt.com",
+      "ia": true,
+      "nomLong": "Sora (vidéo IA d’OpenAI)"
+    },
+    {
+      "id": "flowveo",
+      "nom": "Google Flow",
+      "categories": [
+        "video"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "",
+      "web": "https://labs.google/fx/tools/flow",
+      "ia": true,
+      "nomLong": "Google Flow (vidéo Veo)"
+    },
+    {
+      "id": "kling",
+      "nom": "Kling AI",
+      "categories": [
+        "video"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "",
+      "web": "https://app.klingai.com",
+      "ia": true
+    },
+    {
+      "id": "pika",
+      "nom": "Pika",
+      "categories": [
+        "video",
+        "vfx"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "",
+      "web": "https://pika.art",
+      "ia": true
+    },
+    {
+      "id": "suno",
+      "nom": "Suno",
+      "categories": [
+        "audio"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "",
+      "web": "https://suno.com",
+      "ia": true,
+      "nomLong": "Suno (musique IA)"
+    },
+    {
+      "id": "udio",
+      "nom": "Udio",
+      "categories": [
+        "audio"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "",
+      "web": "https://www.udio.com",
+      "ia": true
+    },
+    {
+      "id": "elevenlabs",
+      "nom": "ElevenLabs",
+      "categories": [
+        "audio"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "elevenlabs",
+      "web": "https://elevenlabs.io/app",
+      "ia": true,
+      "nomLong": "ElevenLabs (voix IA)"
+    },
+    {
+      "id": "meshy",
+      "nom": "Meshy",
+      "categories": [
+        "3d"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "",
+      "web": "https://www.meshy.ai",
+      "ia": true,
+      "nomLong": "Meshy (modèles 3D IA)"
+    },
+    {
+      "id": "tripo",
+      "nom": "Tripo",
+      "categories": [
+        "3d"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "",
+      "web": "https://www.tripo3d.ai",
+      "ia": true
+    },
+    {
+      "id": "lumaai",
+      "nom": "Luma AI",
+      "categories": [
+        "3d",
+        "video"
+      ],
+      "exe": [],
+      "motsCles": [],
+      "chemins": [],
+      "logo": "",
+      "web": "https://lumalabs.ai",
+      "ia": true
     }
   ],
   "processusAutorises": {

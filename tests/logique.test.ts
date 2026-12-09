@@ -139,16 +139,19 @@ describe('détection des logiciels', () => {
       if (i.page) expect(i.page.startsWith('https://'), l.id).toBe(true)
     }
   })
-  it('catalogue : 10 logiciels max par catégorie, ids uniques', () => {
+  it('catalogue : 10 logiciels max par catégorie (et 8 IA max), ids uniques', () => {
     const ids = new Set<string>()
     for (const l of catalogue.logiciels) {
       expect(ids.has(l.id)).toBe(false)
       ids.add(l.id)
     }
     for (const c of catalogue.categories) {
-      const n = catalogue.logiciels.filter((l) => l.categories.includes(c.id)).length
+      // les IA ont leur propre rangée « Avec l'IA » dans la catégorie : elles ne comptent pas dans les 10
+      const n = catalogue.logiciels.filter((l: any) => l.categories.includes(c.id) && !l.ia).length
+      const ia = catalogue.logiciels.filter((l: any) => l.categories.includes(c.id) && l.ia).length
       expect(n).toBeGreaterThan(0)
       expect(n).toBeLessThanOrEqual(10)
+      expect(ia).toBeLessThanOrEqual(8)
     }
   })
 })

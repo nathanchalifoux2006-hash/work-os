@@ -51,11 +51,14 @@ const CANDIDATS = {
   ableton: ['skill-icons:ableton-light'], sublime: ['skill-icons:sublime-light'], postman: ['skill-icons:postman', 'logos:postman-icon'], docker: ['skill-icons:docker', 'logos:docker-icon'],
   word: ['vscode-icons:file-type-word'], excel: ['vscode-icons:file-type-excel'], powerpoint: ['vscode-icons:file-type-powerpoint'], outlook: ['vscode-icons:file-type-outlook'],
   onenote: ['vscode-icons:file-type-onenote'], teams: ['logos:microsoft-teams'], notion: ['skill-icons:notion-light', 'logos:notion-icon'], obsidian: ['skill-icons:obsidian-light', 'logos:obsidian-icon'],
-  miro: ['logos:miro-icon'], trello: ['logos:trello'], webstorm: ['skill-icons:webstorm-light', 'logos:webstorm'], cursor: [], zed: [], filezilla: [], notepadpp: ['vscode-icons:file-type-notepadplusplus'],
+  miro: ['logos:miro-icon'], trello: ['logos:trello'], webstorm: ['skill-icons:webstorm-light', 'logos:webstorm'], cursor: ['logos:cursor-icon'], zed: [], filezilla: [], notepadpp: ['vscode-icons:file-type-notepadplusplus'],
   audacity: ['logos:audacity'], obs: ['logos:obs'], davinci: [], inkscape: ['logos:inkscape'], blockbench: [], renderdoc: [],
   // musique, IA, messages, formation
   spotify: ['logos:spotify-icon'], ytmusic: ['logos:youtube-icon'], soundcloud: ['logos:soundcloud'], deezer: ['logos:deezer'], tidal: [],
   claude: ['logos:claude-icon'], chatgpt: ['logos:openai-icon'], gemini: ['logos:google-gemini'],
+  // IA des catégories
+  claudecode: ['logos:claude-code', 'logos:claude-icon'], githubcopilot: ['logos:github-copilot'], perplexity: ['logos:perplexity-icon'], notebooklm: ['logos:notebook-lm'],
+  midjourney: ['logos:midjourney'], runway: ['logos:runway-icon'], suno: ['logos:suno'], elevenlabs: ['logos:elevenlabs-icon'], lumaai: ['logos:luma-icon'], sora: ['logos:openai-icon'],
   instagram: ['skill-icons:instagram', 'logos:instagram-icon'], whatsapp: ['logos:whatsapp-icon'], messenger: ['logos:messenger'], discord: ['skill-icons:discord', 'logos:discord-icon'],
   telegram: ['logos:telegram'], udemy: ['logos:udemy-icon'], coursera: ['logos:coursera'], linkedinlearning: ['logos:linkedin-icon'], youtube: ['logos:youtube-icon'], github: ['logos:github-icon']
 }

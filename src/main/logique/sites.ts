@@ -32,7 +32,8 @@ export const DOMAINES_TRAVAIL: Record<string, string[]> = {
   'Documentation et code': ['github.com', 'gitlab.com', 'stackoverflow.com', 'stackexchange.com', 'developer.mozilla.org', 'learn.microsoft.com', 'dev.epicgames.com', 'docs.unrealengine.com', 'docs.unity.com', 'docs.unity3d.com', 'docs.godotengine.org', 'docs.blender.org', 'npmjs.com', 'pypi.org', 'readthedocs.io', 'w3schools.com', 'devdocs.io', 'forums.unrealengine.com', 'blenderartists.org', 'polycount.com'],
   'Cours et formation': ['udemy.com', 'coursera.org', 'skillshare.com', 'domestika.org', 'cgcookie.com', 'schoolism.com', 'khanacademy.org', 'openclassrooms.com', 'freecodecamp.org', 'linkedin.com/learning', 'pluralsight.com', 'edx.org', 'gumroad.com', 'patreon.com', 'cgboost.com', 'learn.unity.com'],
   'Outils de création': ['figma.com', 'canva.com', 'photopea.com', 'miro.com', 'notion.so', 'trello.com', 'adobe.com', 'docs.google.com', 'drive.google.com', 'onedrive.live.com', 'dropbox.com', 'wetransfer.com', 'remove.bg', 'coolors.co', 'colorhunt.co', 'excalidraw.com', 'shadertoy.com'],
-  'Assistant IA': ['chatgpt.com', 'claude.ai', 'gemini.google.com', 'perplexity.ai', 'copilot.microsoft.com'],
+  'Assistant IA': ['chatgpt.com', 'claude.ai', 'gemini.google.com', 'perplexity.ai', 'copilot.microsoft.com', 'notebooklm.google.com', 'github.com/copilot'],
+  'Création avec l’IA': ['midjourney.com', 'firefly.adobe.com', 'leonardo.ai', 'ideogram.ai', 'krea.ai', 'runwayml.com', 'sora.chatgpt.com', 'labs.google', 'klingai.com', 'pika.art', 'suno.com', 'udio.com', 'elevenlabs.io', 'meshy.ai', 'tripo3d.ai', 'lumalabs.ai'],
   'Référence': ['wikipedia.org', 'wiktionary.org', 'larousse.fr', 'deepl.com', 'translate.google.com', 'wordreference.com']
 }
 

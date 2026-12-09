@@ -43,7 +43,10 @@ export function Categories() {
   const cats = scan?.categories ?? []
   const logiciels = (scan?.logiciels ?? []).filter((l) => voirMasques || !l.masque)
   const cat = cats.find((c) => c.id === sel) ?? cats[0]
-  const dansCat = cat ? logiciels.filter((l) => l.categories.includes(cat.id)).slice(0, 10) : []
+  // 10 logiciels max par catégorie, plus leur rangée d'IA (8 max)
+  const dansCat = cat
+    ? [...logiciels.filter((l) => l.categories.includes(cat.id) && !l.ia).slice(0, 10), ...logiciels.filter((l) => l.categories.includes(cat.id) && l.ia).slice(0, 8)]
+    : []
   const resultats = useMemo(() => {
     const q = recherche.trim().toLowerCase()
     if (!q) return []
@@ -197,19 +200,38 @@ export function Categories() {
               <span className="w-[10px] h-[10px] rounded-full" style={{ background: cat.couleur }} />
               <h3 className="m-0 text-[17px] font-bold">{cat.nom}</h3>
               <span className="text-[13px]" style={{ color: 'var(--texte2)' }}>
-                {dansCat.filter((l) => l.installe).length} installés sur {dansCat.length}
+                {dansCat.filter((l) => l.installe && !l.ia).length} installés sur {dansCat.filter((l) => !l.ia).length}
               </span>
               <span className="ml-auto text-[12px]" style={{ color: 'var(--texte2)' }}>
                 En couleur : installé · Grisé : pas installé · Clic droit : épingler ou masquer
               </span>
             </div>
             <div key={anim} className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(86px, 1fr))' }}>
-              {dansCat.map((l, i) => (
+              {dansCat.filter((l) => !l.ia).map((l, i) => (
                 <div key={l.id} onContextMenu={(e) => (e.preventDefault(), setMenu({ l, x: e.clientX, y: e.clientY }))} style={{ opacity: l.masque ? 0.4 : 1 }}>
                   <Tuile l={l} couleur={cat.couleur} delai={i * 40} />
                 </div>
               ))}
             </div>
+            {/* IA de cette catégorie (Claude Code pour coder, Gemini ou Midjourney pour les images, Suno pour la musique…) */}
+            {dansCat.some((l) => l.ia) && (
+              <>
+                <div className="flex items-center gap-2 mt-1">
+                  <Icone nom="etincelle" taille={14} couleur="#8B5CF6" />
+                  <span className="text-[13px] font-semibold">Avec l’IA</span>
+                  <span className="text-[12px]" style={{ color: 'var(--texte2)' }}>
+                    s’ouvrent dans ton navigateur, ou leur appli si elle est installée
+                  </span>
+                </div>
+                <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(86px, 1fr))' }}>
+                  {dansCat.filter((l) => l.ia).map((l, i) => (
+                    <div key={l.id} onContextMenu={(e) => (e.preventDefault(), setMenu({ l, x: e.clientX, y: e.clientY }))} style={{ opacity: l.masque ? 0.4 : 1 }}>
+                      <Tuile l={l} couleur="#8B5CF6" delai={i * 40} />
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
             {logiciels.length < (scan?.logiciels.length ?? 0) || voirMasques ? (
               <button className="self-start border-0 bg-transparent text-[12px] p-0" style={{ color: 'var(--texte2)' }} onClick={() => setVoirMasques((v) => !v)}>
                 {voirMasques ? 'Cacher les logiciels masqués' : 'Voir les logiciels masqués'}

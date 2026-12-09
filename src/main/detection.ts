@@ -352,6 +352,8 @@ async function faireScan(): Promise<ResultatScan> {
       if (!d.installe && l.web) {
         d.cible = l.web
         d.typeCible = 'web'
+        // outil seulement en ligne (IA, Penpot…) : rien à installer, il est disponible
+        if (!l.exe.length) d.installe = true
       }
     }
     res.push(d)

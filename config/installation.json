@@ -319,6 +319,10 @@
     "wwise": {
       "page": "https://www.audiokinetic.com/en/download/"
     },
+    "windsurf": {
+      "winget": "Codeium.Windsurf",
+      "page": "https://windsurf.com/download"
+    },
     "cursor": {
       "winget": "Anysphere.Cursor",
       "page": "https://cursor.com/downloads"

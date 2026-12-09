@@ -26,6 +26,8 @@ export interface LogicielCatalogue {
   special?: 'unreal' | 'uefn' | 'interne'
   aliasDe?: string
   manuel?: boolean
+  /** Outil d'intelligence artificielle (badge « IA ») */
+  ia?: boolean
 }
 
 export interface VersionUnreal {
