@@ -2,7 +2,7 @@
 // Sur YouTube : masque l'accueil, les recommandations, les Shorts et les commentaires,
 // et lit la catégorie officielle de chaque vidéo pour décider si c'est un tuto.
 
-import { CODE_SANS_APERCU } from '../shared/sansApercu'
+import { CODE_SANS_APERCU, CODE_RESTER_ACTIF } from '../shared/sansApercu'
 import { ipcRenderer, webFrame } from 'electron'
 
 // Pages de connexion Google : même identité honnête que l'en-tête envoyé par navigateur.ts (Chromium + Electron/x),
@@ -110,6 +110,8 @@ function surveillerYoutube() {
 
 // Pas d'aperçu vidéo au survol (YouTube, réseaux, banques de vidéos…) : script exécuté dans la page elle-même
 if (/^https?:/.test(location.href)) webFrame.executeJavaScript(CODE_SANS_APERCU).catch(() => {})
+// YouTube Music / YouTube : pas de pause « Continuer à regarder ? » pendant que tu travailles
+if (/^https?:/.test(location.href)) webFrame.executeJavaScript(CODE_RESTER_ACTIF).catch(() => {})
 
 if (estYoutube()) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', surveillerYoutube)

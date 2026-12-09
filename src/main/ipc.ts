@@ -23,7 +23,7 @@ import {
   definirProjetActif,
   diffuser
 } from './etat'
-import { toucheMedia } from './helper'
+import { toucheMedia, morceauEnCours } from './helper'
 import {
   infosMotDePasse,
   definirMotDePasse,
@@ -190,7 +190,11 @@ export function enregistrerIpcBase(opts: { modeDev: boolean; verrouillage: boole
     if (nouveau && choix) {
       if (choix.mode === 'musique') {
         // reprend ta musique (Spotify, Apple Music… via les touches média) ; rien ne joue : le panneau Musique s'ouvre
-        if (!etatPartage().morceau?.lecture) toucheMedia('play').catch(() => {})
+        // on revérifie juste avant : l'état connu peut avoir 3 s de retard, et la touche lecture/pause
+        // mettrait en pause une musique qui vient de démarrer
+        morceauEnCours()
+          .then((m: any) => !(m && !m.erreur && m.lecture) && toucheMedia('play'))
+          .catch(() => {})
         setTimeout(() => !etatPartage().morceau && diffuser('ouvrir-panneau', 'musique'), 2500)
       } else if (choix.mode === 'ambiance') diffuser('pomodoro:ambiance', choix.ambiance ?? 'pluie')
       else if (choix.mode === 'son') diffuser('pomodoro:son')

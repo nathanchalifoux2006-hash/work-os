@@ -37,3 +37,26 @@ export const CODE_SANS_APERCU = `(() => {
   };
   return true;
 })()`
+
+// YouTube et YouTube Music mettent la lecture en pause au bout d'un moment (« Vidéo en pause. Continuer à
+// regarder ? ») quand la page te croit absent, par exemple quand la musique joue dans un panneau caché.
+// On garde la page « active » et on répond Oui à cette question seulement (jamais aux autres confirmations).
+export const CODE_RESTER_ACTIF = `(() => {
+  if (window.__workosResterActif || !/(^|\\.)youtube\\.com$/.test(location.hostname)) return true;
+  window.__workosResterActif = true;
+  const question = /continue watching|still watching|still listening|continuer (à|a) (regarder|écouter)|vous (regardez|écoutez) toujours|video paused|vid(é|e)o (mise )?en pause/i;
+  setInterval(() => {
+    try { window._lact = Date.now(); } catch (e) {}
+    const boites = document.querySelectorAll('ytmusic-you-there-renderer, yt-confirm-dialog-renderer, tp-yt-paper-dialog');
+    for (const b of boites) {
+      if (!b.getClientRects().length || !question.test(b.textContent || '')) continue;
+      const bouton = b.querySelector('#confirm-button button, #confirm-button, tp-yt-paper-button, button');
+      if (bouton) {
+        bouton.click();
+        const v = document.querySelector('video');
+        if (v && v.paused) v.play().catch(() => {});
+      }
+    }
+  }, 4000);
+  return true;
+})()`

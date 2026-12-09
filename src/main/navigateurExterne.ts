@@ -8,7 +8,7 @@
 //   sites, liens de confiance depuis un site autorisé, distractions toujours bloquées.
 // Réglage : « navigateurExterne » = 'chrome' | 'edge' | 'brave' (Réglages → Navigateur). Vide = navigateur intégré.
 
-import { CODE_SANS_APERCU } from '../shared/sansApercu'
+import { CODE_SANS_APERCU, CODE_RESTER_ACTIF } from '../shared/sansApercu'
 import { codeAlerteVideo } from '../shared/alerteVideo'
 import { spawn } from 'child_process'
 import { existsSync, mkdirSync } from 'fs'
@@ -192,6 +192,7 @@ async function verifierOngletsUneFois() {
       if (o.webSocketDebuggerUrl && sansApercu.get(o.id) !== o.url) {
         sansApercu.set(o.id, o.url)
         await evaluer(o.webSocketDebuggerUrl, CODE_SANS_APERCU)
+        await evaluer(o.webSocketDebuggerUrl, CODE_RESTER_ACTIF)
       }
       if (estUrlVideo(o.url)) await verifierVideo(o)
       else if (besoinAnalyse(o.url)) await verifierSite(o)
