@@ -2,6 +2,7 @@
 // Sur YouTube : masque l'accueil, les recommandations, les Shorts et les commentaires,
 // et lit la catégorie officielle de chaque vidéo pour décider si c'est un tuto.
 
+import { CODE_SANS_APERCU } from '../shared/sansApercu'
 import { ipcRenderer, webFrame } from 'electron'
 
 // Pages de connexion Google : même identité honnête que l'en-tête envoyé par navigateur.ts (Chromium + Electron/x),
@@ -106,6 +107,9 @@ function surveillerYoutube() {
     if (location.pathname === '/watch' && v && !v.paused && !document.hidden) ipcRenderer.sendToHost('youtube-lecture', { url: location.href, titre: document.title.replace(/ - YouTube$/, '') })
   }, 5000)
 }
+
+// Pas d'aperçu vidéo au survol (YouTube, réseaux, banques de vidéos…) : script exécuté dans la page elle-même
+if (/^https?:/.test(location.href)) webFrame.executeJavaScript(CODE_SANS_APERCU).catch(() => {})
 
 if (estYoutube()) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', surveillerYoutube)

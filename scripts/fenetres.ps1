@@ -95,6 +95,44 @@ public static class WosFen {
     return res;
   }
 
+  // Night mode like Windows Night light: color temperature through the GPU gamma ramp, on every screen
+  // (taskbar, WorkOS bar and every app included). r, g, b are multipliers (1 1 1 = normal colors).
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+  public struct DISPLAY_DEVICE {
+    public int cb;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string DeviceName;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string DeviceString;
+    public int StateFlags;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string DeviceID;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string DeviceKey;
+  }
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplayDevices(string dev, uint i, ref DISPLAY_DEVICE d, uint f);
+  [DllImport("gdi32.dll", CharSet = CharSet.Unicode)] static extern IntPtr CreateDC(string drv, string dev, string o, IntPtr dm);
+  [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr h);
+  [DllImport("gdi32.dll")] static extern bool SetDeviceGammaRamp(IntPtr h, ushort[] ramp);
+  public static int Gamma(double r, double g, double b) {
+    ushort[] ramp = new ushort[768];
+    for (int i = 0; i < 256; i++) {
+      ramp[i] = (ushort)Math.Min(65535, (int)(i * 257 * r));
+      ramp[256 + i] = (ushort)Math.Min(65535, (int)(i * 257 * g));
+      ramp[512 + i] = (ushort)Math.Min(65535, (int)(i * 257 * b));
+    }
+    int ok = 0;
+    DISPLAY_DEVICE d = new DISPLAY_DEVICE();
+    d.cb = Marshal.SizeOf(d);
+    for (uint n = 0; EnumDisplayDevices(null, n, ref d, 0); n++) {
+      if ((d.StateFlags & 1) != 0) {
+        IntPtr dc = CreateDC(null, d.DeviceName, null, IntPtr.Zero);
+        if (dc != IntPtr.Zero) {
+          if (SetDeviceGammaRamp(dc, ramp)) ok++;
+          DeleteDC(dc);
+        }
+      }
+      d.cb = Marshal.SizeOf(d);
+    }
+    return ok;
+  }
+
   // Side by side: place a window (physical screen pixels), restoring it first if maximized or minimized.
   public static bool Placer(long hw, int x, int y, int w, int hh) {
     IntPtr h = new IntPtr(hw);
@@ -299,6 +337,7 @@ while ($true) {
       }
       'nowplaying' { Repondre $id (Morceau) }
       'url' { Repondre $id (UrlNavigateur ([long]$arg)) }
+      'gamma' { $g = $arg.Split(' ') | ForEach-Object { [double]::Parse($_, [Globalization.CultureInfo]::InvariantCulture) }; Repondre $id ([WosFen]::Gamma($g[0], $g[1], $g[2])) }
       'volume' { Repondre $id @{ volume = [WosFen]::Volume(); muet = [WosFen]::Muet() } }
       'volume-definir' { [WosFen]::DefinirVolume([float]::Parse($arg, [Globalization.CultureInfo]::InvariantCulture)); Repondre $id $true }
       'muet-definir' { [WosFen]::DefinirMuet($arg -eq '1'); Repondre $id $true }

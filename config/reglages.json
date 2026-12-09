@@ -33,7 +33,7 @@
   "nuit": {
     "actif": true,
     "debut": "21:00",
-    "filtreEcran": false,
+    "filtreEcran": true,
     "intensite": 0.35,
     "pauseDans": [
       "Resolve.exe",

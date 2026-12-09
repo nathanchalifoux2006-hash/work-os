@@ -8,6 +8,7 @@
 //   sites, liens de confiance depuis un site autorisé, distractions toujours bloquées.
 // Réglage : « navigateurExterne » = 'chrome' | 'edge' | 'brave' (Réglages → Navigateur). Vide = navigateur intégré.
 
+import { CODE_SANS_APERCU } from '../shared/sansApercu'
 import { spawn } from 'child_process'
 import { existsSync, mkdirSync } from 'fs'
 import { join } from 'path'
@@ -106,6 +107,7 @@ async function evaluer<T = any>(ws: string, expression: string): Promise<T | und
 }
 
 const videos = new Map<string, string>() // id de vidéo → verdict
+const sansApercu = new Map<string, string>() // onglet → adresse où le script « pas d'aperçu au survol » a été posé
 let occupe = false
 
 /** Vidéo YouTube : on relit sa page (titre, catégorie, description) et on bloque le divertissement. */
@@ -172,6 +174,11 @@ async function verifierOngletsUneFois() {
     }
     if (urlAutorisee(o.url, PARTITION_NAV) || faireConfiance(o.url, precedente.get(o.id), PARTITION_NAV)) {
       precedente.set(o.id, o.url)
+      // pas de vidéo lancée par le survol de la souris (posé une fois par page ; sans effet s'il y est déjà)
+      if (o.webSocketDebuggerUrl && sansApercu.get(o.id) !== o.url) {
+        sansApercu.set(o.id, o.url)
+        await evaluer(o.webSocketDebuggerUrl, CODE_SANS_APERCU)
+      }
       if (estUrlVideo(o.url)) await verifierVideo(o)
       else if (besoinAnalyse(o.url)) await verifierSite(o)
       continue

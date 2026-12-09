@@ -315,10 +315,10 @@ export function Reglages() {
           <Ligne label="À partir de">
             <Heure valeur={r.nuit?.debut ?? '21:00'} changer={(v) => api('reglages:modifier', { nuit: { debut: v } }).then((x) => maj({ reglages: x }))} />
           </Ligne>
-          <Ligne label="Filtre chaud sur tout l’écran" aide="En pause dans Resolve, Photoshop, Lightroom, Substance, Nuke">
-            <Interrupteur label="Filtre écran" valeur={!!r.nuit?.filtreEcran} changer={(v) => api('reglages:modifier', { nuit: { filtreEcran: v } }).then((x) => maj({ reglages: x }))} />
+          <Ligne label="Couleurs chaudes sur tout l’écran" aide="Comme la veilleuse de Windows : moins de lumière bleue partout (barres et logiciels compris). Couleurs vraies dans Resolve, Photoshop, Lightroom, Substance, Nuke.">
+            <Interrupteur label="Couleurs chaudes sur tout l’écran" valeur={r.nuit?.filtreEcran !== false} changer={(v) => api('reglages:modifier', { nuit: { filtreEcran: v } }).then((x) => maj({ reglages: x }))} />
           </Ligne>
-          <Ligne label="Intensité">
+          <Ligne label="Intensité" aide={`${6500 - Math.round((r.nuit?.intensite ?? 0.35) * 3100)} K (6500 K = couleurs normales)`}>
             <Curseur valeur={Math.round((r.nuit?.intensite ?? 0.35) * 100)} couleur="#F2701F" label="Intensité du mode nuit" className="w-40" onChange={(v) => api('reglages:modifier', { nuit: { intensite: v / 100 } }).then((x) => maj({ reglages: x }))} />
           </Ligne>
         </Section>

@@ -244,3 +244,24 @@ describe('Shorts YouTube', () => {
     expect(idShort('https://notyoutube.com/shorts/abc')).toBe(null)
   })
 })
+
+import { temperatureDepuisIntensite, couleurTemperature } from '../src/main/logique/nuit'
+
+describe('mode nuit (température de couleur)', () => {
+  it('6500 K = couleurs normales', () => {
+    const [r, g, b] = couleurTemperature(6500)
+    expect(r).toBeCloseTo(1, 2)
+    expect(g).toBeCloseTo(1, 2)
+    expect(b).toBeCloseTo(1, 2)
+  })
+  it('plus chaud = moins de bleu, rouge gardé', () => {
+    const [r, g, b] = couleurTemperature(temperatureDepuisIntensite(1))
+    expect(r).toBe(1)
+    expect(b).toBeLessThan(g)
+    expect(b).toBeLessThan(0.7)
+  })
+  it('intensité → kelvins', () => {
+    expect(temperatureDepuisIntensite(0)).toBe(6500)
+    expect(temperatureDepuisIntensite(1)).toBe(3400)
+  })
+})

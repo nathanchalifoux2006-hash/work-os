@@ -214,7 +214,8 @@ export function App() {
       const n = reglages.nuit ?? {}
       const nuitAuto = n.actif !== false && dansPlage(n.debut ?? '21:00', reglages.theme?.sombreFin ?? '07:00')
       const nuit = forceNuit ?? nuitAuto
-      r.setProperty('--chaleur', nuit ? String(n.intensite ?? 0.35) : '0')
+      // avec les couleurs chaudes sur tout l'écran (veilleuse), WorkOS n'ajoute pas sa propre teinte par-dessus
+      r.setProperty('--chaleur', nuit && n.filtreEcran === false ? String(n.intensite ?? 0.35) : '0')
       document.documentElement.classList.toggle('reduit', !!reglages.animationsReduites)
       maj((e) => ({ sombre: s, etat: e.etat ? { ...e.etat, nuitActive: nuit } : e.etat }))
       api('nuit:etat', nuit).catch(() => {})

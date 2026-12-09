@@ -116,6 +116,19 @@ export function definirFondSynchrone(chemin: string) {
 }
 
 /** Version synchrone pour la sortie de l'app (le script permanent est peut-être déjà arrêté). */
+/** Mode nuit : multiplicateurs rouge, vert, bleu de l'écran (1 1 1 = normal). */
+export const definirGamma = (r: number, g: number, b: number) => demander<number>(`gamma ${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)}`)
+
+/** Couleurs normales, même si WorkOS se ferme (sortie, plantage) : sinon l'écran resterait orangé. */
+export function gammaNormalSynchrone() {
+  const { execFileSync } = require('child_process') as typeof import('child_process')
+  try {
+    execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', join(dossierScripts(), 'fenetres.ps1')], { input: '1 gamma 1 1 1\n', windowsHide: true, timeout: 8000 })
+  } catch {
+    /* au pire : changer la résolution ou redémarrer remet les couleurs */
+  }
+}
+
 export function restaurerBarreSynchrone(etat: number) {
   const { execFileSync } = require('child_process') as typeof import('child_process')
   const script = join(dossierScripts(), 'fenetres.ps1')
