@@ -2,6 +2,7 @@
 // Elles s'affichent PAR-DESSUS ton logiciel (sans repasser par l'accueil de WorkOS), en verre acrylique,
 // juste au-dessus de la barre, et se ferment quand tu cliques ailleurs (comme les menus de Windows et du Mac).
 
+import { noterMusique } from './journalMusique'
 import { BrowserWindow, screen } from 'electron'
 import { join } from 'path'
 import { gerer } from './ipc'
@@ -71,6 +72,7 @@ export function ouvrirFlottant(vue: Vue) {
   for (const [v] of fenetres) if (v !== vue) fermer(v)
   garderDock(true)
   const montrer = () => {
+    if (vue === 'musique') noterMusique('panneau Musique ouvert')
     w.show()
     w.focus()
     w.webContents.send('flottant:ouvert', vue)
@@ -106,6 +108,7 @@ function surveiller(vue: Vue, w: BrowserWindow) {
 
 export function fermer(vue: Vue) {
   const w = fenetres.get(vue)
+  if (vue === 'musique' && w && !w.isDestroyed() && w.isVisible()) noterMusique(`panneau Musique caché (premier plan : ${fenetreCourante()?.exe ?? '?'})`)
   if (w && !w.isDestroyed() && w.isVisible()) w.hide()
   if (![...fenetres.values()].some((x) => !x.isDestroyed() && x.isVisible())) garderDock(false)
 }

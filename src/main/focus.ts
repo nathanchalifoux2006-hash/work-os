@@ -1,5 +1,6 @@
 // Phase 3 : filtre de nuit sur tout l'écran, morceau en cours, rappels bien-être.
 
+import { noterMusique } from './journalMusique'
 import { enArrierePlan } from './arrierePlanEtat'
 import { app, Notification, globalShortcut } from 'electron'
 import { modules } from './modules'
@@ -125,7 +126,10 @@ async function sonderMorceau() {
   const m = await morceauEnCours().catch(() => null)
   const actuel = etatPartage().morceau
   const nouveau = m && !(m as any).erreur && (m.titre || m.artiste) ? m : null
-  if (JSON.stringify(actuel) !== JSON.stringify(nouveau)) majEtat({ morceau: nouveau })
+  if (JSON.stringify(actuel) !== JSON.stringify(nouveau)) {
+    if (actuel?.titre !== nouveau?.titre || actuel?.lecture !== nouveau?.lecture) noterMusique(`Windows voit : ${nouveau ? `« ${nouveau.titre} » ${nouveau.lecture ? 'en lecture' : 'en pause'} (${nouveau.app})` : 'aucune musique'}`)
+    majEtat({ morceau: nouveau })
+  }
 }
 
 export function enregistrerIpcFocus() {
@@ -136,6 +140,7 @@ export function enregistrerIpcFocus() {
       majEtat({ musiqueSecondes, morceau: { titre: 'Lofi pour créer', artiste: 'Test', app: 'Spotify', lecture } })
     })
   gerer('media', async (a: 'play' | 'next' | 'prev') => {
+    noterMusique(`touche média « ${a} » (bouton de WorkOS)`)
     await toucheMedia(a)
     setTimeout(sonderMorceau, 600)
   })
@@ -170,6 +175,7 @@ modules.push({
     process.on('exit', () => kvLire('gammaModifie', false) && gammaNormalSynchrone())
     void app
     bus.on('fenetre-active', (f: InfoFenetre) => {
+      if (etatPartage().morceau?.lecture || etatPartage().morceau) noterMusique(`premier plan : ${f.exe} « ${(f.titre || '').slice(0, 60)} »`)
       majFiltreNuit(f)
     })
     // Palette de commandes partout (comme PowerToys Run) : Alt+Espace

@@ -18,7 +18,7 @@ Dépôt privé : https://github.com/nathanchalifoux2006-hash/work-os. Chaque mis
 
 ### Comment lancer l’app
 
-- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.5.9.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
+- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.5.10.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
 - **Version de développement** : dans ce dossier, `npm run dev` (verrouillage toujours désactivé).
 
 ### Ce que tu dois faire toi-même
@@ -284,6 +284,8 @@ Processeur au repos : **0,0 %** (mesuré). Les menus Démarrer et Centre de cont
 
 **Correctif 1.5.9** : **Spotify dans le panneau Musique : plus de morceaux qui défilent tout seuls ni de son coupé.** La cause : le blocage des aperçus vidéo au survol (1.5.3) agissait aussi sur le lecteur de Spotify web, qui utilise une vidéo muette cachée ; quand la souris passait sur le panneau, sa lecture était bloquée, Spotify sautait au morceau suivant en boucle puis s’arrêtait. Ce blocage ne touche plus les sites de musique (Spotify, YouTube Music, Deezer, SoundCloud, Apple Music, Tidal…) et seulement les vraies vignettes vidéo visibles à l’écran.
 
+**Correctif 1.5.10** : **Spotify qui se coupe en passant dans Photoshop et saute des morceaux** : Spotify choisissait PlayReady (protection de Microsoft) au lieu de Widevine ; PlayReady décode avec la carte graphique, lié à la fenêtre, et s’arrêtait quand le panneau Musique se cachait (ses erreurs faisaient aussi sauter les morceaux). PlayReady est maintenant caché aux sites, qui utilisent Widevine. Nouveau **journal de la musique** (`%APPDATA%\WorkOS\data\musique.log`) : lecture, pauses, erreurs, morceaux, panneau ouvert ou caché, touches média et logiciel au premier plan, pour diagnostiquer une coupure.
+
 ## Version 1.3 — fluidité du travail, Windows en arrière-plan
 
 | Ta demande | Ce qui a été fait |
@@ -347,7 +349,7 @@ Corrigé aussi : cadre visible sur les bords des fenêtres en verre (taille de l
 - Squelettes de chargement dans Fichiers ; Échap ferme d’abord la fenêtre ouverte ; « Réduire les animations » de Windows respecté.
 - Processeur après la finition : 0,1 % au repos, 1,0 % en activité (inchangé).
 
-Installateur : `dist\WorkOS-Installation-1.5.9.exe` (installe par-dessus, tes données sont gardées).
+Installateur : `dist\WorkOS-Installation-1.5.10.exe` (installe par-dessus, tes données sont gardées).
 
 **Correctif 1.2.1** : fermer la fenêtre de WorkOS (X, Alt+F4) laissait la barre WorkOS seule à l’écran, le logo ne répondait plus et la barre des tâches Windows restait cachée. Maintenant, fermer la fenêtre passe par « Tu veux vraiment quitter ? » (mot de passe, verrou de session), et si la fenêtre disparaît quand même, WorkOS se ferme proprement et remet la barre des tâches. Plus de barre de titre dans la version installée, retour automatique en plein écran, et l’affichage se recharge s’il plante. Arrêter ou déconnecter Windows n’est jamais bloqué.
 

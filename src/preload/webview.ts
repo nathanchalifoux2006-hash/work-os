@@ -113,6 +113,48 @@ if (/^https?:/.test(location.href)) webFrame.executeJavaScript(CODE_SANS_APERCU)
 // YouTube Music / YouTube : pas de pause « Continuer à regarder ? » pendant que tu travailles
 if (/^https?:/.test(location.href)) webFrame.executeJavaScript(CODE_RESTER_ACTIF).catch(() => {})
 
+// Lecture protégée (Spotify, Deezer, Apple Music…) : on cache PlayReady pour que les sites utilisent Widevine.
+// PlayReady décode avec la carte graphique, lié à la fenêtre : quand le panneau Musique se cache (tu passes dans
+// Photoshop), la lecture s'arrêtait, et ses erreurs de décodage faisaient sauter les morceaux en boucle.
+if (/^https?:/.test(location.href))
+  webFrame
+    .executeJavaScript(
+      `(() => {
+  if (!navigator.requestMediaKeySystemAccess || navigator.__workosSansPlayReady) return true;
+  navigator.__workosSansPlayReady = true;
+  const original = navigator.requestMediaKeySystemAccess.bind(navigator);
+  navigator.requestMediaKeySystemAccess = (systeme, configs) =>
+    /playready/i.test(String(systeme)) ? Promise.reject(new DOMException('Unsupported keySystem or supportedConfigurations.', 'NotSupportedError')) : original(systeme, configs);
+  return true;
+})()`
+    )
+    .catch(() => {})
+
+// Journal de la musique (Spotify, Deezer, YouTube Music…) : ce que fait le lecteur, pour comprendre une coupure
+if (/(^|\.)(open\.spotify\.com|music\.youtube\.com|deezer\.com|soundcloud\.com|music\.apple\.com|tidal\.com)$/.test(location.hostname)) {
+  const noter = (t: string) => ipcRenderer.send('journal-musique', `${location.hostname} ${t}`)
+  for (const ev of ['play', 'playing', 'pause', 'ended', 'error', 'stalled', 'waiting', 'emptied', 'abort'])
+    document.addEventListener(
+      ev,
+      (e) => {
+        const m = e.target as HTMLMediaElement
+        if (!(m instanceof HTMLMediaElement)) return
+        noter(`${ev} ${m.tagName.toLowerCase()} t=${m.currentTime.toFixed(1)}s muet=${m.muted} erreur=${m.error?.code ?? '-'} visible=${document.visibilityState}`)
+      },
+      true
+    )
+  document.addEventListener('visibilitychange', () => noter('visibilité ' + document.visibilityState))
+  let dernier = ''
+  setInterval(() => {
+    const t = (navigator as any).mediaSession?.metadata?.title
+    if (t && t !== dernier) {
+      dernier = t
+      noter(`morceau « ${t} »`)
+    }
+  }, 1000)
+  window.addEventListener('error', (e) => noter('erreur page : ' + e.message))
+}
+
 if (estYoutube()) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', surveillerYoutube)
   else surveillerYoutube()

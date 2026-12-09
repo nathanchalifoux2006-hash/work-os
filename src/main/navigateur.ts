@@ -19,6 +19,7 @@ import type { VideoYoutube } from '../shared/types'
 import { DOMAINES_RESSOURCES } from '../shared/ressources'
 import { analyseActive, verdictConnu, incertainPermis, analyserPage, enregistrerIpcAnalyse } from './analyseSites'
 import { CODE_INFOS_PAGE } from './logique/sites'
+import { suivreLecteur } from './journalMusique'
 
 export const PARTITION_NAV = 'persist:navigateur'
 export const PARTITION_IA = 'persist:ia'
@@ -259,6 +260,8 @@ export function enregistrerWebviews() {
     wc.on('will-navigate', verifier)
     wc.on('will-redirect', verifier)
     wc.on('dom-ready', () => analyserWebview(wc))
+    // musique : journal de diagnostic (data/musique.log)
+    setTimeout(() => !wc.isDestroyed() && partitionDe(wc) === PARTITION_MUSIQUE && suivreLecteur(wc), 0)
   })
   // Le webview ne peut pas charger n'importe quel script de préchargement
   app.on('web-contents-created', (_e, wc) => {

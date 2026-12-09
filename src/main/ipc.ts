@@ -1,5 +1,6 @@
 // Canaux de communication entre l'interface (React) et le processus principal.
 
+import { noterMusique } from './journalMusique'
 import os from 'os'
 import { app, dialog, ipcMain, BrowserWindow, shell } from 'electron'
 import { basename, join } from 'path'
@@ -193,7 +194,7 @@ export function enregistrerIpcBase(opts: { modeDev: boolean; verrouillage: boole
         // on revérifie juste avant : l'état connu peut avoir 3 s de retard, et la touche lecture/pause
         // mettrait en pause une musique qui vient de démarrer
         morceauEnCours()
-          .then((m: any) => !(m && !m.erreur && m.lecture) && toucheMedia('play'))
+          .then((m: any) => !(m && !m.erreur && m.lecture) && (noterMusique('touche média « play » (démarrage du Pomodoro)'), toucheMedia('play')))
           .catch(() => {})
         setTimeout(() => !etatPartage().morceau && diffuser('ouvrir-panneau', 'musique'), 2500)
       } else if (choix.mode === 'ambiance') diffuser('pomodoro:ambiance', choix.ambiance ?? 'pluie')
