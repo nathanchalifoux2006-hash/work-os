@@ -77,7 +77,6 @@ export function Palette() {
     const actions: Resultat[] = [
       onglet('accueil', 'Accueil', 'maison'),
       onglet('projets', 'Projets', 'dossier'),
-      onglet('fichiers', 'Fichiers', 'dossier'),
       onglet('stats', 'Stats', 'stats'),
       onglet('tutos', 'Tutos', 'youtube'),
       onglet('navigateur', 'Navigateur', 'globe'),
@@ -86,7 +85,7 @@ export function Palette() {
       { id: 'a-musique', titre: 'Musique', sous: 'Ouvrir le panneau', icone: 'note', action: () => (fermer(), ouvrirPanneau('musique')) },
       { id: 'a-messages', titre: 'Messages', sous: 'Ouvrir le panneau', icone: 'message', action: () => (fermer(), ouvrirPanneau('messages')) },
       { id: 'a-verrou', titre: 'Verrouiller l’écran', sous: 'Windows', icone: 'cadenas', action: () => (fermer(), api('systeme:alimentation', 'verrouiller')) },
-      ...q.trim().length > 1 ? [{ id: 'a-fichiers', titre: `Chercher « ${q.trim()} » dans Fichiers`, sous: 'Fichiers', icone: 'loupe', action: () => (fermer(), localStorage.setItem('fichiers:recherche', q.trim()), maj({ onglet: 'fichiers' })) }, { id: 'a-tuto', titre: `Chercher le tuto « ${q.trim()} »`, sous: 'YouTube tutos seulement', icone: 'youtube', action: () => (fermer(), ouvrirNavigateur('https://www.youtube.com/results?search_query=' + encodeURIComponent(q.trim()))) }] : []
+      ...q.trim().length > 1 ? [{ id: 'a-tuto', titre: `Chercher le tuto « ${q.trim()} »`, sous: 'YouTube tutos seulement', icone: 'youtube', action: () => (fermer(), ouvrirNavigateur('https://www.youtube.com/results?search_query=' + encodeURIComponent(q.trim()))) }] : []
     ]
     const logiciels: Resultat[] = (scan?.logiciels ?? [])
       .filter((l) => !l.masque && !l.aliasDe)

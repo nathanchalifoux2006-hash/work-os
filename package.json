@@ -1,7 +1,7 @@
 {
   "name": "workos",
   "productName": "WorkOS",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "WorkOS : environnement de focus créatif pour Windows",
   "author": "Nathan",
   "private": true,

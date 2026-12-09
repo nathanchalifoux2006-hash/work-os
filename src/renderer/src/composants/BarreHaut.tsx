@@ -13,7 +13,6 @@ import { lire, maj, ouvrirNavigateur, ouvrirPanneau, useMagasin, type Onglet } f
 const ONGLETS: { id: Onglet; nom: string }[] = [
   { id: 'accueil', nom: 'Accueil' },
   { id: 'projets', nom: 'Projets' },
-  { id: 'fichiers', nom: 'Fichiers' },
   { id: 'stats', nom: 'Stats' },
   { id: 'tutos', nom: 'Tutos' }
 ]

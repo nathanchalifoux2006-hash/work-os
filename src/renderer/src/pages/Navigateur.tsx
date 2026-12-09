@@ -468,8 +468,8 @@ export function Navigateur({ visible, fenetre = false }: { visible: boolean; fen
                     {alerte.reste}
                   </span>
                   <h2 className="m-0 text-[22px] font-bold">Ce n’est pas un tuto, tu reviens ?</h2>
-                  <p className="m-0 text-[14px]" style={{ color: 'var(--texte2)' }}>
-                    Si tu restes sur cette vidéo, YouTube se ferme et sera bloqué un moment.
+                  <p className="m-0 text-[14px] font-medium" style={{ color: 'var(--texte)' }}>
+                    Si tu restes sur cette vidéo, YouTube se ferme et sera bloqué 30 minutes.
                   </p>
                   <button className="btn-noir souleve h-12 px-8 text-[15px]" onClick={retourDepuisAlerte}>
                     Retour

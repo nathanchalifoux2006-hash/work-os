@@ -295,6 +295,26 @@ async function analyserWebview(wc: WebContents) {
 }
 
 // ---------------- YouTube ----------------
+/** Vidéo de divertissement : YouTube est bloqué (30 min par défaut), partout (WorkOS et navigateur supervisé). */
+export function penaliserYoutube(url: string) {
+  const r = lireConfig<any>('youtube')
+  const n = penalitesAujourdhui()
+  const duree = dureePenalite(n, r.penaliteMinutes ?? 30, r.penaliteRecidiveMinutes ?? 30)
+  const jusqua = Date.now() + duree
+  kvEcrire('youtubeBloqueJusqua', jusqua)
+  majEtat({ youtubeBloqueJusqua: jusqua })
+  evenement(jourLocal(), 'youtube-penalite', { url, minutes: duree / 60000 })
+  journalNavigation(`YouTube bloqué ${duree / 60000} min (divertissement : ${url.slice(0, 120)})`)
+  // Ferme YouTube dans tous les webviews
+  for (const wc of webContents.getAllWebContents()) if (wc.getType() === 'webview' && estYoutube(wc.getURL())) versHote(wc, 'youtube-ferme', { jusqua })
+  try {
+    new Notification({ title: `YouTube bloqué ${duree / 60000} min`, body: 'Tu regardais du divertissement. Retourne créer !', silent: true }).show()
+  } catch {
+    /* ignore */
+  }
+  return { jusqua, minutes: duree / 60000 }
+}
+
 const avertissements = new Map<string, number>()
 
 function penalitesAujourdhui(): number {
@@ -328,18 +348,7 @@ export function enregistrerIpcNavigateur() {
     const verdict = classerVideo(v, regles)
     return { verdict, avertissement: regles.avertissementSecondes ?? 10 }
   })
-  gerer('youtube:penaliser', (url: string) => {
-    const r = lireConfig<any>('youtube')
-    const n = penalitesAujourdhui()
-    const duree = dureePenalite(n, r.penaliteMinutes ?? 30, r.penaliteRecidiveMinutes ?? 60)
-    const jusqua = Date.now() + duree
-    kvEcrire('youtubeBloqueJusqua', jusqua)
-    majEtat({ youtubeBloqueJusqua: jusqua })
-    evenement(jourLocal(), 'youtube-penalite', { url, minutes: duree / 60000 })
-    // Ferme YouTube dans tous les webviews
-    for (const wc of webContents.getAllWebContents()) if (wc.getType() === 'webview' && estYoutube(wc.getURL())) versHote(wc, 'youtube-ferme', { jusqua })
-    return { jusqua, minutes: duree / 60000 }
-  })
+  gerer('youtube:penaliser', (url: string) => penaliserYoutube(url))
   gerer('youtube:lever', (jeton: string) => {
     if (!lireConfig<any>('youtube').motDePasseLevePenalite) throw new Error('Le mot de passe ne lève pas cette pénalité (réglage motDePasseLevePenalite).')
     exigerJeton(jeton)

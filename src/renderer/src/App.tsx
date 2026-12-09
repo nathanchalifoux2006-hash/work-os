@@ -245,7 +245,7 @@ export function App() {
   }
 
   // Sens de la transition : la page arrive du côté de l'onglet choisi (comme le glissement entre écrans sur iOS).
-  const ORDRE = ['accueil', 'projets', 'fichiers', 'stats', 'tutos', 'navigateur', 'reglages']
+  const ORDRE = ['accueil', 'projets', 'stats', 'tutos', 'navigateur', 'reglages']
   const precedent = useRef(onglet)
   const sens = Math.sign(ORDRE.indexOf(onglet) - ORDRE.indexOf(precedent.current)) || 1
   useEffect(() => {

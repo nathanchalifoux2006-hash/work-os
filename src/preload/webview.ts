@@ -83,8 +83,16 @@ function nettoyer() {
   })
 }
 
+/** Un Short ouvert depuis YouTube (sans recharger la page) devient une vidéo normale : il est donc vérifié. */
+function sortirDesShorts() {
+  const m = /^\/shorts\/([\w-]+)/.exec(location.pathname)
+  if (m) location.replace('/watch?v=' + m[1])
+}
+
 function surveillerYoutube() {
   injecterCss()
+  sortirDesShorts()
+  setInterval(sortirDesShorts, 500)
   setInterval(nettoyer, 800)
   analyserVideo()
   document.addEventListener('yt-navigate-finish', () => {

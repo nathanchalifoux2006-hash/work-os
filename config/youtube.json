@@ -6,7 +6,7 @@
   "motsClesDivertissement": ["funny", "drôle", "prank", "reaction", "réaction", "meme", "fails", "compilation", "vlog", "clip officiel", "official video", "lyrics", "trailer", "highlights", "best moments", "let's play", "gameplay", "speedrun", "stream"],
   "avertissementSecondes": 10,
   "penaliteMinutes": 30,
-  "penaliteRecidiveMinutes": 60,
+  "penaliteRecidiveMinutes": 30,
   "motDePasseLevePenalite": false,
   "masquer": {
     "accueil": true,

@@ -15,12 +15,13 @@ import { app } from 'electron'
 import { gerer } from './ipc'
 import { modules } from './modules'
 import { reglages } from './reglages'
-import { urlAutorisee, faireConfiance, besoinAnalyse, raisonBlocage, PARTITION_NAV } from './navigateur'
+import { urlAutorisee, faireConfiance, besoinAnalyse, raisonBlocage, penaliserYoutube, PARTITION_NAV } from './navigateur'
+import { etatPartage } from './etat'
 import { analyserPage } from './analyseSites'
 import { lireConfig } from './config'
 import { hoteDe } from './logique/domaines'
 import { CODE_INFOS_PAGE } from './logique/sites'
-import { classerVideo, estUrlVideo, lireVideoHtml } from './logique/youtube'
+import { classerVideo, estUrlVideo, estYoutube, idShort, lireVideoHtml } from './logique/youtube'
 
 const PORT = 9333
 const NAVIGATEURS: Record<string, { nom: string; chemins: string[] }> = {
@@ -112,7 +113,10 @@ async function verifierVideo(o: { url: string; webSocketDebuggerUrl?: string }) 
   const id = new URL(o.url).searchParams.get('v') ?? ''
   if (!o.webSocketDebuggerUrl) return
   if (videos.has(id)) {
-    if (videos.get(id) === 'divertissement') await naviguer(o.webSocketDebuggerUrl, pageBloquee(o.url, 'Vidéo de divertissement : YouTube est permis pour les tutos seulement.'))
+    if (videos.get(id) === 'divertissement') {
+      const r = penaliserYoutube(o.url)
+      await naviguer(o.webSocketDebuggerUrl, pageBloquee(o.url, `Vidéo de divertissement : YouTube est bloqué ${r.minutes} min.`))
+    }
     return
   }
   const html = await evaluer<string>(o.webSocketDebuggerUrl, `fetch(${JSON.stringify(o.url)}, { credentials: 'include' }).then((r) => r.text())`)
@@ -120,7 +124,11 @@ async function verifierVideo(o: { url: string; webSocketDebuggerUrl?: string }) 
   const v = lireVideoHtml(html, o.url)
   const verdict = classerVideo(v, lireConfig<any>('youtube'))
   videos.set(id, verdict)
-  if (verdict === 'divertissement') await naviguer(o.webSocketDebuggerUrl, pageBloquee(o.url, `Vidéo de divertissement : « ${v.titre} ». YouTube est permis pour les tutos seulement.`))
+  if (verdict === 'divertissement') {
+    // YouTube bloqué 30 min, comme dans WorkOS : la prochaine vérification remplace tous les onglets YouTube
+    const r = penaliserYoutube(o.url)
+    await naviguer(o.webSocketDebuggerUrl, pageBloquee(o.url, `Vidéo de divertissement : « ${v.titre} ». YouTube est bloqué ${r.minutes} min.`))
+  }
 }
 
 /** Site inconnu : on lit la page une fois chargée et on bloque si c'est du divertissement. */
@@ -156,13 +164,21 @@ async function verifierOngletsUneFois() {
   }
   for (const o of onglets) {
     if (o.type !== 'page' || !/^https?:/i.test(o.url)) continue
+    // Short : ouvert comme une vidéo normale, pour être vérifié (tuto ou divertissement)
+    const short = idShort(o.url)
+    if (short && o.webSocketDebuggerUrl && urlAutorisee(o.url, PARTITION_NAV)) {
+      await naviguer(o.webSocketDebuggerUrl, `https://www.youtube.com/watch?v=${short}`)
+      continue
+    }
     if (urlAutorisee(o.url, PARTITION_NAV) || faireConfiance(o.url, precedente.get(o.id), PARTITION_NAV)) {
       precedente.set(o.id, o.url)
       if (estUrlVideo(o.url)) await verifierVideo(o)
       else if (besoinAnalyse(o.url)) await verifierSite(o)
       continue
     }
-    if (o.webSocketDebuggerUrl) await naviguer(o.webSocketDebuggerUrl, pageBloquee(o.url, raisonBlocage(o.url)))
+    const reste = Math.ceil((etatPartage().youtubeBloqueJusqua - Date.now()) / 60000)
+    const raison = estYoutube(o.url) && reste > 0 ? `YouTube est bloqué encore ${reste} min : tu regardais du divertissement.` : raisonBlocage(o.url)
+    if (o.webSocketDebuggerUrl) await naviguer(o.webSocketDebuggerUrl, pageBloquee(o.url, raison))
   }
 }
 

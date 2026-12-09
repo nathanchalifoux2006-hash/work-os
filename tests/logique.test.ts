@@ -232,3 +232,15 @@ describe('temps d’écran sur une vie', () => {
     expect(estDistraction({ cle: 'exe:explorer.exe', categorie: 'autre', creation: 0 }, loisir)).toBe(false)
   })
 })
+
+import { idShort } from '../src/main/logique/youtube'
+
+describe('Shorts YouTube', () => {
+  it('reconnaît un Short (il sera vérifié comme une vidéo normale)', () => {
+    expect(idShort('https://www.youtube.com/shorts/abc_D-12')).toBe('abc_D-12')
+    expect(idShort('https://m.youtube.com/shorts/xyz')).toBe('xyz')
+    expect(idShort('https://www.youtube.com/watch?v=abc')).toBe(null)
+    expect(idShort('https://music.youtube.com/shorts/abc')).toBe(null)
+    expect(idShort('https://notyoutube.com/shorts/abc')).toBe(null)
+  })
+})

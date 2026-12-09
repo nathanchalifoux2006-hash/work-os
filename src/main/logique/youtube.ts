@@ -89,6 +89,17 @@ export function estUrlVideo(url: string): boolean {
   }
 }
 
+/** Short YouTube : son identifiant (il sera ouvert comme une vidéo normale, donc vérifié), sinon null. */
+export function idShort(url: string): string | null {
+  try {
+    const u = new URL(url)
+    if (!/(^|\.)youtube\.com$/.test(u.hostname) || /^music\./.test(u.hostname)) return null
+    return /^\/shorts\/([\w-]+)/.exec(u.pathname)?.[1] ?? null
+  } catch {
+    return null
+  }
+}
+
 export function estYoutube(url: string): boolean {
   try {
     const h = new URL(url).hostname
