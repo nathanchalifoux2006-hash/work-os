@@ -1,5 +1,6 @@
 // Phase 4 : navigateur intégré limité aux sites autorisés, YouTube « tutos seulement », téléchargements, assistant IA.
 
+import { noterMusique } from './journalMusique'
 import { app, session, webContents, clipboard, ClipboardItem, desktopCapturer, screen, shell, Notification, WebContents } from 'electron'
 import { join } from 'path'
 import { mkdirSync, writeFileSync } from 'fs'
@@ -169,6 +170,12 @@ function nettoyerUserAgent(ua: string) {
 function configurerSession(partition: string) {
   const s = session.fromPartition(partition)
   s.setUserAgent(nettoyerUserAgent(s.getUserAgent()))
+  // Musique : réponse du serveur de licences Widevine (Spotify, Deezer…) notée dans le journal de la musique.
+  // Une licence refusée (403, 500) fait sauter chaque morceau : c'est le signe d'une app non signée VMP.
+  if (partition === PARTITION_MUSIQUE)
+    s.webRequest.onCompleted({ urls: ['https://*/*'] }, (d) => {
+      if (/widevine|license|licence|drm/i.test(d.url) && d.method === 'POST') noterMusique(`licence DRM : HTTP ${d.statusCode} (${new URL(d.url).hostname})`)
+    })
   // Seules les pages (cadre principal) sont filtrées ; images, scripts et vidéos des sites autorisés passent.
   s.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*'] }, (d, cb) => {
     if (partition === PARTITION_MESSAGES && d.resourceType === 'mainFrame') {

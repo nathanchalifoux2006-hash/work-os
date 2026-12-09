@@ -1,7 +1,7 @@
 {
   "name": "workos",
   "productName": "WorkOS",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "WorkOS : environnement de focus créatif pour Windows",
   "author": "Nathan",
   "private": true,
@@ -57,6 +57,7 @@
     "appId": "local.workos.app",
     "productName": "WorkOS",
     "copyright": "Nathan",
+    "afterPack": "scripts/signer-vmp.cjs",
     "directories": {
       "output": "dist",
       "buildResources": "build"
