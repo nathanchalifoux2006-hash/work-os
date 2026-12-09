@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { estAutorise, domaineCorrespond, versUrl, normaliserDomaine } from '../src/main/logique/domaines'
+import { estAutorise, domaineCorrespond, versUrl, normaliserDomaine, estCibleNavigateur } from '../src/main/logique/domaines'
 import { classerVideo, dureePenalite, estUrlVideo, estYoutube } from '../src/main/logique/youtube'
 import { scoreFocus, couleurScore, niveauDepuisXp, calculerSerie, jourPrecedent, formatDuree } from '../src/main/logique/score'
 import { correspondJoker, nomCorrespond, exeCorrespond, developperVariables, lireBibliothequesSteam, versionUnreal, initiales } from '../src/main/logique/correspondance'
@@ -9,6 +9,22 @@ import installation from '../config/installation.json'
 import type { LogicielCatalogue } from '../src/shared/types'
 
 const L = (id: string) => (catalogue.logiciels as LogicielCatalogue[]).find((l) => l.id === id)!
+
+describe('menu Démarrer : navigateurs', () => {
+  it('reconnaît Chrome, Edge, Firefox, Opera et les applis web', () => {
+    expect(estCibleNavigateur(String.raw`C:\Program Files\Google\Chrome\Application\chrome.exe`)).toBe(true)
+    expect(estCibleNavigateur(String.raw`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`)).toBe(true)
+    expect(estCibleNavigateur('C:/Program Files/Mozilla Firefox/firefox.exe')).toBe(true)
+    expect(estCibleNavigateur(String.raw`C:\Users\a\AppData\Local\Programs\Opera GX\launcher.exe`)).toBe(true)
+    expect(estCibleNavigateur(String.raw`C:\Program Files\Google\Chrome\Application\chrome_proxy.exe`)).toBe(true)
+  })
+  it('laisse passer les autres logiciels', () => {
+    expect(estCibleNavigateur(String.raw`C:\Program Files\Blender Foundation\Blender 4.2\blender.exe`)).toBe(false)
+    expect(estCibleNavigateur(String.raw`C:\Program Files\Epic Games\Launcher\launcher.exe`)).toBe(false)
+    expect(estCibleNavigateur(String.raw`C:\Tools\notchrome.exe`)).toBe(false)
+    expect(estCibleNavigateur('')).toBe(false)
+  })
+})
 
 describe('domaines autorisés', () => {
   const liste = ['epicgames.com', 'docs.blender.org', 'pinterest.com']

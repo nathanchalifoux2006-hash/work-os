@@ -58,6 +58,32 @@ export function ouvrirDansNavigateurExterne(url: string) {
   surveiller()
 }
 
+/**
+ * Processus principal du navigateur supervisé (profil « WorkOS »), s'il est ouvert. Sert à ne jamais confondre
+ * ses fenêtres avec celles d'un Chrome ordinaire (ton profil habituel, sans les restrictions).
+ */
+export async function pidNavigateurSupervise(): Promise<number | undefined> {
+  try {
+    const v = await (await fetch(`http://127.0.0.1:${PORT}/json/version`, { signal: AbortSignal.timeout(1500) })).json()
+    if (!v?.webSocketDebuggerUrl) return undefined
+    return await new Promise<number | undefined>((ok) => {
+      const s = new WebSocket(v.webSocketDebuggerUrl)
+      const fin = setTimeout(() => (s.close(), ok(undefined)), 3000)
+      s.onopen = () => s.send(JSON.stringify({ id: 1, method: 'SystemInfo.getProcessInfo' }))
+      s.onmessage = (m) => {
+        const r = JSON.parse(String(m.data))
+        if (r.id !== 1) return
+        clearTimeout(fin)
+        s.close()
+        ok(r.result?.processInfo?.find((p: any) => p.type === 'browser')?.id)
+      }
+      s.onerror = () => (clearTimeout(fin), ok(undefined))
+    })
+  } catch {
+    return undefined // pas ouvert
+  }
+}
+
 // ---------- Surveillance des onglets ----------
 const precedente = new Map<string, string>() // onglet → dernière adresse autorisée
 let minuterie: NodeJS.Timeout | null = null

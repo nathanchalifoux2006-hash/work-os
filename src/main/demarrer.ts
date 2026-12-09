@@ -19,7 +19,8 @@ import { lancerLogiciel } from './lanceur'
 import { dossierScripts } from './chemins'
 import { montrerDock } from './dock'
 import { basculerFlottant } from './flottants'
-import { basculerInternet } from './internet'
+import { basculerInternet, ouvrirInternet } from './internet'
+import { estCibleNavigateur } from './logique/domaines'
 import { iconeInternet } from './fenetreInternet'
 
 interface AppDemarrer {
@@ -101,6 +102,15 @@ export async function applisDemarrer(): Promise<AppDemarrer[]> {
   return liste
 }
 
+/** Raccourci qui lancerait un navigateur ordinaire (sans le profil WorkOS, donc sans les restrictions) ? */
+function estRaccourciNavigateur(lnk: string) {
+  try {
+    return estCibleNavigateur(shell.readShortcutLink(lnk).target ?? '')
+  } catch {
+    return /^(google chrome|microsoft edge|brave|firefox|mozilla firefox|opera( gx)?|vivaldi)$/i.test(basename(lnk, extname(lnk)))
+  }
+}
+
 async function recents() {
   const dossier = join(app.getPath('appData'), 'Microsoft\\Windows\\Recent')
   if (!existsSync(dossier)) return []
@@ -151,6 +161,8 @@ modules.push({
     gerer('demarrer:lancer', async (id: string) => {
       if (id === 'app:internet') return (await basculerInternet(), { ok: true })
       if (id.startsWith('wos:')) return lancerLogiciel(id.slice(4))
+      // Chrome, Edge, Firefox… (et leurs applis web) : toujours le navigateur supervisé, avec les restrictions
+      if (estRaccourciNavigateur(id.slice(4))) return (await ouvrirInternet(), { ok: true })
       const err = await shell.openPath(id.slice(4))
       if (err) throw new Error(err)
       return { ok: true }

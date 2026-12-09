@@ -14,9 +14,8 @@ import { fenetreInternet, ouvrirFenetreInternet, coteACote } from './fenetreInte
 import { fenetreCourante, estWorkOS } from './surveillance'
 import { listerFenetres } from './helper'
 import { allerA } from './premierPlan'
-import { ouvrirDansNavigateurExterne } from './navigateurExterne'
+import { ouvrirDansNavigateurExterne, pidNavigateurSupervise } from './navigateurExterne'
 
-const EXE_NAVIGATEURS: Record<string, RegExp> = { chrome: /^chrome\.exe$/i, edge: /^msedge\.exe$/i, brave: /^brave\.exe$/i }
 const TOUS_NAVIGATEURS = /^(chrome|msedge|brave|firefox|opera)\.exe$/i
 
 let dernierTravail = 0 // dernière fenêtre de travail (ni navigateur, ni WorkOS)
@@ -32,16 +31,27 @@ async function retourAuTravail() {
   montrerAccueil()
 }
 
+/**
+ * Ouvre Internet avec les restrictions : le navigateur supervisé (Chrome / Edge / Brave au profil « WorkOS »),
+ * sinon l'app Internet de WorkOS. Jamais un Chrome ordinaire : s'il y en a un d'ouvert, on ne le ramène pas.
+ */
+export async function ouvrirInternet(url?: string) {
+  if (!reglages().navigateurExterne) return ouvrirFenetreInternet(url)
+  if (!url) {
+    // déjà ouvert : on ramène sa fenêtre (seulement celle du profil WorkOS)
+    const pid = await pidNavigateurSupervise()
+    const nav = pid ? (await listerFenetres().catch(() => [])).find((w) => w.pid === pid) : undefined
+    if (nav) return allerA(nav.hwnd)
+  }
+  return ouvrirDansNavigateurExterne(url || 'https://www.google.com')
+}
+
 export async function basculerInternet(url?: string) {
   const f = fenetreCourante()
-  const externe = reglages().navigateurExterne as string | undefined
-  if (externe) {
-    // déjà dans le navigateur (et rien de précis à ouvrir) : on retourne travailler
-    if (!url && estNavigateur(f?.exe)) return retourAuTravail()
-    const fenetres = await listerFenetres().catch(() => [])
-    const nav = fenetres.find((w: any) => EXE_NAVIGATEURS[externe]?.test(w.exe ?? ''))
-    if (nav && !url) return allerA(nav.hwnd)
-    return ouvrirDansNavigateurExterne(url || 'https://www.google.com')
+  if (reglages().navigateurExterne) {
+    // déjà dans le navigateur supervisé (et rien de précis à ouvrir) : on retourne travailler
+    if (!url && estNavigateur(f?.exe) && f!.pid === (await pidNavigateurSupervise())) return retourAuTravail()
+    return ouvrirInternet(url)
   }
   // app Internet de WorkOS
   if (!url && fenetreInternet()?.isFocused()) return retourAuTravail()

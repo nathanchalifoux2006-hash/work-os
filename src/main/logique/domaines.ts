@@ -41,3 +41,12 @@ export function versUrl(saisie: string): string {
   if (/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(s)) return 'https://' + s
   return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(s)
 }
+
+/**
+ * Programme qui ouvre un navigateur (Chrome, Edge, Brave, Firefox, Opera, Vivaldi) ou une appli web installée
+ * depuis l'un d'eux (chrome_proxy.exe) : lancé tel quel, il échapperait aux restrictions de WorkOS.
+ */
+export function estCibleNavigateur(cible: string): boolean {
+  const c = cible.trim().replace(/\//g, '\\')
+  return /(^|\\)(chrome|msedge|brave|firefox|vivaldi|chrome_proxy|msedge_proxy|brave_proxy)\.exe$/i.test(c) || /\\opera[^\\]*\\(launcher|opera)\.exe$/i.test(c)
+}
