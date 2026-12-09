@@ -357,6 +357,12 @@ while ($true) {
       'appbar-poser' { $p = $arg.Split(' '); Repondre $id ([WosFen]::AppBarPoser([long]$p[0], [int]$p[1])) }
       'appbar-retirer' { Repondre $id ([WosFen]::AppBarRetirer([long]$arg)) }
       'processus' { Repondre $id @([WosFen]::Processus()) }
+      'cmdline' {
+        # ligne de commande d'un processus (navigateur supervisé = lancé avec le profil « WorkOS »)
+        $p = Get-CimInstance Win32_Process -Filter "ProcessId=$([int]$arg)" -ErrorAction SilentlyContinue
+        $c = if ($p) { [string]$p.CommandLine } else { $null }
+        Repondre $id $c
+      }
       'barre-etat' { Repondre $id ([WosFen]::EtatBarre()) }
       'barre-definir' { [WosFen]::DefinirEtatBarre([int]$arg); Repondre $id $true }
       'barre-cacher' { Repondre $id ([WosFen]::AfficherBarre($false)) }

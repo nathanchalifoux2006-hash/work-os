@@ -95,6 +95,11 @@ export function retirerAppBarSynchrone(hwnd: number) {
     /* ignore */
   }
 }
+/** Ligne de commande d'un processus (null si illisible : processus administrateur, déjà fermé). */
+export const ligneDeCommande = async (pid: number) => {
+  const r = await demander<unknown>(`cmdline ${Math.trunc(pid)}`, 6000)
+  return typeof r === 'string' && r ? r : null
+}
 export const processus = () => demander<{ nom: string; desc: string; nb: number; cpu: number; ram: number }[]>('processus', 10000)
 export const lireFondEcran = () => demander<string>('fond-lire')
 export const definirFondEcran = (chemin: string) => demander<boolean>('fond-definir ' + chemin)

@@ -14,10 +14,10 @@ import { verdictConnu } from './analyseSites'
 import { urlNavigateur } from './helper'
 import { lireConfig } from './config'
 import { classerVideo, estUrlVideo } from './logique/youtube'
+import { estExeNavigateur } from './logique/navigateurs'
 
 // ---------- Sites visités dans n'importe quel navigateur (Chrome, Edge, Brave, Firefox…), même WorkOS quitté ----------
 // L'adresse est lue dans la barre du navigateur (une seule fois par page : quand le titre de l'onglet change).
-const NAVIGATEURS = /^(chrome|msedge|brave|firefox|opera|vivaldi)\.exe$/i
 const adresses = new Map<string, string>() // « fenêtre|titre » → adresse
 const enLecture = new Set<string>()
 
@@ -128,7 +128,7 @@ function tick() {
       cle = 'workos'
       categorie = 'workos'
     }
-  } else if (NAVIGATEURS.test(f.exe || '') && siteDuNavigateur(f)) {
+  } else if (estExeNavigateur(f.exe, f.chemin) && siteDuNavigateur(f)) {
     // Navigateur hors de WorkOS : temps compté par site, classé travail ou divertissement
     const s = siteDuNavigateur(f)!
     ajouter('site', s.domaine)

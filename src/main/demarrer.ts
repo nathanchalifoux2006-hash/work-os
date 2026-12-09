@@ -20,7 +20,7 @@ import { dossierScripts } from './chemins'
 import { montrerDock } from './dock'
 import { basculerFlottant } from './flottants'
 import { basculerInternet, ouvrirInternet } from './internet'
-import { estCibleNavigateur } from './logique/domaines'
+import { estCibleNavigateur } from './logique/navigateurs'
 import { iconeInternet } from './fenetreInternet'
 
 interface AppDemarrer {

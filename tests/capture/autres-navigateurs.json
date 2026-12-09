@@ -1,0 +1,7 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 500, "js": "window.workos.appeler('reglages:modifier', { navigateurExterne: 'chrome' }).then((r) => r.navigateurExterne + ' / rapatrier=' + r.rapatrierNavigateurs)" },
+  { "attente": 30000, "js": "'fin de l’attente'" },
+  { "attente": 500, "js": "window.workos.appeler('reglages').then((r) => r.navigateurExterne)" }
+]

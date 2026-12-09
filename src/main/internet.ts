@@ -15,13 +15,12 @@ import { fenetreCourante, estWorkOS } from './surveillance'
 import { listerFenetres } from './helper'
 import { allerA } from './premierPlan'
 import { ouvrirDansNavigateurExterne, pidNavigateurSupervise } from './navigateurExterne'
-
-const TOUS_NAVIGATEURS = /^(chrome|msedge|brave|firefox|opera)\.exe$/i
+import { estExeNavigateur } from './logique/navigateurs'
 
 let dernierTravail = 0 // dernière fenêtre de travail (ni navigateur, ni WorkOS)
 
-function estNavigateur(exe?: string) {
-  return !!exe && TOUS_NAVIGATEURS.test(exe)
+function estNavigateur(exe?: string, chemin?: string) {
+  return estExeNavigateur(exe, chemin)
 }
 
 async function retourAuTravail() {
@@ -43,14 +42,18 @@ export async function ouvrirInternet(url?: string) {
     const nav = pid ? (await listerFenetres().catch(() => [])).find((w) => w.pid === pid) : undefined
     if (nav) return allerA(nav.hwnd)
   }
-  return ouvrirDansNavigateurExterne(url || 'https://www.google.com')
+  try {
+    return ouvrirDansNavigateurExterne(url || 'https://www.google.com')
+  } catch {
+    return ouvrirFenetreInternet(url) // navigateur choisi désinstallé : l'app Internet de WorkOS
+  }
 }
 
 export async function basculerInternet(url?: string) {
   const f = fenetreCourante()
   if (reglages().navigateurExterne) {
     // déjà dans le navigateur supervisé (et rien de précis à ouvrir) : on retourne travailler
-    if (!url && estNavigateur(f?.exe) && f!.pid === (await pidNavigateurSupervise())) return retourAuTravail()
+    if (!url && estNavigateur(f?.exe, f?.chemin) && f!.pid === (await pidNavigateurSupervise())) return retourAuTravail()
     return ouvrirInternet(url)
   }
   // app Internet de WorkOS
@@ -69,6 +72,6 @@ modules.push({
   },
   seconde() {
     const f = fenetreCourante()
-    if (f?.hwnd && !estWorkOS(f) && !estNavigateur(f.exe)) dernierTravail = f.hwnd
+    if (f?.hwnd && !estWorkOS(f) && !estNavigateur(f.exe, f.chemin)) dernierTravail = f.hwnd
   }
 })

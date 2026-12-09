@@ -45,11 +45,14 @@ function choisi() {
   return id ? navigateursInstalles().find((n) => n.id === id) : undefined
 }
 
+/** Dossier des profils « WorkOS » : un navigateur lancé avec l'un d'eux est supervisé. */
+export const dossierProfilsNavigateur = () => join(app.getPath('userData'), 'navigateur-externe')
+
 /** Ouvre une adresse dans le navigateur choisi (nouvel onglet si déjà ouvert : même profil). */
 export function ouvrirDansNavigateurExterne(url: string) {
   const n = choisi()
   if (!n) throw new Error('Aucun navigateur choisi.')
-  const profil = join(app.getPath('userData'), 'navigateur-externe', n.id)
+  const profil = join(dossierProfilsNavigateur(), n.id)
   mkdirSync(profil, { recursive: true })
   spawn(n.chemin, [`--remote-debugging-port=${PORT}`, '--remote-allow-origins=http://127.0.0.1', `--user-data-dir=${profil}`, '--no-first-run', '--no-default-browser-check', url || 'about:blank'], {
     detached: true,

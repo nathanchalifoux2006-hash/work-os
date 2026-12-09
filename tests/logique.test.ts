@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { estAutorise, domaineCorrespond, versUrl, normaliserDomaine, estCibleNavigateur } from '../src/main/logique/domaines'
+import { estAutorise, domaineCorrespond, versUrl, normaliserDomaine } from '../src/main/logique/domaines'
+import { estCibleNavigateur, estExeNavigateur, nomNavigateur, estProfilWorkOS, adresseDeBarre } from '../src/main/logique/navigateurs'
 import { classerVideo, dureePenalite, estUrlVideo, estYoutube } from '../src/main/logique/youtube'
 import { scoreFocus, couleurScore, niveauDepuisXp, calculerSerie, jourPrecedent, formatDuree } from '../src/main/logique/score'
 import { correspondJoker, nomCorrespond, exeCorrespond, developperVariables, lireBibliothequesSteam, versionUnreal, initiales } from '../src/main/logique/correspondance'
@@ -23,6 +24,35 @@ describe('menu Démarrer : navigateurs', () => {
     expect(estCibleNavigateur(String.raw`C:\Program Files\Epic Games\Launcher\launcher.exe`)).toBe(false)
     expect(estCibleNavigateur(String.raw`C:\Tools\notchrome.exe`)).toBe(false)
     expect(estCibleNavigateur('')).toBe(false)
+  })
+  it('reconnaît tous les navigateurs au premier plan', () => {
+    for (const exe of ['chrome.exe', 'msedge.exe', 'brave.exe', 'firefox.exe', 'opera.exe', 'vivaldi.exe', 'Arc.exe', 'waterfox.exe', 'librewolf.exe', 'zen.exe', 'iexplore.exe', 'whale.exe'])
+      expect(estExeNavigateur(exe), exe).toBe(true)
+    expect(nomNavigateur('FIREFOX.EXE')).toBe('Firefox')
+    expect(nomNavigateur('browser.exe', String.raw`C:\Users\a\AppData\Local\Yandex\YandexBrowser\Application\browser.exe`)).toBe('Yandex')
+    expect(estExeNavigateur('browser.exe', String.raw`C:\Jeux\MonJeu\browser.exe`)).toBe(false)
+    expect(estExeNavigateur('WorkOS.exe')).toBe(false)
+    expect(estExeNavigateur('msedgewebview2.exe')).toBe(false)
+    expect(estExeNavigateur('Code.exe')).toBe(false)
+    expect(estExeNavigateur(undefined)).toBe(false)
+  })
+  it('reconnaît le navigateur supervisé à son profil « WorkOS »', () => {
+    const dossier = String.raw`C:\Users\Natha\AppData\Roaming\WorkOS\navigateur-externe`
+    expect(estProfilWorkOS(String.raw`"C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9333 --user-data-dir=C:\Users\Natha\AppData\Roaming\WorkOS\navigateur-externe\chrome --no-first-run`, dossier)).toBe(true)
+    expect(estProfilWorkOS(String.raw`"C:\Program Files\Google\Chrome\Application\chrome.exe"`, dossier)).toBe(false)
+    expect(estProfilWorkOS(String.raw`"C:\Program Files\Google\Chrome\Application\chrome.exe" --single-argument https://youtube.com`, dossier)).toBe(false)
+    expect(estProfilWorkOS(String.raw`chrome.exe --user-data-dir=C:\Users\Natha\AppData\Roaming\WorkOS\navigateur-externe-copie\chrome`, dossier)).toBe(false)
+  })
+  it('lit l’adresse à rouvrir dans la barre', () => {
+    expect(adresseDeBarre('youtube.com/watch?v=abc')).toBe('https://youtube.com/watch?v=abc')
+    expect(adresseDeBarre('https://fab.com/listings')).toBe('https://fab.com/listings')
+    expect(adresseDeBarre('localhost:5173/app')).toBe('http://localhost:5173/app')
+    expect(adresseDeBarre('chrome://newtab/')).toBe(null)
+    expect(adresseDeBarre('about:blank')).toBe(null)
+    expect(adresseDeBarre('chats drôles')).toBe(null)
+    expect(adresseDeBarre('')).toBe(null)
+    expect(adresseDeBarre(null)).toBe(null)
+    expect(adresseDeBarre({ erreur: 'x' })).toBe(null)
   })
 })
 

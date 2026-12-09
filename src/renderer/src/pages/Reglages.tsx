@@ -166,6 +166,9 @@ export function Reglages() {
           <Ligne label="Navigateur" aide="Intégré, ou ton vrai navigateur (profil « WorkOS » : tes mots de passe y sont gardés), surveillé par WorkOS avec les mêmes sites autorisés.">
             <ChoixNavigateur valeur={r.navigateurExterne ?? ''} changer={(v) => sauver({ navigateurExterne: v || null })} />
           </Ligne>
+          <Ligne label="Autres navigateurs rouverts dans WorkOS" aide="Ton Chrome habituel, Firefox, Opera, Vivaldi, Arc, Tor… ouverts hors de WorkOS (lien cliqué dans Discord, raccourci du bureau) : la page est rouverte dans le navigateur de WorkOS, avec tes sites autorisés.">
+            <Interrupteur label="Autres navigateurs rouverts dans WorkOS" valeur={r.rapatrierNavigateurs !== false} changer={(v) => sauver({ rapatrierNavigateurs: v })} />
+          </Ligne>
           <Ligne label="Écran de veille" aide="Après quelques minutes sans souris ni clavier (pas pendant une vidéo, de la musique ou un plein écran). Disparaît au moindre geste.">
             <span className="flex flex-wrap gap-1 justify-end items-center">
               <Interrupteur label="Écran de veille" valeur={r.veille?.actif !== false} changer={(v) => sauver({ veille: { actif: v } })} />
