@@ -52,7 +52,9 @@ function creer(vue: Vue) {
     show: false,
     backgroundMaterial: 'acrylic',
     backgroundColor: '#00000000',
-    webPreferences: { preload: join(__dirname, '../preload/index.js'), contextIsolation: true, sandbox: false, webviewTag: true }
+    // Musique et Messages continuent de tourner quand la fenêtre est cachée (tu passes dans Photoshop…) :
+    // sans ça, Chromium ralentit la page cachée et le lecteur de Spotify s'arrête faute de données.
+    webPreferences: { preload: join(__dirname, '../preload/index.js'), contextIsolation: true, sandbox: false, webviewTag: true, backgroundThrottling: vue !== 'musique' && vue !== 'messages' }
   })
   w.setAlwaysOnTop(true, 'pop-up-menu')
   charger(w, vue)

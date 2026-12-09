@@ -269,6 +269,8 @@ export function enregistrerWebviews() {
       prefs.sandbox = false
       prefs.preload = join(__dirname, '../preload/webview.js')
       if (!PARTITIONS.includes(params.partition)) params.partition = PARTITION_NAV
+      // musique : jamais ralentie en arrière-plan (sinon Spotify, Deezer… s'arrêtent quand tu passes dans un logiciel)
+      if (params.partition === PARTITION_MUSIQUE) prefs.backgroundThrottling = false
     })
   })
 }
