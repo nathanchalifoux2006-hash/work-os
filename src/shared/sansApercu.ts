@@ -7,6 +7,9 @@
 export const CODE_SANS_APERCU = `(() => {
   if (window.__workosSansApercu) return true;
   window.__workosSansApercu = true;
+  // Jamais sur les sites de musique : leur lecteur utilise une vidéo muette cachée ; la bloquer faisait sauter
+  // les morceaux en boucle puis couper le son (Spotify, YouTube Music, Deezer, SoundCloud, Apple Music, Tidal…).
+  if (/(^|\\.)(open\\.spotify\\.com|music\\.youtube\\.com|deezer\\.com|soundcloud\\.com|music\\.apple\\.com|tidal\\.com|music\\.amazon\\.[a-z.]+|qobuz\\.com|pandora\\.com|bandcamp\\.com)$/.test(location.hostname)) return true;
   if (/(^|\\.)youtube\\.com$/.test(location.hostname)) {
     // remis en place si la page le retire (chargement, navigation interne de YouTube)
     const css = () => {
@@ -26,9 +29,12 @@ export const CODE_SANS_APERCU = `(() => {
   const jouer = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function () {
     try {
-      const survol = this.matches(':hover') || !!(this.parentElement && this.parentElement.matches(':hover'));
+      // seulement une vraie vignette vidéo visible à l'écran, sous la souris (pas un lecteur caché)
+      const r = this.getBoundingClientRect();
+      const visible = r.width >= 80 && r.height >= 45 && getComputedStyle(this).visibility !== 'hidden';
+      const survol = this.matches(':hover');
       const sansClic = Date.now() - dernierClic > 1500;
-      if (this instanceof HTMLVideoElement && this.muted && survol && sansClic) {
+      if (this instanceof HTMLVideoElement && this.muted && visible && survol && sansClic) {
         this.pause();
         return Promise.resolve();
       }
