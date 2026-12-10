@@ -1,0 +1,10 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 1500, "js": "window.workos.appeler('dock:test-visible', true).then(() => window.workos.appeler('dock:epingler', { chemin: 'C:/Windows/System32/notepad.exe', nom: 'Bloc-notes', lancer: 'exe:C:/Windows/System32/notepad.exe' }, true)).then(() => 'épinglé')" },
+  { "attente": 6000, "fenetre": "dock", "js": "'icônes : ' + [...document.querySelectorAll('button[aria-label]')].map(b => b.getAttribute('aria-label')).filter(n => !/^(Menu|Revenir|Internet|Assistant|Messages|Centre)/.test(n)).slice(0, 8).join(', ')" },
+  { "attente": 300, "fenetre": "dock", "nom": "e1-barre" },
+  { "attente": 7000, "js": "window.workos.appeler('flottant:basculer', 'demarrer').then(() => 'ok')" },
+  { "attente": 1500, "fenetre": "vue=demarrer", "js": "'recherche active : ' + (document.activeElement && document.activeElement.tagName)" },
+  { "attente": 200, "fenetre": "vue=demarrer", "nom": "e2-demarrer" }
+]

@@ -38,6 +38,7 @@ import './veille'
 import './cartes'
 import './autresNavigateurs'
 import './antiProcrastination'
+import './barreEpingles'
 
 // --- Modes ---
 // MODE_DEV=1 : verrouillage toujours désactivé (développement).

@@ -781,3 +781,15 @@ input[type='date']::-webkit-calendar-picker-indicator {
 .recherche-active .section-reglages:not([data-titre-trouve]):not(:has(.ligne-reglage)) {
   display: none;
 }
+
+/* Menu Démarrer : la recherche est active dès l'ouverture, sans le cadre rectangulaire du focus ;
+   c'est la pastille entière qui s'éclaire doucement */
+.demarrer-recherche input:focus,
+.demarrer-recherche input:focus-visible {
+  outline: none !important;
+}
+.demarrer-recherche:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  transition: box-shadow 0.2s, border-color 0.2s;
+}

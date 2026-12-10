@@ -9,7 +9,7 @@
 import { app, shell } from 'electron'
 import { execFile, spawn, ChildProcessWithoutNullStreams } from 'child_process'
 import { existsSync, readdirSync, statSync } from 'fs'
-import { join, basename, extname } from 'path'
+import { join, basename, dirname, extname } from 'path'
 import { gerer } from './ipc'
 import { modules } from './modules'
 import { reglages } from './reglages'
@@ -172,6 +172,31 @@ function safeCible(lnk: string) {
   }
 }
 
+/**
+ * Lance une appli du menu Démarrer ou de la barre : 'lnk:<raccourci>', 'wos:<logiciel>', 'appx:<AppID>',
+ * 'exe:<programme>' ou 'app:internet'. Un navigateur ouvre toujours sa version supervisée (avec les restrictions).
+ */
+export async function lancerIdDemarrer(id: string) {
+  if (id === 'app:internet') return (await basculerInternet(), { ok: true })
+  if (id.startsWith('exe:')) {
+    const exe = id.slice(4)
+    if (estCibleNavigateur(exe)) return (await ouvrirInternet(undefined, navigateurSupervisablePour(exe)?.id), { ok: true })
+    spawn(exe, [], { cwd: dirname(exe), detached: true, stdio: 'ignore' }).unref()
+    return { ok: true }
+  }
+  if (id.startsWith('wos:')) return lancerLogiciel(id.slice(4))
+  if (id.startsWith('appx:')) {
+    spawn('explorer.exe', ['shell:AppsFolder\\' + id.slice(5)], { detached: true, stdio: 'ignore' }).unref()
+    return { ok: true }
+  }
+  // Chrome, Edge, Firefox… (et leurs applis web) : toujours le navigateur supervisé, avec les restrictions
+  // Edge ouvre Edge, Opera ouvre Opera… (supervisés, profil « WorkOS ») ; Firefox & cie : ton navigateur choisi
+  if (estRaccourciNavigateur(id.slice(4))) return (await ouvrirInternet(undefined, navigateurDuRaccourci(id.slice(4))), { ok: true })
+  const err = await shell.openPath(id.slice(4))
+  if (err) throw new Error(err)
+  return { ok: true }
+}
+
 async function recents() {
   const dossier = join(app.getPath('appData'), 'Microsoft\\Windows\\Recent')
   if (!existsSync(dossier)) return []
@@ -219,20 +244,7 @@ modules.push({
   demarrer({ kiosque }) {
     gerer('demarrer:applis', () => applisDemarrer())
     gerer('demarrer:recents', () => recents())
-    gerer('demarrer:lancer', async (id: string) => {
-      if (id === 'app:internet') return (await basculerInternet(), { ok: true })
-      if (id.startsWith('wos:')) return lancerLogiciel(id.slice(4))
-      if (id.startsWith('appx:')) {
-        spawn('explorer.exe', ['shell:AppsFolder\\' + id.slice(5)], { detached: true, stdio: 'ignore' }).unref()
-        return { ok: true }
-      }
-      // Chrome, Edge, Firefox… (et leurs applis web) : toujours le navigateur supervisé, avec les restrictions
-      // Edge ouvre Edge, Opera ouvre Opera… (supervisés, profil « WorkOS ») ; Firefox & cie : ton navigateur choisi
-      if (estRaccourciNavigateur(id.slice(4))) return (await ouvrirInternet(undefined, navigateurDuRaccourci(id.slice(4))), { ok: true })
-      const err = await shell.openPath(id.slice(4))
-      if (err) throw new Error(err)
-      return { ok: true }
-    })
+    gerer('demarrer:lancer', (id: string) => lancerIdDemarrer(id))
     gerer('demarrer:ouvrir-fichier', (chemin: string) => shell.openPath(chemin))
     gerer('demarrer:epingles', () => kvLire<string[]>('epinglesDemarrer', []))
     // clic droit → « C'est une distraction » / « Ce n'est pas une distraction »

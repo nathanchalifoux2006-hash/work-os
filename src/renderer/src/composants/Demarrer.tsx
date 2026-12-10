@@ -51,6 +51,7 @@ export function Demarrer({ fermer }: { fermer: () => void }) {
   const [sel, setSel] = useState(0)
   const [menu, setMenu] = useState<{ a: App; x: number; y: number } | null>(null)
   const [confirmer, setConfirmer] = useState<string | null>(null)
+  const [dansBarre, setDansBarre] = useState(false)
   const champ = useRef<HTMLInputElement>(null)
   const prenom = useMagasin((e) => e.reglages.prenom)
 
@@ -68,12 +69,18 @@ export function Demarrer({ fermer }: { fermer: () => void }) {
       setConfirmer(null)
       setMenu(null)
       charger()
-      champ.current?.blur()
+      // comme Windows : la recherche est active tout de suite, on tape le nom de l'appli sans prendre la souris
+      setTimeout(() => champ.current?.focus(), 60)
     })
   }, [])
 
-  // Comme Windows : la barre de recherche n'est pas sélectionnée à l'ouverture (pas de curseur qui clignote),
-  // mais taper au clavier écrit dedans directement ; Échap ferme le menu.
+  // Le panneau est recréé à chaque ouverture (animation) : la recherche s'active dès qu'il s'affiche
+  useEffect(() => {
+    const t = setTimeout(() => champ.current?.focus(), 80)
+    return () => clearTimeout(t)
+  }, [])
+
+  // Filet de sécurité : si la recherche a perdu le focus (clic ailleurs dans le menu), taper écrit quand même dedans.
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (document.activeElement === champ.current) return
@@ -88,6 +95,11 @@ export function Demarrer({ fermer }: { fermer: () => void }) {
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   }, [fermer])
+
+  // l'appli du clic droit est-elle déjà épinglée dans la barre du bas ?
+  useEffect(() => {
+    if (menu) api('dock:est-epinglee', menu.a.id).then((v) => setDansBarre(!!v)).catch(() => setDansBarre(false))
+  }, [menu])
 
   const resultats = useMemo(() => {
     if (!q.trim()) return []
@@ -141,7 +153,7 @@ export function Demarrer({ fermer }: { fermer: () => void }) {
   return (
     <div className="h-full flex flex-col" style={{ background: 'color-mix(in srgb, var(--fond) 36%, transparent)' }} onClick={() => setMenu(null)}>
       <div className="p-5 pb-3">
-        <div className="flex items-center gap-3 px-4 h-12 rounded-full" style={{ background: 'var(--piste)', border: '1px solid var(--verre-bord)' }}>
+        <div className="demarrer-recherche flex items-center gap-3 px-4 h-12 rounded-full" style={{ background: 'var(--piste)', border: '1px solid var(--verre-bord)' }}>
           <Icone nom="loupe" taille={17} couleur="var(--texte2)" />
           <input
             ref={champ}
@@ -290,6 +302,16 @@ export function Demarrer({ fermer }: { fermer: () => void }) {
           >
             <button className="border-0 bg-transparent rounded-lg text-left px-3 py-2 text-[13px] hover:bg-[var(--piste)]" onClick={() => epingler(menu.a, !epingles.includes(menu.a.id))}>
               {epingles.includes(menu.a.id) ? 'Désépingler' : 'Épingler au menu'}
+            </button>
+            <button
+              className="border-0 bg-transparent rounded-lg text-left px-3 py-2 text-[13px] hover:bg-[var(--piste)]"
+              onClick={async () => {
+                jouer('coche')
+                await api('dock:epingler-demarrer', menu.a.id, menu.a.nom, menu.a.icone, !dansBarre)
+                setMenu(null)
+              }}
+            >
+              {dansBarre ? 'Désépingler de la barre des tâches' : 'Épingler à la barre des tâches'}
             </button>
             {menu.a.id !== 'app:internet' && (
               <button

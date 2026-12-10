@@ -45,6 +45,9 @@ function charger(w: BrowserWindow) {
 let avecObjectif = false
 let nbConversations = 0
 let widgetsSignature = ''
+/** Fenêtre de la barre (menus natifs posés dessus, applis épinglées). */
+export const fenetreDock = () => (dock && !dock.isDestroyed() ? dock : null)
+
 function largeurDock() {
   // logo + objectif + séparateurs + apps + minuteur et musique
   // + boutons IA, Messages, Réglages et conversations épinglées
@@ -57,7 +60,7 @@ function largeurDock() {
   const boutons = ['internet', 'ia', 'messages', 'reglages'].filter(m).length * 44
   // emplacement du booster de cartes (quand un booster attend)
   const booster = boostersEnAttente() > 0 ? 54 : 0
-  return Math.min(1800, 110 + booster + (m('demarrer') ? 48 : 0) + boutons + widgets + (m('conversations') ? conversations * 42 : 0) + (avecObjectif && m('objectif') ? 210 : 0) + Math.max(1, new Set(toutes.map((o) => (o.chemin || o.exe).toLowerCase())).size) * 54)
+  return Math.min(1800, 110 + booster + (m('demarrer') ? 48 : 0) + boutons + widgets + (m('conversations') ? conversations * 42 : 0) + (avecObjectif && m('objectif') ? 210 : 0) + Math.max(1, new Set([...toutes.map((o) => (o.chemin || o.exe).toLowerCase()), ...((reglages().barreEpingles ?? []) as { cle: string }[]).map((e) => e.cle)]).size) * 54)
 }
 
 /** Barre « verrouillée » (réglage barreFixe) : toute la largeur, toujours visible, place réservée comme la barre de Windows. */
@@ -328,7 +331,7 @@ modules.push({
     setInterval(() => {
       const a = !!etatPartage().session?.objectif?.texte
       const n = (reglages().conversations ?? []).length
-      const w = JSON.stringify([reglages().barreWidgets ?? null, reglages().barreElements ?? null, boostersEnAttente() > 0])
+      const w = JSON.stringify([reglages().barreWidgets ?? null, reglages().barreElements ?? null, boostersEnAttente() > 0, (reglages().barreEpingles ?? []).length])
       if (a !== avecObjectif || n !== nbConversations || w !== widgetsSignature) {
         avecObjectif = a
         nbConversations = n
