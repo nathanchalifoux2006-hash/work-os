@@ -1,0 +1,10 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 500, "js": "window.workos.appeler('reglages:modifier', { barreFixe: true, rapatrierNavigateurs: false, antiProcrastination: false }).then(() => 'barre verrouillée')" },
+  { "attente": 3000, "js": "window.workos.appeler('dock:test-etat').then(e => 'verrouillée, visible : y=' + e.y)" },
+  { "attente": 100, "js": "window.workos.appeler('dock:test-visible', false, true).then(() => 'on la cache (comme devant une vidéo en plein écran)')" },
+  { "attente": 800, "js": "window.workos.appeler('dock:test-etat').then(e => 'cachée : y=' + e.y)" },
+  { "attente": 100, "js": "window.workos.appeler('dock:test-visible', true).then(() => 'on la remontre')" },
+  { "attente": 800, "js": "window.workos.appeler('dock:test-etat').then(e => 'revenue : y=' + e.y)" }
+]

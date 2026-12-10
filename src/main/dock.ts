@@ -70,7 +70,9 @@ export function barreFixe() {
 
 function positions() {
   const zone = screen.getPrimaryDisplay().bounds
-  if (barreFixe()) return { l: zone.width, x: zone.x, yVisible: zone.y + zone.height - HAUTEUR, yCache: zone.y + zone.height - HAUTEUR }
+  // verrouillée : toujours visible… sauf devant une vidéo ou un jeu en plein écran, où elle descend sous l'écran
+  // (sinon elle cache les boutons du lecteur, comme « quitter le plein écran »)
+  if (barreFixe()) return { l: zone.width, x: zone.x, yVisible: zone.y + zone.height - HAUTEUR, yCache: zone.y + zone.height + 4 }
   const l = largeurDock()
   const x = Math.round(zone.x + (zone.width - l) / 2)
   return { l, x, yVisible: zone.y + zone.height - HAUTEUR - MARGE, yCache: zone.y + zone.height + 4 }
@@ -318,7 +320,8 @@ modules.push({
     })
     // Messages, conversations et réglages : fenêtres flottantes (voir flottants.ts)
     gerer('barre:restaurer', () => restaurerBarreWindows())
-    if (process.env.WORKOS_CAPTURE) gerer('dock:test-visible', (v: boolean) => (testForce = v, definirVisible(v)))
+    if (process.env.WORKOS_CAPTURE) gerer('dock:test-visible', (v: boolean, garder?: boolean) => ((testForce = v || !!garder), definirVisible(v)))
+    if (process.env.WORKOS_CAPTURE) gerer('dock:test-etat', () => ({ fg: fenetreCourante(), gardes: [...gardes], visible, testForce, arriere: enArrierePlan(), y: dock?.getBounds().y }))
     // En mode kiosque il n'y a pas de barre Windows (le bureau est remplacé) ; dans les tests automatiques on n'y touche pas.
     // Verre acrylique clair pour les thèmes clairs, foncé pour les thèmes sombres
     const majTheme = () => {
