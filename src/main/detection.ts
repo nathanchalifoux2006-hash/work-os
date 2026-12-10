@@ -153,6 +153,26 @@ export function versionsUnreal(epic: InstallEpic[]): VersionUnreal[] {
   return res.sort((a, b) => parseFloat(b.version) - parseFloat(a.version))
 }
 
+/** Version d'Unreal ouverte le plus récemment (journal de %LOCALAPPDATA%\\UnrealEngine\\<version> écrit en dernier). */
+function derniereVersionUtilisee(v: VersionUnreal[]): VersionUnreal | null {
+  const base = join(process.env.LOCALAPPDATA || '', 'UnrealEngine')
+  let meilleure: VersionUnreal | null = null
+  let t = 0
+  for (const x of v) {
+    const m = /^(\d+\.\d+)/.exec(x.version)
+    if (!m) continue
+    try {
+      // son journal est réécrit à chaque ouverture de l'éditeur
+      const d = Math.max(...[join(base, m[1], 'Saved', 'Logs'), join(base, m[1])].map((c) => (existsSync(c) ? statSync(c).mtimeMs : 0)))
+      if (!d) continue
+      if (d > t) (t = d), (meilleure = x)
+    } catch {
+      /* jamais ouverte */
+    }
+  }
+  return meilleure
+}
+
 function exeUefn(epic: InstallEpic[]): string | null {
   for (const i of epic) {
     if (!/fortnite/i.test(i.AppName) && !/fortnite/i.test(i.InstallLocation)) continue
@@ -274,7 +294,8 @@ async function faireScan(): Promise<ResultatScan> {
       if (v.length) {
         d.installe = true
         d.versions = v
-        d.cible = v[0].exe
+        // par défaut : la version que tu as utilisée en dernier (pas forcément la plus récente installée)
+        d.cible = (derniereVersionUtilisee(v) ?? v[0]).exe
         d.typeCible = 'exe'
       }
     } else if (l.special === 'uefn') {

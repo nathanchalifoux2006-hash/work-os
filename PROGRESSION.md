@@ -18,7 +18,7 @@ Dépôt privé : https://github.com/nathanchalifoux2006-hash/work-os. Chaque mis
 
 ### Comment lancer l’app
 
-- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.7.8.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
+- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.7.9.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
 - **Version de développement** : dans ce dossier, `npm run dev` (verrouillage toujours désactivé).
 
 ### Ce que tu dois faire toi-même
@@ -339,6 +339,8 @@ Processeur au repos : **0,0 %** (mesuré). Les menus Démarrer et Centre de cont
 
 **Correctif 1.7.8** : **la barre verrouillée s’efface devant une vidéo en plein écran** (LinkedIn, YouTube, jeu…). WorkOS voyait bien le plein écran, mais la barre verrouillée n’avait nulle part où se cacher : elle restait par-dessus les boutons du lecteur (impossible de quitter le plein écran). Elle descend maintenant sous l’écran et revient dès que tu quittes le plein écran.
 
+**Correctif 1.7.9** : **une appli figée ne bloque plus WorkOS**. WorkOS demande la liste des fenêtres, la musique en cours… à un petit programme d’aide, une demande à la fois : une appli « Ne répond pas » (Discord ce jour-là) pouvait le bloquer, et la barre affichait « Aucun logiciel ouvert », la musique ne répondait plus. Il est maintenant relancé tout seul après 15 s sans réponse. **UEFN se lance par le lanceur Epic** (comme ton raccourci du bureau) : lancé directement, il n’avait pas ta connexion Epic et restait bloqué au démarrage, sans fenêtre. **Unreal Engine s’ouvre dans la version que tu as utilisée en dernier** (la 5.6) au lieu de la plus récente installée. **« Claude » dans le menu Démarrer ouvre l’appli Claude** au lieu du site claude.ai.
+
 ## Version 1.3 — fluidité du travail, Windows en arrière-plan
 
 | Ta demande | Ce qui a été fait |
@@ -402,7 +404,7 @@ Corrigé aussi : cadre visible sur les bords des fenêtres en verre (taille de l
 - Squelettes de chargement dans Fichiers ; Échap ferme d’abord la fenêtre ouverte ; « Réduire les animations » de Windows respecté.
 - Processeur après la finition : 0,1 % au repos, 1,0 % en activité (inchangé).
 
-Installateur : `dist\WorkOS-Installation-1.7.8.exe` (installe par-dessus, tes données sont gardées).
+Installateur : `dist\WorkOS-Installation-1.7.9.exe` (installe par-dessus, tes données sont gardées).
 
 **Correctif 1.2.1** : fermer la fenêtre de WorkOS (X, Alt+F4) laissait la barre WorkOS seule à l’écran, le logo ne répondait plus et la barre des tâches Windows restait cachée. Maintenant, fermer la fenêtre passe par « Tu veux vraiment quitter ? » (mot de passe, verrou de session), et si la fenêtre disparaît quand même, WorkOS se ferme proprement et remet la barre des tâches. Plus de barre de titre dans la version installée, retour automatique en plein écran, et l’affichage se recharge s’il plante. Arrêter ou déconnecter Windows n’est jamais bloqué.
 

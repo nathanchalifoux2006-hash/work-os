@@ -15,7 +15,7 @@ import { modules } from './modules'
 import { reglages } from './reglages'
 import { kvLire, kvEcrire } from './db'
 import { resultatScan } from './detection'
-import { lancerLogiciel } from './lanceur'
+import { lancerLogiciel, lancerUefn } from './lanceur'
 import { dossierScripts } from './chemins'
 import { montrerDock } from './dock'
 import { basculerFlottant } from './flottants'
@@ -181,6 +181,8 @@ export async function lancerIdDemarrer(id: string) {
   if (id.startsWith('exe:')) {
     const exe = id.slice(4)
     if (estCibleNavigateur(exe)) return (await ouvrirInternet(undefined, navigateurSupervisablePour(exe)?.id), { ok: true })
+    // UEFN (épinglé dans la barre) : par le lanceur Epic, sinon il reste bloqué sans ta connexion
+    if (/unrealeditorfortnite/i.test(basename(exe))) return lancerUefn(exe)
     spawn(exe, [], { cwd: dirname(exe), detached: true, stdio: 'ignore' }).unref()
     return { ok: true }
   }

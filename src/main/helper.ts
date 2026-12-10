@@ -19,13 +19,41 @@ let proc: ChildProcessWithoutNullStreams | null = null
 let tampon = ''
 let compteur = 0
 const attentes = new Map<string, { ok: (v: any) => void; minuteur: NodeJS.Timeout }>()
+// Chien de garde : le script traite les demandes une par une. Si l'une reste bloquée (appli figée, « Ne répond
+// pas », comme Discord), toutes les suivantes attendent : plus d'applis dans la barre, plus de musique.
+// Une demande sans aucune réponse du script depuis 15 s (les plus longues prennent 10 s) : on le relance.
+let attenteDepuis: number | null = null
+let garde: NodeJS.Timeout | null = null
+function surveillerHelper() {
+  if (garde) return
+  garde = setInterval(() => {
+    if (!proc || attenteDepuis === null || Date.now() - attenteDepuis < 15_000) return
+    console.error('[fenetres.ps1] bloqué depuis 15 s : relancé')
+    attenteDepuis = null
+    const p = proc
+    proc = null
+    tampon = ''
+    for (const [, a] of attentes) (clearTimeout(a.minuteur), a.ok(null))
+    attentes.clear()
+    try {
+      p.kill()
+    } catch {
+      /* déjà arrêté */
+    }
+  }, 3000)
+  garde.unref()
+}
 
 function demarrer() {
   if (proc) return
+  surveillerHelper()
+  attenteDepuis = null
   const script = join(dossierScripts(), 'fenetres.ps1')
-  proc = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', script], { windowsHide: true })
-  proc.stdout.setEncoding('utf8')
-  proc.stdout.on('data', (d: string) => {
+  const p = (proc = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', script], { windowsHide: true }))
+  p.stdout.setEncoding('utf8')
+  p.stdout.on('data', (d: string) => {
+    if (proc !== p) return // ancien script, relancé entre-temps
+    attenteDepuis = null
     tampon += d
     let i: number
     while ((i = tampon.indexOf('\n')) >= 0) {
@@ -45,8 +73,9 @@ function demarrer() {
       }
     }
   })
-  proc.stderr.on('data', (d) => console.error('[fenetres.ps1]', String(d).trim()))
-  proc.on('exit', () => {
+  p.stderr.on('data', (d) => console.error('[fenetres.ps1]', String(d).trim()))
+  p.on('exit', () => {
+    if (proc !== p) return
     proc = null
     for (const [, a] of attentes) a.ok(null)
     attentes.clear()
@@ -62,6 +91,7 @@ function demander<T>(cmd: string, delai = 4000): Promise<T | null> {
       attentes.delete(id)
       ok(null)
     }, delai)
+    if (attenteDepuis === null) attenteDepuis = Date.now()
     attentes.set(id, { ok, minuteur })
     proc!.stdin.write(`${id} ${cmd}\n`)
   })

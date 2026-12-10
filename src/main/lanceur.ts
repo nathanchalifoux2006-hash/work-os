@@ -2,7 +2,8 @@
 
 import { spawn } from 'child_process'
 import { dirname, extname } from 'path'
-import { existsSync } from 'fs'
+import { existsSync, readdirSync, readFileSync } from 'fs'
+import { join } from 'path'
 import { shell } from 'electron'
 import { resultatScan, exeVersLogiciel } from './detection'
 import { listerFenetres } from './helper'
@@ -41,6 +42,37 @@ function lancerAppx(appId: string): ResultatLancement {
   }
 }
 
+/**
+ * Lien du lanceur Epic Games pour une appli installée (ex. « Fortnite_Studio » = UEFN), comme les raccourcis
+ * qu'Epic pose sur le bureau. UEFN a besoin de ta connexion Epic : lancé directement, il reste bloqué au démarrage.
+ */
+export function lienEpic(appName: string): string | null {
+  const dossier = join(process.env.ProgramData || 'C:\\ProgramData', 'Epic', 'EpicGamesLauncher', 'Data', 'Manifests')
+  try {
+    for (const f of readdirSync(dossier)) {
+      if (!f.endsWith('.item')) continue
+      try {
+        const m = JSON.parse(readFileSync(join(dossier, f), 'utf8'))
+        if (m.AppName === appName && m.CatalogNamespace && m.CatalogItemId)
+          return `com.epicgames.launcher://apps/${m.CatalogNamespace}%3A${m.CatalogItemId}%3A${appName}?action=launch&silent=true`
+      } catch {
+        /* manifeste illisible */
+      }
+    }
+  } catch {
+    /* lanceur Epic absent */
+  }
+  return null
+}
+
+/** UEFN passe par le lanceur Epic (connexion) ; sinon, lancé directement. */
+export function lancerUefn(exe: string): ResultatLancement {
+  const lien = lienEpic('Fortnite_Studio')
+  if (!lien) return lancerExe(exe)
+  shell.openExternal(lien).catch((e) => console.error('[lanceur] UEFN', e))
+  return { ok: true }
+}
+
 export function trouverLogiciel(id: string): LogicielDetecte | undefined {
   return resultatScan()?.logiciels.find((l) => l.id === id)
 }
@@ -70,7 +102,7 @@ export async function lancerLogiciel(id: string, version?: string): Promise<Resu
       return { ok: true }
     }
   }
-  const r = l.typeCible === 'appx' ? lancerAppx(l.cible) : lancerExe(version && l.versions ? (l.versions.find((v) => v.version === version)?.exe ?? l.cible) : l.cible)
+  const r = l.typeCible === 'appx' ? lancerAppx(l.cible) : l.id === 'uefn' ? lancerUefn(l.cible) : lancerExe(version && l.versions ? (l.versions.find((v) => v.version === version)?.exe ?? l.cible) : l.cible)
   if (r.ok) mettreDevantQuandPret(l.aliasDe ?? l.id)
   return r
 }
@@ -93,7 +125,8 @@ export function lancerFichier(fichier: string, logicielId?: string | null, versi
   }
   if (ext === '.uefnproject') {
     const u = trouverLogiciel('uefn')
-    if (u?.cible) return devant(lancerExe(u.cible, [fichier]), 'uefn')
+    // le projet s'ouvre depuis UEFN (sa liste de projets) : lancé sans le lanceur Epic, il resterait bloqué
+    if (u?.cible) return devant(lancerUefn(u.cible), 'uefn')
   }
   if (l?.installe && l.typeCible === 'exe' && l.cible) return devant(lancerExe(l.cible, [fichier]), l.id)
   // sinon : programme associé par Windows

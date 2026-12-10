@@ -2311,7 +2311,13 @@
         "refs"
       ],
       "exe": [],
-      "motsCles": [],
+      "motsCles": [
+        "claude"
+      ],
+      "exclure": [
+        "claude code",
+        "claude monet"
+      ],
       "chemins": [],
       "logo": "claude",
       "web": "https://claude.ai",
