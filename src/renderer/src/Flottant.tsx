@@ -2,7 +2,7 @@
 // Elles s'affichent par-dessus ton logiciel, sans passer par l'accueil de WorkOS.
 
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion, useAnimationControls } from 'framer-motion'
 import { api, basculerModeNuit, ecouter } from './lib/api'
 import { reglerSons, jouer } from './lib/sons'
 import { lire, maj, useMagasin } from './lib/store'
@@ -30,6 +30,7 @@ export function Flottant({ vue }: { vue: 'centre' | 'messages' | 'demarrer' | 'm
   const reglages = useMagasin((e) => e.reglages)
   const theme = useMagasin((e) => e.theme)
   const [cle, setCle] = useState(0)
+  const anim = useAnimationControls()
 
   useEffect(() => {
     document.documentElement.style.background = 'transparent'
@@ -38,10 +39,19 @@ export function Flottant({ vue }: { vue: 'centre' | 'messages' | 'demarrer' | 'm
     const off = [
       ecouter('etat', (e) => maj({ etat: e })),
       ecouter('reglages', (r) => maj({ reglages: r })),
-      // à chaque ouverture : petite animation d'entrée, comme un menu du Mac
-      ecouter('flottant:ouvert', () => (jouer('pop'), setCle((c) => c + 1)))
+      // à chaque ouverture : le contenu est déjà là (pas reconstruit), il glisse juste un peu vers le haut.
+      // Avant, l'ancien contenu s'effaçait puis le nouveau apparaissait : un rectangle vide clignotait.
+      ecouter('flottant:ouvert', () => {
+        jouer('pop')
+        setCle((c) => c + 1)
+        anim.set({ y: 12, scale: 0.985 })
+        anim.start({ y: 0, scale: 1, transition: { type: 'spring', stiffness: 520, damping: 36 } })
+      })
     ]
-    return () => off.forEach((f) => f())
+    // fenêtre cachée : le contenu se met déjà en position de départ, la prochaine ouverture ne saute pas
+    const cachee = () => document.visibilityState === 'hidden' && anim.set({ y: 12, scale: 0.985 })
+    document.addEventListener('visibilitychange', cachee)
+    return () => (off.forEach((f) => f()), document.removeEventListener('visibilitychange', cachee))
   }, [])
   useEffect(() => appliquerTheme(), [reglages, theme])
   // Centre de contrôle : la fenêtre prend la hauteur de son contenu
@@ -62,8 +72,8 @@ export function Flottant({ vue }: { vue: 'centre' | 'messages' | 'demarrer' | 'm
       {vue === 'messages' && <Panneau type="messages" ouvert integre />}
       {/* Musique : jamais rechargée non plus, elle continue de jouer quand la fenêtre est cachée */}
       {vue === 'musique' && <Panneau type="musique" ouvert integre />}
-      {vue !== 'messages' && vue !== 'musique' && <AnimatePresence mode="wait">
-        <motion.div key={cle} className="h-full" initial={{ opacity: 0, y: 14, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 460, damping: 34 }}>
+      {vue !== 'messages' && vue !== 'musique' && (
+        <motion.div className="h-full" animate={anim} style={{ transformOrigin: '50% 100%' }}>
           {vue === 'centre' && (
             <CentreControle
               integre
@@ -76,7 +86,7 @@ export function Flottant({ vue }: { vue: 'centre' | 'messages' | 'demarrer' | 'm
           )}
           {vue === 'demarrer' && <Demarrer fermer={fermer} />}
         </motion.div>
-      </AnimatePresence>}
+      )}
       <InfoBulles />
     </div>
   )

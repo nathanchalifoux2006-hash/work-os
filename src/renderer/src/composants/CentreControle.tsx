@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Curseur } from './Verre'
 import { Icone } from './Icone'
-import { api } from '../lib/api'
+import { api, ecouter } from '../lib/api'
 import { jouer } from '../lib/sons'
 import { maj, useMagasin } from '../lib/store'
 import type { useEtatSysteme } from './BarreHaut'
@@ -60,7 +60,7 @@ export function CentreControle({ sys, fermer, quitter, ouvrirReglages, basculerN
           ? { background: 'color-mix(in srgb, var(--fond) 38%, transparent)' }
           : { top: pos.top, right: pos.right, transformOrigin: 'top right', width: 360, maxHeight: `calc(100vh - ${pos.top + 16}px)`, overflowY: 'auto', borderRadius: 26, background: 'linear-gradient(165deg, color-mix(in srgb, var(--fond) 62%, transparent), color-mix(in srgb, var(--fond) 78%, transparent))', backdropFilter: 'blur(40px) saturate(190%)' }
       }
-      initial={{ opacity: 0, y: integre ? 14 : -10, scale: 0.97 }}
+      initial={integre ? false : { opacity: 0, y: -10, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: integre ? 14 : -10, scale: 0.97 }}
       transition={{ type: 'spring', stiffness: 420, damping: 30 }}
@@ -212,6 +212,7 @@ function AppsEnFond() {
   const charger = () => api('appsfond:liste').then(setListe).catch(() => setListe([]))
   useEffect(() => {
     charger()
+    return ecouter('flottant:ouvert', () => (setOuvert(false), charger()))
   }, [])
   const actives = (liste ?? []).filter((a) => a.ouvert)
   const total = actives.reduce((s, a) => s + a.memoireMo, 0)
@@ -284,6 +285,8 @@ function CommandesRapides() {
   const charger = () => api('systeme:rapides').then(setR).catch(() => setR({ radios: [], luminosite: null, themeSombre: false }))
   useEffect(() => {
     charger()
+    // le panneau n'est plus reconstruit à chaque ouverture : on relit l'état (Bluetooth…) à l'ouverture
+    return ecouter('flottant:ouvert', charger)
   }, [])
   const radio = (t: string) => r?.radios.find((x) => x.type === t)
   const bt = radio('Bluetooth')
