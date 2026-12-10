@@ -1,4 +1,5 @@
-// Signature VMP (Verified Media Path) de WorkOS, après l'empaquetage et avant l'installateur (electron-builder « afterPack »).
+// Signature VMP (Verified Media Path) de WorkOS, avant l'installateur (electron-builder « afterSign »).
+// Pas « afterPack » : electron-builder modifie ensuite WorkOS.exe (icône, version), ce qui rendait la signature invalide.
 // Spotify refuse les licences Widevine d'une app non signée : chaque morceau saute puis la lecture se bloque sans son.
 // Service gratuit de castLabs (EVS). Une seule fois, crée le compte : python -m castlabs_evs.account signup
 // Ensuite chaque « npm run dist » signe WorkOS tout seul.

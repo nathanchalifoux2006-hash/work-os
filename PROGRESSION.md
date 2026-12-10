@@ -18,7 +18,7 @@ Dépôt privé : https://github.com/nathanchalifoux2006-hash/work-os. Chaque mis
 
 ### Comment lancer l’app
 
-- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.7.1.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
+- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.7.2.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
 - **Version de développement** : dans ce dossier, `npm run dev` (verrouillage toujours désactivé).
 
 ### Ce que tu dois faire toi-même
@@ -318,6 +318,8 @@ Processeur au repos : **0,0 %** (mesuré). Les menus Démarrer et Centre de cont
 
 **Correctif 1.7.1** : **Spotify saute tous les morceaux puis joue sans son : vraie cause trouvée**. Spotify exige une app « signée VMP » (certification Widevine) : WorkOS ne l’était pas, donc le serveur de Spotify refusait la licence de chaque morceau. WorkOS est maintenant signé par le service gratuit de castLabs (EVS) à chaque `npm run dist` (scripts/signer-vmp.cjs ; compte créé une fois avec `python -m castlabs_evs.account signup`, le build s’arrête si la signature manque). Le journal de la musique note aussi la réponse du serveur de licences (« licence DRM : HTTP … »).
 
+**Correctif 1.7.2** : **la signature VMP de la 1.7.1 était cassée** (journal : « licence DRM : HTTP 403 » pour chaque morceau). electron-builder modifiait WorkOS.exe (icône, version) après la signature. Elle est maintenant faite à l’étape « afterSign », la dernière avant l’installateur : vérifiée valide dans le paquet final.
+
 ## Version 1.3 — fluidité du travail, Windows en arrière-plan
 
 | Ta demande | Ce qui a été fait |
@@ -381,7 +383,7 @@ Corrigé aussi : cadre visible sur les bords des fenêtres en verre (taille de l
 - Squelettes de chargement dans Fichiers ; Échap ferme d’abord la fenêtre ouverte ; « Réduire les animations » de Windows respecté.
 - Processeur après la finition : 0,1 % au repos, 1,0 % en activité (inchangé).
 
-Installateur : `dist\WorkOS-Installation-1.7.1.exe` (installe par-dessus, tes données sont gardées).
+Installateur : `dist\WorkOS-Installation-1.7.2.exe` (installe par-dessus, tes données sont gardées).
 
 **Correctif 1.2.1** : fermer la fenêtre de WorkOS (X, Alt+F4) laissait la barre WorkOS seule à l’écran, le logo ne répondait plus et la barre des tâches Windows restait cachée. Maintenant, fermer la fenêtre passe par « Tu veux vraiment quitter ? » (mot de passe, verrou de session), et si la fenêtre disparaît quand même, WorkOS se ferme proprement et remet la barre des tâches. Plus de barre de titre dans la version installée, retour automatique en plein écran, et l’affichage se recharge s’il plante. Arrêter ou déconnecter Windows n’est jamais bloqué.
 
