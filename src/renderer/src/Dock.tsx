@@ -32,6 +32,7 @@ export function Dock() {
   const [apps, setApps] = useState<AppOuverte[]>([])
   const [survol, setSurvol] = useState<number | null>(null)
   const minuterieApercu = useRef(0)
+  const minuterieGlisse = useRef<number | undefined>(undefined)
   const p = useMagasin((e) => e.etat?.pomodoro)
   const morceau = useMagasin((e) => e.etat?.morceau)
   const objectif = useMagasin((e) => e.etat?.session?.objectif?.texte)
@@ -211,6 +212,22 @@ export function Dock() {
                 clearTimeout(minuterieApercu.current)
                 api('dock:apercu-fin')
               }}
+            
+              // Glisser un fichier (image depuis Chrome…) sur l'icône : après un court arrêt, l'appli passe devant
+              // pour que tu y déposes le fichier (comme la barre des tâches de Windows)
+              onDragEnter={(e) => {
+                if (e.currentTarget.contains(e.relatedTarget as Node)) return
+                jouer('tick')
+                clearTimeout(minuterieGlisse.current)
+                const cible = fenetres.find((f) => f.actif) ?? fenetres[fenetres.length - 1]
+                minuterieGlisse.current = window.setTimeout(() => (jouer('pop'), api('dock:aller', cible.hwnd)), 550)
+              }}
+              onDragLeave={(e) => {
+                if (e.currentTarget.contains(e.relatedTarget as Node)) return
+                setSurvol(null)
+                clearTimeout(minuterieGlisse.current)
+              }}
+              onDrop={() => clearTimeout(minuterieGlisse.current)}
             >
               <motion.button
                 className="border-0 p-0 rounded-[13px] flex items-center justify-center overflow-hidden"

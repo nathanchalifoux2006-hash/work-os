@@ -1,0 +1,8 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 1500, "js": "window.workos.appeler('dock:test-visible', true).then(() => 'ok')" },
+  { "attente": 12000, "fenetre": "dock", "js": "(() => { const b = [...document.querySelectorAll('button')].find(x => /chrome/i.test(x.getAttribute('aria-label') || '')); if (!b) return 'aucune icône'; window.__vu = 0; b.parentElement.addEventListener('dragenter', () => window.__vu++); b.parentElement.dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() })); return 'glisser sur ' + b.getAttribute('aria-label') + ' / natif vu : ' + window.__vu })()" },
+  { "attente": 300, "fenetre": "dock", "js": "'croix de survol : ' + !!document.querySelector('[aria-label=\"Fermer Google Chrome\"]')" },
+  { "attente": 3000, "js": "'fin'" }
+]

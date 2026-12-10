@@ -18,7 +18,7 @@ Dépôt privé : https://github.com/nathanchalifoux2006-hash/work-os. Chaque mis
 
 ### Comment lancer l’app
 
-- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.7.3.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
+- **Version installable** : double-clique sur `dist\WorkOS-Installation-1.7.4.exe` (Windows peut dire « Windows a protégé votre ordinateur » → « Informations complémentaires » → « Exécuter quand même », l’app n’étant pas signée).
 - **Version de développement** : dans ce dossier, `npm run dev` (verrouillage toujours désactivé).
 
 ### Ce que tu dois faire toi-même
@@ -325,6 +325,8 @@ Processeur au repos : **0,0 %** (mesuré). Les menus Démarrer et Centre de cont
 - **Chrome de WorkOS : comptes et mots de passe**. Son profil « WorkOS » était vide. Copier ton profil habituel ne marche pas (Chrome chiffre cookies et mots de passe avec une clé liée à ce profil : testé, 0 cookie lisible). WorkOS propose donc, à l’ouverture, de connecter ce Chrome à ton compte Google (page de synchronisation ouverte toute seule, au plus une fois par jour) : tes mots de passe enregistrés reviennent, et ce que tu enregistres ensuite y reste. Bouton « Me connecter » dans Réglages → Réseau et Internet → Navigateur (Edge : compte Microsoft, Brave : sa synchronisation).
 - **Menu Démarrer** : la barre de recherche n’est plus sélectionnée toute seule à l’ouverture ; taper au clavier écrit dedans, comme dans Windows.
 
+**Version 1.7.4** : **glisser un fichier sur une appli de la barre la fait passer devant**, comme dans Windows. Exemple : une image depuis Chrome, tu la glisses sur l’icône de Photoshop, tu attends une demi-seconde, Photoshop passe au premier plan et tu déposes l’image dans ton projet.
+
 ## Version 1.3 — fluidité du travail, Windows en arrière-plan
 
 | Ta demande | Ce qui a été fait |
@@ -388,7 +390,7 @@ Corrigé aussi : cadre visible sur les bords des fenêtres en verre (taille de l
 - Squelettes de chargement dans Fichiers ; Échap ferme d’abord la fenêtre ouverte ; « Réduire les animations » de Windows respecté.
 - Processeur après la finition : 0,1 % au repos, 1,0 % en activité (inchangé).
 
-Installateur : `dist\WorkOS-Installation-1.7.3.exe` (installe par-dessus, tes données sont gardées).
+Installateur : `dist\WorkOS-Installation-1.7.4.exe` (installe par-dessus, tes données sont gardées).
 
 **Correctif 1.2.1** : fermer la fenêtre de WorkOS (X, Alt+F4) laissait la barre WorkOS seule à l’écran, le logo ne répondait plus et la barre des tâches Windows restait cachée. Maintenant, fermer la fenêtre passe par « Tu veux vraiment quitter ? » (mot de passe, verrou de session), et si la fenêtre disparaît quand même, WorkOS se ferme proprement et remet la barre des tâches. Plus de barre de titre dans la version installée, retour automatique en plein écran, et l’affichage se recharge s’il plante. Arrêter ou déconnecter Windows n’est jamais bloqué.
 

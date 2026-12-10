@@ -1,0 +1,6 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 8000, "js": "window.workos.appeler('dock:aller', 1509838).then((r) => 'aller : ' + JSON.stringify(r))" },
+  { "attente": 3000, "js": "'fin'" }
+]
