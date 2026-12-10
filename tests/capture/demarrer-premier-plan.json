@@ -1,0 +1,9 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 1500, "js": "window.workos.appeler('dock:test-visible', true).then(() => window.workos.appeler('demarrer:lancer', 'exe:C:/Windows/System32/notepad.exe')).then(() => 'bloc-notes lancé')" },
+  { "attente": 9000, "js": "'WorkOS a le focus avant : ' + document.hasFocus()" },
+  { "attente": 100, "js": "window.workos.appeler('flottant:basculer', 'demarrer').then(() => 'menu ouvert')" },
+  { "attente": 700, "fenetre": "vue=demarrer", "js": "'menu : focus=' + document.hasFocus() + ' champ=' + document.activeElement.tagName" },
+  { "attente": 100, "nom": "p1" }
+]

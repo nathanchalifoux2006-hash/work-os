@@ -10,6 +10,7 @@ import { Icone } from './composants/Icone'
 interface Apercu {
   hwnd: number
   titre: string
+  forcable?: boolean
   image?: string
 }
 
@@ -61,6 +62,18 @@ export function Apercus() {
             >
               <Icone nom="fermer" taille={10} couleur="#fff" epaisseur={3} />
             </button>
+            {/* logiciel bloqué qui ignore le ✕ : arrêter son processus (comme « Fin de tâche ») */}
+            {a.forcable && (
+              <button
+                className="absolute bottom-[14px] left-1/2 -translate-x-1/2 h-7 px-3 rounded-full border-0 items-center gap-[6px] hidden group-hover:flex text-[11.5px] font-semibold text-white whitespace-nowrap"
+                style={{ background: 'rgba(232,54,79,.95)', boxShadow: '0 4px 14px -4px rgba(232,54,79,.7)' }}
+                aria-label={`Forcer la fermeture de ${a.titre}`}
+                onClick={(e) => (e.stopPropagation(), jouer('whoosh'), api('apercu:forcer', a.hwnd))}
+              >
+                <Icone nom="fermer" taille={9} couleur="#fff" epaisseur={3} />
+                Forcer la fermeture
+              </button>
+            )}
           </div>
         ))}
       </motion.div>

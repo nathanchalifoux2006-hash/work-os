@@ -10,7 +10,7 @@ import { modules } from './modules'
 import { zoneDock, garderDock } from './dock'
 import { montrerAccueil } from './fenetres'
 import { diffuser } from './etat'
-import { focusFenetre } from './helper'
+import { fenetreActive, focusFenetre } from './helper'
 import { fenetreCourante } from './surveillance'
 
 type Vue = 'centre' | 'messages' | 'demarrer' | 'musique'
@@ -76,13 +76,19 @@ export function ouvrirFlottant(vue: Vue) {
     w.show()
     w.focus()
     w.webContents.send('flottant:ouvert', vue)
-    // Windows refuse parfois le premier plan à une fenêtre ouverte depuis la barre : on insiste (sinon
-    // la fenêtre ne saurait jamais qu'on a cliqué ailleurs et resterait affichée)
-    setTimeout(() => {
-      if (w.isDestroyed() || w.isFocused() || !w.isVisible()) return
-      const b = w.getNativeWindowHandle()
-      focusFenetre(b.length >= 8 ? Number(b.readBigUInt64LE(0)) : b.readUInt32LE(0)).catch(() => {})
-    }, 150)
+    // Windows refuse souvent le premier plan à une fenêtre ouverte depuis la barre ou la touche Windows :
+    // elle s'affiche, mais le clavier reste dans l'appli d'avant (on tape dans la recherche de l'Explorateur…).
+    // Electron croit alors avoir le focus : on vérifie la vraie fenêtre au premier plan et on la force.
+    const b = w.getNativeWindowHandle()
+    const hwnd = b.length >= 8 ? Number(b.readBigUInt64LE(0)) : b.readUInt32LE(0)
+    const forcer = () => {
+      if (w.isDestroyed() || !w.isVisible()) return
+      fenetreActive()
+        .then((fg) => fg?.hwnd !== hwnd && focusFenetre(hwnd).then(() => !w.isDestroyed() && w.webContents.send('flottant:focus', vue)))
+        .catch(() => {})
+    }
+    forcer()
+    setTimeout(forcer, 160)
     surveiller(vue, w)
   }
   if (w.webContents.isLoading()) w.webContents.once('did-finish-load', montrer)

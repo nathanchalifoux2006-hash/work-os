@@ -14,6 +14,7 @@ public static class ToucheWindows {
   [DllImport("user32.dll")] static extern IntPtr CallNextHookEx(IntPtr h, int n, IntPtr w, IntPtr l);
   [DllImport("kernel32.dll")] static extern IntPtr GetModuleHandle(string n);
   [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+  [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int pid);
   [DllImport("user32.dll")] static extern int GetMessage(out MSG m, IntPtr h, uint a, uint b);
   [StructLayout(LayoutKind.Sequential)] struct MSG { public IntPtr h; public uint m; public IntPtr w; public IntPtr l; public uint t; public int x; public int y; }
   [StructLayout(LayoutKind.Sequential)] struct KBD { public uint vk; public uint scan; public uint flags; public uint time; public UIntPtr extra; }
@@ -39,6 +40,7 @@ public static class ToucheWindows {
               keybd_event(0xE8, 0, 0, UIntPtr.Zero);
               keybd_event(0xE8, 0, 2, UIntPtr.Zero);
               keybd_event((byte)k.vk, 0, 2, UIntPtr.Zero);
+              AllowSetForegroundWindow(-1); // WorkOS a le droit de passer devant (son menu prend le clavier)
               Console.WriteLine("WIN");
               Console.Out.Flush();
               return (IntPtr)1; // le vrai relachement est absorbe (remplace par celui injecte)

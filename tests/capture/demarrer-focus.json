@@ -6,7 +6,5 @@
   { "attente": 1200, "fenetre": "vue=demarrer", "js": "'1re ouverture : ' + document.activeElement.tagName" },
   { "attente": 300, "js": "window.workos.appeler('flottant:basculer', 'demarrer').then(() => window.workos.appeler('flottant:basculer', 'demarrer')).then(() => 'rouvert')" },
   { "attente": 1200, "fenetre": "vue=demarrer", "js": "'2e ouverture : ' + document.activeElement.tagName" },
-  { "attente": 200, "fenetre": "vue=demarrer", "nom": "f1" },
-  { "attente": 500, "fenetre": "dock", "js": "(() => { const ordre = () => [...document.querySelectorAll('button[aria-label]')].map(b => b.getAttribute('aria-label')).filter(n => !/^(Menu|Revenir|Internet|Assistant|Messages|Centre|Fermer)/.test(n)).slice(0, 5).join(', '); const avant = ordre(); const btn = (n) => [...document.querySelectorAll('button[aria-label]')].find(b => b.getAttribute('aria-label') === n); const noms = avant.split(', '); const src = btn(noms[2]).parentElement; const dst = btn(noms[0]).parentElement.parentElement; const dt = new DataTransfer(); src.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt })); dst.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt })); dst.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt })); window.__avant = avant; return 'avant : ' + avant })()" },
-  { "attente": 800, "fenetre": "dock", "js": "'après : ' + [...document.querySelectorAll('button[aria-label]')].map(b => b.getAttribute('aria-label')).filter(n => !/^(Menu|Revenir|Internet|Assistant|Messages|Centre|Fermer)/.test(n)).slice(0, 5).join(', ')" }
+  { "attente": 200, "fenetre": "vue=demarrer", "nom": "f1" }
 ]

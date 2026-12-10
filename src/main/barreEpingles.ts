@@ -8,6 +8,7 @@
 
 import { app, BrowserWindow, Menu, shell } from 'electron'
 import { resultatScan } from './detection'
+import { forcerFermeture, peutForcer } from './forcerFermeture'
 import { gerer } from './ipc'
 import { modules } from './modules'
 import { reglages, modifierReglages } from './reglages'
@@ -104,7 +105,9 @@ modules.push({
         ...(d.hwnds.length
           ? ([
               { type: 'separator' },
-              { label: d.hwnds.length > 1 ? 'Fermer toutes les fenêtres' : 'Fermer la fenêtre', click: () => d.hwnds.forEach((h) => fermerFenetre(h)) }
+              { label: d.hwnds.length > 1 ? 'Fermer toutes les fenêtres' : 'Fermer la fenêtre', click: () => d.hwnds.forEach((h) => fermerFenetre(h)) },
+              // logiciel bloqué (« Ne répond pas ») : arrêter son processus, comme « Fin de tâche »
+              { label: 'Forcer la fermeture', enabled: d.hwnds.some(peutForcer), click: () => forcerFermeture(d.hwnds.find(peutForcer)!) }
             ] as Electron.MenuItemConstructorOptions[])
           : [])
       ])

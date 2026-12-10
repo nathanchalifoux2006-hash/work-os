@@ -3,7 +3,7 @@
 // Elle reste sous le bord de l'écran et monte quand la souris touche le bas.
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, animate, motion, useMotionValue } from 'framer-motion'
 import { api, ecouter, formatMinuteur, initiales, rgba } from './lib/api'
 import { jouer, reglerSons } from './lib/sons'
 import { maj, useMagasin, VIDE, VIDE_OBJ } from './lib/store'
@@ -38,7 +38,6 @@ export function Dock() {
     api('dock:epingles').catch(() => {})
     return off
   }, [])
-  const glisseBarre = useRef<string | null>(null)
   const minuterieApercu = useRef(0)
   const minuterieGlisse = useRef<number | undefined>(undefined)
   const p = useMagasin((e) => e.etat?.pomodoro)
@@ -119,25 +118,105 @@ export function Dock() {
     ]
   }, [apps, horloge, epingles])
 
-  /** Glisser une icône sur une autre : les épinglées se réordonnent entre elles, les autres aussi (comme Windows). */
-  function deposerSur(cible: string) {
-    const source = glisseBarre.current
-    glisseBarre.current = null
-    if (!source || source === cible) return
+  // Réordonner les icônes (comme Windows) : l'icône suit la souris, les autres s'écartent en douceur,
+  // et au lâcher elle glisse dans sa place. Glisser maison (pas celui de Windows : pas d'icône fantôme ni de
+  // curseur interdit). Les épinglées se réordonnent entre elles, les autres aussi.
+  const [glisse, setGlisse] = useState<{ cle: string; vers: number } | null>(null)
+  const xGlisse = useMotionValue(0)
+  const rail = useRef<HTMLDivElement>(null)
+  const mesure = useRef({ centres: [] as number[], de: 0, dx: 0 })
+  const vientDeGlisser = useRef(false)
+  const affiches = useMemo(() => {
+    if (!glisse) return groupes
+    const g = groupes.find((x) => x.cle === glisse.cle)
+    if (!g) return groupes
+    const l = groupes.filter((x) => x.cle !== glisse.cle)
+    l.splice(glisse.vers, 0, g)
+    return l
+  }, [groupes, glisse])
+  // l'icône glissée reste sous la souris même quand sa place change (avant l'affichage, sans à-coup)
+  useLayoutEffect(() => {
+    if (!glisse) return
+    const m = mesure.current
+    xGlisse.set(m.centres[m.de] + m.dx - m.centres[glisse.vers])
+  }, [glisse])
+
+  function appliquerOrdre(source: string, vers: number) {
     const ep = epingles.map((e) => e.cle)
-    if (ep.includes(source) && ep.includes(cible)) {
+    if (ep.includes(source)) {
       const l = ep.filter((c) => c !== source)
-      l.splice(l.indexOf(cible), 0, source)
+      l.splice(vers, 0, source)
+      if (l.join() === ep.join()) return
       setEpingles((x) => l.map((c) => x.find((e) => e.cle === c)!))
       api('dock:ordre-epingles', l)
-    } else if (!ep.includes(source) && !ep.includes(cible)) {
+    } else {
+      const ouvertes = groupes.filter((g) => !g.epinglee && g.cle !== source).map((g) => g.cle)
+      const avant = ouvertes[vers - ep.length]
       const l = ordre.current.filter((c) => c !== source)
-      l.splice(Math.max(0, l.indexOf(cible)), 0, source)
+      const i = avant ? l.indexOf(avant) : ouvertes.length ? l.indexOf(ouvertes[ouvertes.length - 1]) + 1 : 0
+      l.splice(Math.max(0, i), 0, source)
+      if (l.join() === ordre.current.join()) return
       ordre.current = l
       localStorage.setItem('ordreBarre', JSON.stringify(l))
       setHorloge((x) => x + 1)
     }
     jouer('pop')
+  }
+
+  function commencerGlisse(e: React.PointerEvent<HTMLDivElement>, cle: string) {
+    if (e.button !== 0 || glisse) return
+    const el = e.currentTarget
+    const x0 = e.clientX
+    const centres = [...(rail.current?.querySelectorAll<HTMLElement>('[data-cle]') ?? [])].map((n) => {
+      const r = n.getBoundingClientRect()
+      return r.left + r.width / 2
+    })
+    const de = groupes.findIndex((g) => g.cle === cle)
+    if (de < 0 || centres.length !== groupes.length) return
+    const nbEp = groupes.filter((g) => g.epinglee).length
+    const [min, max] = groupes[de].epinglee ? [0, nbEp - 1] : [nbEp, groupes.length - 1]
+    let actif = false
+    let vers = de
+    const bouger = (ev: PointerEvent) => {
+      const dx = ev.clientX - x0
+      if (!actif) {
+        if (Math.abs(dx) < 6) return
+        actif = true
+        try {
+          el.setPointerCapture(ev.pointerId)
+        } catch {}
+        setSurvol(null)
+        clearTimeout(minuterieApercu.current)
+        api('dock:apercu-fin')
+      }
+      mesure.current = { centres, de, dx }
+      const c = centres[de] + dx
+      let j = vers
+      let meilleur = Infinity
+      for (let i = min; i <= max; i++) {
+        const d = Math.abs(centres[i] - c)
+        if (d < meilleur) (meilleur = d), (j = i)
+      }
+      if (j !== vers) jouer('tick')
+      vers = j
+      // même place : on bouge juste l'icône ; nouvelle place : l'effet ci-dessus la recale après l'affichage
+      setGlisse((g) => (g && g.vers === j ? g : { cle, vers: j }))
+      xGlisse.set(c - centres[vers])
+    }
+    const finir = () => {
+      window.removeEventListener('pointermove', bouger)
+      window.removeEventListener('pointerup', finir)
+      window.removeEventListener('pointercancel', finir)
+      if (!actif) return
+      // le clic qui suit le lâcher ne doit pas ouvrir ni réduire l'appli
+      vientDeGlisser.current = true
+      setTimeout(() => (vientDeGlisser.current = false), 50)
+      appliquerOrdre(cle, vers)
+      animate(xGlisse, 0, { type: 'spring', stiffness: 520, damping: 38 }).then(() => setGlisse(null))
+    }
+    window.addEventListener('pointermove', bouger)
+    window.addEventListener('pointerup', finir)
+    window.addEventListener('pointercancel', finir)
   }
 
   // la petite fenêtre du booster se place au-dessus de la poche : on dit à WorkOS où elle se trouve
@@ -224,29 +303,33 @@ export function Dock() {
       <span className="w-px h-8 mx-1 flex-none" style={{ background: texte2, opacity: 0.35 }} />
 
       {/* overflow-x clip seulement : le X de fermeture dépasse en haut de l'icône et ne doit pas être coupé */}
-      <div className="flex items-center gap-2 flex-1 min-w-0 py-2" style={{ overflowX: 'clip', overflowY: 'visible' }}>
+      <div ref={rail} className="flex items-center gap-2 flex-1 min-w-0 py-2" style={{ overflowX: 'clip', overflowY: 'visible' }}>
         {groupes.length === 0 && (
           <span className="text-[12px] px-2" style={{ color: texte2 }}>
             Aucun logiciel ouvert
           </span>
         )}
         <AnimatePresence>
-          {groupes.map(({ cle, a, fenetres, epinglee }) => (
+          {affiches.map(({ cle, a, fenetres, epinglee }) => (
             <motion.div
               key={cle}
-              onDragOver={(e) => glisseBarre.current && e.preventDefault()}
+              data-cle={cle}
+              onPointerDown={(e) => commencerGlisse(e, cle)}
               onContextMenu={(e) => {
                 // clic droit : le menu de la barre des tâches de Windows (ouvrir, épingler, fermer)
                 e.preventDefault()
                 e.stopPropagation()
                 api('dock:menu-app', { cle, chemin: a.chemin, nom: a.nom, hwnds: fenetres.map((f) => f.hwnd) })
               }}
-              layout
+              layout={glisse?.cle === cle ? false : 'position'}
+              transition={{ layout: { type: 'spring', stiffness: 520, damping: 38 } }}
               initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
+              animate={{ scale: glisse?.cle === cle ? 1.1 : 1, opacity: 1 }}
               exit={{ scale: 0.5, opacity: 0 }}
               className="relative flex flex-col items-center flex-none"
+              style={glisse?.cle === cle ? { x: xGlisse, zIndex: 20, touchAction: 'none' } : { touchAction: 'none' }}
               onMouseEnter={(e) => {
+                if (glisse) return
                 setSurvol(cle)
                 jouer('tick')
                 if (!fenetres.length) return
@@ -265,7 +348,6 @@ export function Dock() {
               // pour que tu y déposes le fichier (comme la barre des tâches de Windows)
               onDragEnter={(e) => {
                 if (e.currentTarget.contains(e.relatedTarget as Node)) return
-                if (glisseBarre.current) return // une icône de la barre qu'on réordonne
                 jouer('tick')
                 clearTimeout(minuterieGlisse.current)
                 const cible = fenetres.find((f) => f.actif) ?? fenetres[fenetres.length - 1]
@@ -276,21 +358,8 @@ export function Dock() {
                 setSurvol(null)
                 clearTimeout(minuterieGlisse.current)
               }}
-              onDrop={(e) => {
-                clearTimeout(minuterieGlisse.current)
-                if (glisseBarre.current) (e.preventDefault(), deposerSur(cle))
-              }}
-              onDragEnd={() => (glisseBarre.current = null)}
+              onDrop={() => clearTimeout(minuterieGlisse.current)}
             >
-              {/* glisser une icône dans la barre : la réordonner (glisser natif, pas celui de framer-motion) */}
-              <div
-                draggable
-                onDragStart={(e) => {
-                  glisseBarre.current = cle
-                  e.dataTransfer.setData('application/x-workos-barre', cle)
-                  e.dataTransfer.effectAllowed = 'move'
-                }}
-              >
               <motion.button
                 className="border-0 p-0 rounded-[13px] flex items-center justify-center overflow-hidden"
                 style={{ width: 44, height: 44, background: a.icone ? pastille : `linear-gradient(150deg, ${rgba(a.couleur, 0.75)}, ${a.couleur})` }}
@@ -298,6 +367,7 @@ export function Dock() {
                 whileTap={{ scale: 0.9 }}
                 aria-label={a.nom}
                 onClick={(e) => {
+                  if (vientDeGlisser.current) return
                   jouer('pop')
                   // fermée (épinglée) ou Maj + clic : elle se lance, comme dans Windows
                   if (!fenetres.length || e.shiftKey) return void api('dock:lancer-epingle', cle, a.chemin)
@@ -317,14 +387,13 @@ export function Dock() {
                   <span className="text-white font-bold text-[13px]">{initiales(a.nom)}</span>
                 )}
               </motion.button>
-              </div>
               <span className="absolute -bottom-[5px] flex gap-[3px]">
                 {fenetres.slice(0, 3).map((f) => (
                   <span key={f.hwnd} className="w-1 h-1 rounded-full" style={{ background: f.actif ? texte : texte2, opacity: f.actif ? 1 : 0.5 }} />
                 ))}
               </span>
               <AnimatePresence>
-                {survol === cle && fenetres.length > 0 && !epinglee && (
+                {survol === cle && !glisse && fenetres.length > 0 && !epinglee && (
                   <motion.button
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}

@@ -1,0 +1,13 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 1500, "js": "window.workos.appeler('dock:test-visible', true).then(() => window.workos.appeler('dock:epingler', { chemin: 'C:/Windows/System32/notepad.exe', nom: 'Bloc-notes', lancer: 'exe:C:/Windows/System32/notepad.exe' }, true)).then(() => window.workos.appeler('dock:epingler', { chemin: 'C:/Windows/System32/mspaint.exe', nom: 'Paint', lancer: 'exe:C:/Windows/System32/mspaint.exe' }, true)).then(() => window.workos.appeler('dock:epingler', { chemin: 'C:/Windows/System32/charmap.exe', nom: 'Table', lancer: 'exe:C:/Windows/System32/charmap.exe' }, true)).then(() => 'épinglés')" },
+  { "attente": 6000, "fenetre": "dock", "js": "'avant : ' + [...document.querySelectorAll('[data-cle]')].map(n => n.querySelector('button').getAttribute('aria-label')).join(', ')" },
+  { "attente": 300, "fenetre": "dock", "js": "(() => { const n = document.querySelector('[data-cle]'); const r = n.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; window.__g = { x, y }; n.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: x, clientY: y, pointerId: 1 })); let i = 0; const t = setInterval(() => { i++; window.dispatchEvent(new PointerEvent('pointermove', { clientX: x + i * 4, clientY: y, pointerId: 1 })); if (i >= 20) clearInterval(t) }, 16); return 'glisse ' + x })()" },
+  { "attente": 200, "fenetre": "dock", "js": "'pendant : ' + [...document.querySelectorAll('[data-cle]')].map(n => n.querySelector('button').getAttribute('aria-label') + '@' + Math.round(n.getBoundingClientRect().left)).join(', ')" },
+  { "attente": 50, "fenetre": "dock", "nom": "r1-pendant" },
+  { "attente": 300, "fenetre": "dock", "js": "window.dispatchEvent(new PointerEvent('pointerup', { clientX: window.__g.x + 80, clientY: window.__g.y, pointerId: 1 })); 'lâché'" },
+  { "attente": 900, "fenetre": "dock", "js": "'après : ' + [...document.querySelectorAll('[data-cle]')].map(n => n.querySelector('button').getAttribute('aria-label') + '@' + Math.round(n.getBoundingClientRect().left)).join(', ')" },
+  { "attente": 50, "fenetre": "dock", "nom": "r2-apres" },
+  { "attente": 300, "js": "window.workos.appeler('dock:epingles').then(l => 'enregistré : ' + JSON.stringify(l && l.map ? l.map(e => e.nom) : l))" }
+]

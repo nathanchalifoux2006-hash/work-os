@@ -74,10 +74,12 @@ export function Demarrer({ fermer }: { fermer: () => void }) {
     })
   }, [])
 
-  // Le panneau est recréé à chaque ouverture (animation) : la recherche s'active dès qu'il s'affiche
+  // la recherche s'active dès l'affichage, et encore quand WorkOS a dû forcer le premier plan
+  // (Windows laissait le clavier à l'appli d'avant)
   useEffect(() => {
     const t = setTimeout(() => champ.current?.focus(), 80)
-    return () => clearTimeout(t)
+    const off = ecouter('flottant:focus', () => champ.current?.focus())
+    return () => (clearTimeout(t), off())
   }, [])
 
   // Filet de sécurité : si la recherche a perdu le focus (clic ailleurs dans le menu), taper écrit quand même dedans.

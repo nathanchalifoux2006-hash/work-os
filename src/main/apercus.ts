@@ -8,6 +8,7 @@ import { modules } from './modules'
 import { zoneDock, garderDock, fenetresDock } from './dock'
 import { allerA } from './premierPlan'
 import { fermerFenetre } from './helper'
+import { forcerFermeture, peutForcer } from './forcerFermeture'
 
 const L = 248 // largeur d'une miniature
 const H = 206
@@ -56,7 +57,7 @@ async function montrer(hwnds: number[], centreX: number) {
   const sources = await desktopCapturer.getSources({ types: ['window'], thumbnailSize: { width: (L - 16) * ecran.scaleFactor, height: (H - 60) * ecran.scaleFactor }, fetchWindowIcons: false }).catch(() => [])
   if (n !== demande) return // la souris est déjà ailleurs
   const parHwnd = new Map(sources.map((s) => [Number(s.id.split(':')[1]), s]))
-  const donnees = infos.map((f) => ({ hwnd: f.hwnd, titre: f.titre, image: parHwnd.get(f.hwnd)?.thumbnail.toDataURL() }))
+  const donnees = infos.map((f) => ({ hwnd: f.hwnd, titre: f.titre, forcable: peutForcer(f.hwnd), image: parHwnd.get(f.hwnd)?.thumbnail.toDataURL() }))
   const d = zoneDock()
   const largeur = donnees.length * L + 24
   const x = Math.round(Math.max(ecran.bounds.x + 8, Math.min(d.x + centreX - largeur / 2, ecran.bounds.x + ecran.bounds.width - largeur - 8)))
@@ -91,6 +92,11 @@ modules.push({
     gerer('apercu:fermer', async (hwnd: number) => {
       await fermerFenetre(hwnd)
       cacher()
+    })
+    // logiciel bloqué : on arrête son processus
+    gerer('apercu:forcer', async (hwnd: number) => {
+      cacher()
+      return forcerFermeture(hwnd)
     })
     // préparée à l'avance : l'aperçu apparaît sans attendre
     setTimeout(creer, 7000)

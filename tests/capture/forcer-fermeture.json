@@ -1,0 +1,11 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 1500, "js": "window.workos.appeler('dock:test-visible', true).then(() => window.workos.appeler('demarrer:lancer', 'exe:C:/Windows/System32/charmap.exe')).then(() => 'table lancée')" },
+  { "attente": 9000, "fenetre": "dock", "js": "(() => { const n = [...document.querySelectorAll('[data-cle]')].find(x => /charmap/i.test(x.getAttribute('data-cle'))); if (!n) return 'pas trouvée : ' + [...document.querySelectorAll('[data-cle]')].map(x => x.getAttribute('data-cle')).join(' | '); n.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, relatedTarget: document.body })); return 'survol ' + n.getAttribute('data-cle') })()" },
+  { "attente": 2500, "fenetre": "apercu", "js": "'boutons : ' + [...document.querySelectorAll('button')].map(b => b.getAttribute('aria-label')).join(' | ')" },
+  { "attente": 100, "fenetre": "apercu", "js": "(() => { const card = document.querySelector('.group'); card.classList.add('force-hover'); [...document.querySelectorAll('button')].forEach(b => b.style.display = 'flex'); return 'ok' })()" },
+  { "attente": 200, "fenetre": "apercu", "nom": "ff1" },
+  { "attente": 100, "fenetre": "apercu", "js": "[...document.querySelectorAll('button')].find(b => /^Forcer/.test(b.getAttribute('aria-label'))).click(); 'forcé'" },
+  { "attente": 2500, "js": "'fin'" }
+]
