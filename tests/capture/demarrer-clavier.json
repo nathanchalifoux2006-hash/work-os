@@ -1,0 +1,9 @@
+[
+  { "attente": 3500, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Plus tard'))?.click(); 'ok'" },
+  { "attente": 800, "js": "[...document.querySelectorAll('button')].find(b => b.textContent.includes('Passer pour cette fois'))?.click(); 'ok'" },
+  { "attente": 7000, "js": "window.workos.appeler('flottant:basculer', 'demarrer').then(() => 'ok')" },
+  { "attente": 1500, "fenetre": "vue=demarrer", "js": "'champ actif : ' + (document.activeElement && document.activeElement.tagName)" },
+  { "attente": 200, "fenetre": "vue=demarrer", "js": "window.dispatchEvent(new KeyboardEvent('keydown', { key: 'c' })); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'h' })); 'ok'" },
+  { "attente": 600, "fenetre": "vue=demarrer", "js": "'texte : ' + document.querySelector('input').value + ' / actif : ' + document.activeElement.tagName" },
+  { "attente": 300, "fenetre": "vue=demarrer", "nom": "d1-recherche" }
+]

@@ -11,9 +11,10 @@
 import { CODE_SANS_APERCU, CODE_RESTER_ACTIF } from '../shared/sansApercu'
 import { codeAlerteVideo } from '../shared/alerteVideo'
 import { spawn } from 'child_process'
-import { existsSync, mkdirSync } from 'fs'
+import { existsSync, mkdirSync, readFileSync } from 'fs'
 import { dirname, join } from 'path'
-import { app } from 'electron'
+import { app, Notification } from 'electron'
+import { kvEcrire, kvLire } from './db'
 import { gerer } from './ipc'
 import { modules } from './modules'
 import { reglages } from './reglages'
@@ -90,6 +91,68 @@ export function ouvrirDansNavigateurExterne(url: string, id?: string) {
   }).unref()
   actifs.add(n.id)
   surveiller()
+  proposerComptes(n)
+}
+
+// ---------- Comptes et mots de passe ----------
+// Le navigateur de WorkOS a son propre profil : tes mots de passe et comptes de ton navigateur habituel n'y sont pas.
+// (Copier ton profil habituel ne marche pas : Chrome chiffre cookies et mots de passe avec une clé liée à ce profil.)
+// La solution de Google : te connecter à ton compte Google dans ce profil. Tes mots de passe enregistrés reviennent
+// tout seuls, et tout ce que tu enregistres ensuite y reste.
+const PAGES_COMPTES: Record<string, string> = { edge: 'edge://settings/profiles', brave: 'brave://settings/braveSync/setup' }
+const pageComptes = (id: string) => PAGES_COMPTES[id] ?? 'chrome://settings/syncSetup'
+
+/** Le profil « WorkOS » de ce navigateur est-il connecté à un compte (Google, Microsoft…) ? */
+export function profilConnecte(id: string): boolean {
+  try {
+    const p = JSON.parse(readFileSync(join(dossierProfilsNavigateur(), id, 'Default', 'Preferences'), 'utf8'))
+    return Array.isArray(p.account_info) && p.account_info.length > 0
+  } catch {
+    return false // profil neuf : pas encore de fichier
+  }
+}
+
+/** Ouvre un onglet sur une page interne (chrome://…) : impossible depuis la ligne de commande, alors par le port local. */
+async function ouvrirOngletInterne(port: number, url: string) {
+  for (let i = 0; i < 20; i++) {
+    try {
+      const v = await (await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(1000) })).json()
+      await new Promise<void>((ok) => {
+        const s = new WebSocket(v.webSocketDebuggerUrl)
+        const fin = setTimeout(() => (s.close(), ok()), 3000)
+        s.onopen = () => s.send(JSON.stringify({ id: 1, method: 'Target.createTarget', params: { url } }))
+        s.onmessage = () => (clearTimeout(fin), s.close(), ok())
+        s.onerror = () => (clearTimeout(fin), ok())
+      })
+      return true
+    } catch {
+      await new Promise((ok) => setTimeout(ok, 500)) // le navigateur démarre encore
+    }
+  }
+  return false
+}
+
+/** Ouvre la page « comptes et synchronisation » du navigateur supervisé (bouton des Réglages). */
+export async function ouvrirComptes(id?: string) {
+  const n = id ? navigateursInstalles().find((x) => x.id === id) : choisi()
+  if (!n) throw new Error('Aucun navigateur choisi.')
+  if (!(await pidNavigateurSupervise(n.id))) ouvrirDansNavigateurExterne('about:blank', n.id)
+  return ouvrirOngletInterne(n.port, pageComptes(n.id))
+}
+
+/** Profil pas encore connecté : à l'ouverture, on propose la connexion (au plus une fois par jour). */
+function proposerComptes(n: NavigateurInstalle) {
+  if (profilConnecte(n.id)) return
+  const cle = 'comptesProposes'
+  const deja = kvLire<Record<string, number>>(cle, {})
+  if (Date.now() - (deja[n.id] ?? 0) < 86_400_000) return
+  kvEcrire(cle, { ...deja, [n.id]: Date.now() })
+  ouvrirOngletInterne(n.port, pageComptes(n.id)).catch(() => {})
+  try {
+    new Notification({ title: 'Retrouve tes mots de passe', body: `Connecte ${n.nom} (WorkOS) à ton compte : tes mots de passe et comptes enregistrés reviennent, et il s’en souvient ensuite.`, silent: true }).show()
+  } catch {
+    /* ignore */
+  }
 }
 
 /**
@@ -290,6 +353,11 @@ modules.push({
   demarrer() {
     gerer('navexterne:liste', () => navigateursInstalles().map(({ id, nom }) => ({ id, nom })))
     gerer('navexterne:ouvrir', (url: string) => ouvrirDansNavigateurExterne(url))
+    gerer('navexterne:comptes', () => ouvrirComptes())
+    gerer('navexterne:connecte', () => {
+      const id = reglages().navigateurExterne
+      return id ? profilConnecte(id) : null
+    })
     // déjà ouverts d'une session précédente : on reprend la surveillance (ceux qui sont fermés sont oubliés au 1er tour)
     reprendre()
   },

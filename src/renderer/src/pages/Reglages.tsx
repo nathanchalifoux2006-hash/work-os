@@ -289,6 +289,7 @@ export function Reglages() {
           <Ligne label="Autres navigateurs rouverts dans WorkOS" aide="Ton Chrome habituel, Firefox, Opera, Vivaldi, Arc, Tor… ouverts hors de WorkOS (lien cliqué dans Discord, raccourci du bureau) : la page est rouverte dans le navigateur de WorkOS, avec tes sites autorisés.">
             <Interrupteur label="Autres navigateurs rouverts dans WorkOS" valeur={r.rapatrierNavigateurs !== false} changer={(v) => sauver({ rapatrierNavigateurs: v })} />
           </Ligne>
+          {r.navigateurExterne && <ComptesNavigateur />}
         </Section>
 
         <ReglagesWindows cat="reseau" />
@@ -767,5 +768,27 @@ function ReglagesWindows({ cat }: { cat: Cat }) {
           ))}
       </div>
     </Section>
+  )
+}
+
+/** Comptes et mots de passe du navigateur de WorkOS : connexion au compte Google (ou Microsoft pour Edge). */
+function ComptesNavigateur() {
+  const [connecte, setConnecte] = useState<boolean | null>(null)
+  useEffect(() => {
+    api('navexterne:connecte').then(setConnecte).catch(() => {})
+  }, [])
+  return (
+    <Ligne
+      label="Comptes et mots de passe"
+      aide={
+        connecte
+          ? 'Connecté à ton compte : tes mots de passe enregistrés sont là, et ce que tu enregistres y reste.'
+          : 'Ce navigateur a son propre profil : connecte-le à ton compte Google pour retrouver les mots de passe de ton Chrome habituel. Il s’en souviendra ensuite.'
+      }
+    >
+      <button className={connecte ? 'btn-verre h-9 px-4 text-[13px]' : 'btn-noir h-9 px-4 text-[13px]'} onClick={() => (jouer('pop'), api('navexterne:comptes').catch((e) => toast((e as Error).message, 'erreur')))}>
+        {connecte ? 'Gérer' : 'Me connecter'}
+      </button>
+    </Ligne>
   )
 }

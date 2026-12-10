@@ -68,9 +68,26 @@ export function Demarrer({ fermer }: { fermer: () => void }) {
       setConfirmer(null)
       setMenu(null)
       charger()
-      setTimeout(() => champ.current?.focus(), 60)
+      champ.current?.blur()
     })
   }, [])
+
+  // Comme Windows : la barre de recherche n'est pas sélectionnée à l'ouverture (pas de curseur qui clignote),
+  // mais taper au clavier écrit dedans directement ; Échap ferme le menu.
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (document.activeElement === champ.current) return
+      if (e.key === 'Escape') return fermer()
+      if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        e.preventDefault()
+        champ.current?.focus()
+        setQ((x) => x + e.key)
+        setSel(0)
+      }
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [fermer])
 
   const resultats = useMemo(() => {
     if (!q.trim()) return []
